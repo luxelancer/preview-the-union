@@ -5,6 +5,31 @@
   z-index: -2;
   transform-origin: 0 0;
 }
+/* Misted glass, then water, over the photograph. The canvas is on show only
+   while it moves; the photograph below is complete without it. */
+.opening-glass {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
+}
+.opening-glass[data-on] {
+  opacity: 1;
+  visibility: inherit;
+  transition-delay: 0s;
+}
+.opening-glass canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Sideways strokes belong to the water. Up and down still scrolls the page. */
+#home:has(.opening-glass) {
+  touch-action: pan-y pinch-zoom;
+}
 .first-edition #home.sealed {
   /* Wide on a laptop, as large as the names and the hint leave room for. */
   --envelope: min(84vw, (75svh - 90px - var(--taller, 0px)) * 1.6, 1240px);

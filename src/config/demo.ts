@@ -61,6 +61,14 @@ export const invitation: Invitation = {
       "74% 50%",
     ),
     portraitSrc: "/images/hero-portrait.webp",
+    faces: [
+      [0.633, 0.29, 0.052],
+      [0.725, 0.37, 0.052],
+    ],
+    portraitFaces: [
+      [0.455, 0.29, 0.125],
+      [0.625, 0.337, 0.13],
+    ],
   },
   bride: {
     name: t("Ananya", "అనన్య"),

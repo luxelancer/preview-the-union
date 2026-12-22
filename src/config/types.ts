@@ -2,12 +2,19 @@ export type Language = "en" | "te";
 export type Copy = Record<Language, string>;
 // Add a theme here, in themes.ts, themes.css and stationery.tsx.
 export type Theme = "olive" | "burgundy" | "sand" | "midnight";
+// A face on a photograph: how far across and down its centre is, and its radius
+// against the width of the photograph, all from 0 to 1.
+export type Face = [across: number, down: number, radius: number];
 export type Photo = {
   src: string;
   portraitSrc?: string;
   alt: Copy;
   position?: string;
   mobile?: string;
+  // Optional, for the opening photograph. The mist clears from the faces first
+  // and the water stays calm over them.
+  faces?: Face[];
+  portraitFaces?: Face[];
 };
 type Person = { name: Copy; parents: Copy; bio: Copy; photo: Photo };
 type Place = { name: Copy; address: Copy; map?: string };

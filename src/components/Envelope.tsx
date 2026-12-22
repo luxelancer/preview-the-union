@@ -14,7 +14,7 @@ const pace = 1.35;
 
 // The photograph is a full-size layer behind the envelope. While opening, it is
 // cropped and scaled into a print that rises out, then grows to fill the screen.
-async function play(home: HTMLElement) {
+async function play(home: HTMLElement, onRise: () => void) {
   const find = (name: string) => home.querySelector<HTMLElement>(name)!;
   const envelope = find(".envelope"),
     print = find(".opening-photo"),
@@ -95,6 +95,7 @@ async function play(home: HTMLElement) {
     "ease-out",
   );
   home.dataset.print = "out";
+  onRise();
   await run(
     print,
     [
@@ -130,11 +131,14 @@ export function Envelope({
   l,
   guest,
   theme,
+  onRise,
   onOpen,
 }: {
   l: Language;
   guest: string;
   theme: Theme;
+  // Called as the photograph starts to rise out, and once it fills the screen.
+  onRise: () => void;
   onOpen: () => void;
 }) {
   const busy = useRef(false);
@@ -174,7 +178,7 @@ export function Envelope({
           if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
             // An animation that fails or stalls must not keep the page sealed.
             await Promise.race([
-              play(home).catch(() => {}),
+              play(home, onRise).catch(() => {}),
               new Promise((done) => setTimeout(done, 6000)),
             ]);
           onOpen();

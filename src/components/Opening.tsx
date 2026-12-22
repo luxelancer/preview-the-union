@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { Picture, Icon } from "./shared";
 import { Envelope } from "./Envelope";
 import { Monogram } from "./Monogram";
+import { OpeningGlass, type GlassHandle } from "./OpeningGlass";
 
 export function Opening({
   l,
@@ -21,7 +22,8 @@ export function Opening({
   cover: boolean;
 }) {
   const [closed, setClosed] = useState(cover);
-  const title = useRef<HTMLHeadingElement>(null);
+  const title = useRef<HTMLHeadingElement>(null),
+    glass = useRef<GlassHandle>(null);
   const en = l === "en";
   const { bride, groom } = i;
   const longest = Math.max(bride.name.en.length, groom.name.en.length);
@@ -32,20 +34,23 @@ export function Opening({
     >
       <div className="opening-photo">
         {photo ? (
-          <picture>
-            {photo.portraitSrc && (
-              <source
-                media="(orientation: portrait) and (max-width: 1024px)"
-                srcSet={photo.portraitSrc}
+          <>
+            <picture>
+              {photo.portraitSrc && (
+                <source
+                  media="(orientation: portrait) and (max-width: 1024px)"
+                  srcSet={photo.portraitSrc}
+                />
+              )}
+              <Picture
+                l={l}
+                photo={photo}
+                sizes="(max-width: 680px) 125vh, 100vw"
+                hero
               />
-            )}
-            <Picture
-              l={l}
-              photo={photo}
-              sizes="(max-width: 680px) 125vh, 100vw"
-              hero
-            />
-          </picture>
+            </picture>
+            <OpeningGlass ref={glass} photo={photo} sealed={cover} />
+          </>
         ) : (
           <Monogram theme={theme} />
         )}
@@ -55,6 +60,7 @@ export function Opening({
           l={l}
           guest={guest}
           theme={theme}
+          onRise={() => glass.current?.rise()}
           onOpen={() => {
             // Rest on the opening screen, even when the address names a
             // section, as it does after using the menu and reloading.
@@ -64,6 +70,7 @@ export function Opening({
             flushSync(() => setClosed(false));
             window.scrollTo({ top: 0, behavior: "instant" });
             title.current?.focus({ preventScroll: true });
+            glass.current?.clear();
           }}
         />
       )}

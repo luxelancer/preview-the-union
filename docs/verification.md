@@ -26,6 +26,8 @@ Checked on 22 December 2026 against a production build with Chrome. `tests/first
 - The seating time, both travel notes, the four-event calendar and no photograph used twice across the opening, couple, story, album and closing.
 - Axe WCAG A and AA checks on the sealed and opened page.
 
+`tests/glass.mjs` covers the misted glass and the water: clearing once and resting on the photograph, touch strokes, scrolling and controls over the water, a turned phone, a lost canvas, the change to fewer pixels and the plain photograph for reduced motion and missing WebGL 2. It draws in software, so it says nothing about speed on a real device.
+
 - [English envelope](screens/sealed-en-390.jpg) and [Telugu](screens/sealed-te-390.jpg)
 - [English phone](screens/first-en-390-full.jpg) and [Telugu](screens/first-te-390-full.jpg)
 
