@@ -32,10 +32,12 @@ async function play(home: HTMLElement) {
   const wide = page.width > page.height;
   const spareX = page.width - width / scale,
     spareY = page.height - height / scale;
-  const left = Math.min(
-    spareX,
-    Math.max(0, page.width * (wide ? 0.75 : 0.5) - width / scale / 2),
-  );
+  // Without a photograph, the couple's monogram is kept in the middle.
+  const crest = home.querySelector(".monogram")?.getBoundingClientRect();
+  const middle = crest
+    ? crest.left - page.left + crest.width / 2
+    : page.width * (wide ? 0.75 : 0.5);
+  const left = Math.min(spareX, Math.max(0, middle - width / scale / 2));
   const top = spareY * 0.12;
   const x = box.left - page.left + (box.width - width) / 2 - left * scale;
   const y = (from: number) =>

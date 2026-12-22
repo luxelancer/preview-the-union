@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { invitation as i } from "@/config/demo";
-import type { Language, Theme } from "@/config/types";
+import type { Language, Photo, Theme } from "@/config/types";
 import { changeTheme } from "@/lib/theme";
 import { format, time } from "@/lib/dates";
 import { Picture, Icon } from "./shared";
@@ -69,10 +69,12 @@ function FamilyPair({ l }: { l: Language }) {
 export function Invitation({
   initial,
   look,
+  hero,
   cover,
 }: {
   initial: Language;
   look: Theme;
+  hero?: Photo;
   cover: boolean;
 }) {
   const guest = useGuest();
@@ -216,8 +218,8 @@ export function Invitation({
       )}
     </>
   );
-  const venueMap = venue.map && (
-    <a className="btn" target="_blank" rel="noreferrer" href={venue.map}>
+  const mapLink = (className: string) => (
+    <a className={className} target="_blank" rel="noreferrer" href={venue.map}>
       <Icon name="pin" />
       {t("Open in Maps", "మ్యాప్స్‌లో చూడండి")}
       <Icon name="external" />
@@ -228,82 +230,89 @@ export function Invitation({
   const itinerary = show.events && events.length > 0 && (
     <section id="events">
       <h2 className="label">{celebrations}</h2>
-      {sharedVenue && (
-        <div className="celebration-venue">
-          <p>{venue.name[l]}</p>
-          {venueMap}
-        </div>
-      )}
-      <ol>
-        {events.map((e, j) => (
-          <li key={j} id={"event-" + j}>
-            {e.photo && (
-              <div className="event-image">
-                <Picture
-                  photo={e.photo}
-                  l={l}
-                  sizes="(max-width:680px) 35vw,23vw"
-                />
-              </div>
-            )}
-            <div>
-              <h3 id={"event-name-" + j}>{e.title[l]}</h3>
-              <time dateTime={e.start}>
-                {format(e.start, i.zone, l, {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-                <br />
-                {time(e.start, i.zone, l)}
-              </time>
-              {e.note && <p>{e.note[l]}</p>}
-              {!sharedVenue && e.venue.map ? (
-                <a
-                  href={e.venue.map}
-                  className="event-link"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {e.venue.name[l]}
-                  <Icon name="external" />
-                </a>
-              ) : (
-                <p className="event-space">{e.venue.name[l]}</p>
-              )}
-              {(!sharedVenue || e.venue.address[l] !== venue.address[l]) && (
-                <p className="address">{e.venue.address[l]}</p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-      <a
-        className="save-all btn"
-        href={"/wedding.ics?all=1&lang=" + l}
-        download
+      {sharedVenue && <p className="celebration-venue">{venue.name[l]}</p>}
+      <div
+        className="celebrations"
+        style={{ "--n": events.length } as CSSProperties}
       >
-        <Icon name="calendar" />
-        {t("Save all celebrations", "అన్ని వేడుకలను క్యాలెండర్‌లో చేర్చండి")}
-      </a>
+        <ol>
+          {events.map((e, j) => (
+            <li key={j} id={"event-" + j}>
+              {e.photo && (
+                <div className="event-image">
+                  <Picture
+                    photo={e.photo}
+                    l={l}
+                    sizes="(max-width:680px) 42vw,24vw"
+                  />
+                </div>
+              )}
+              <div className="event-text">
+                <h3>{e.title[l]}</h3>
+                <time dateTime={e.start}>
+                  {format(e.start, i.zone, l, {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                  <br />
+                  {time(e.start, i.zone, l)}
+                </time>
+                {e.note && <p>{e.note[l]}</p>}
+                {!sharedVenue && e.venue.map ? (
+                  <a
+                    href={e.venue.map}
+                    className="event-link"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {e.venue.name[l]}
+                    <Icon name="external" />
+                  </a>
+                ) : (
+                  <p className="event-space">{e.venue.name[l]}</p>
+                )}
+                {(!sharedVenue || e.venue.address[l] !== venue.address[l]) && (
+                  <p className="address">{e.venue.address[l]}</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="celebration-actions">
+        {sharedVenue && mapLink("celebration-map btn")}
+        <a
+          className="save-all btn"
+          href={"/wedding.ics?all=1&lang=" + l}
+          download
+        >
+          <Icon name="calendar" />
+          {t("Save all celebrations", "అన్ని వేడుకలను క్యాలెండర్‌లో చేర్చండి")}
+        </a>
+      </div>
     </section>
   );
   const ceremony = <Wedding l={l} title={wedding} />;
   const locationSection = (
     <section id="venue" className="split paper">
       <div className="scene">
-        <Picture
-          photo={venue.photo}
-          l={l}
-          sizes="(max-width:680px) 100vw,50vw"
-        />
+        <div className="strip">
+          <Picture
+            photo={venue.photo}
+            l={l}
+            sizes="(max-width:680px) 100vw,50vw"
+          />
+        </div>
       </div>
       <article>
         <h2 className="label">{place}</h2>
         <h3>{venue.name[l]}</h3>
-        <p>{venue.address[l]}</p>
-        {venueMap}
+        <div className="whereabouts">
+          <p>{venue.address[l]}</p>
+          {venue.map && mapLink("btn")}
+        </div>
         <Travel l={l} />
       </article>
     </section>
@@ -346,7 +355,7 @@ export function Invitation({
         menu={menu}
       />
       <main>
-        <Opening l={l} cover={cover} guest={guest} theme={theme} />
+        <Opening l={l} photo={hero} cover={cover} guest={guest} theme={theme} />
         <section className="paper" id="invitation">
           <div className="fold">
             <h2>{i.blessing[l]}</h2>

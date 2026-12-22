@@ -377,8 +377,7 @@ h1 i {
 :lang(te) body {
   font-size: clamp(20px, 1.52vw, 26px);
 }
-html:lang(te)
-  :is(.label, .btn, .scroll, .colophon, .headline time, #events time) {
+html:lang(te) :is(.label, .btn, .scroll, .colophon, .headline time) {
   font: 400 clamp(18px, 1.4vw, 28px)/1.45 var(--sans);
   letter-spacing: 0;
 }

@@ -3,13 +3,15 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { invitation as i } from "@/config/demo";
 import { format } from "@/lib/dates";
+import { themes } from "@/config/themes";
 import sharp from "sharp";
 export async function GET() {
   const [photo, font] = await Promise.all([
-    sharp(join(process.cwd(), "public", i.hero.src))
-      .resize(1200, 630)
-      .jpeg()
-      .toBuffer(),
+    i.hero &&
+      sharp(join(process.cwd(), "public", i.hero.src))
+        .resize(1200, 630)
+        .jpeg()
+        .toBuffer(),
     readFile(
       join(
         process.cwd(),
@@ -23,8 +25,13 @@ export async function GET() {
         display: "flex",
         width: "100%",
         height: "100%",
-        backgroundImage:
-          "url(data:image/jpeg;base64," + photo.toString("base64") + ")",
+        // Without a photograph the names lie on the theme's deep tone.
+        ...(photo
+          ? {
+              backgroundImage:
+                "url(data:image/jpeg;base64," + photo.toString("base64") + ")",
+            }
+          : { backgroundColor: themes[i.theme].swatch[0] }),
         color: "#fffaf3",
         flexDirection: "column",
         justifyContent: "center",

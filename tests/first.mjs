@@ -125,34 +125,41 @@ try {
         );
       if (Math.abs(fold - height) > 1)
         issues.push([l, width, "opening height", fold, height]);
-      // The timeline runs from the first dot to the last and no further.
-      const rails = await p.locator("#events li").evaluateAll((items) =>
-        items.map((item) => {
-          const dot = getComputedStyle(item, "::before"),
-            rail = getComputedStyle(item, "::after");
-          const top = item.getBoundingClientRect().top;
-          return {
-            dot: top + parseFloat(dot.top),
-            size: parseFloat(dot.height),
-            from: top + parseFloat(rail.top),
-            to:
-              rail.content === "none"
-                ? null
-                : top + parseFloat(rail.top) + parseFloat(rail.height),
-          };
-        }),
-      );
-      rails.forEach((rail, j) => {
-        const next = rails[j + 1];
-        if (width > 680 || !next ? rail.to !== null : !rail.to)
-          issues.push([l, width, "timeline", j]);
-        else if (
-          rail.to &&
-          (Math.abs(rail.from - rail.dot - rail.size) > 1 ||
-            Math.abs(rail.to - next.dot) > 1)
-        )
-          issues.push([l, width, "timeline gap", j, rail, next.dot]);
+      // Photographs take turns on either side of the line, details opposite.
+      // The line runs from the first dot to the last and no further.
+      const faults = await p.locator(".celebrations ol").evaluate((list) => {
+        const box = (el) => el.getBoundingClientRect(),
+          mid = (r, side) => (r[side[0]] + r[side[1]]) / 2,
+          faults = [];
+        const items = [...list.children];
+        const rail = getComputedStyle(list, "::before");
+        const across = parseFloat(rail.width) > parseFloat(rail.height);
+        const side = across ? ["top", "bottom"] : ["left", "right"],
+          along = across ? ["left", "right"] : ["top", "bottom"];
+        items.forEach((item, j) => {
+          const photo = box(item.querySelector(".event-image")),
+            text = box(item.querySelector(".event-text"));
+          const before = mid(photo, side) < mid(text, side);
+          if (before !== (j % 2 === 0)) faults.push("side " + j);
+          if (
+            before
+              ? photo[side[1]] > text[side[0]] + 1
+              : text[side[1]] > photo[side[0]] + 1
+          )
+            faults.push("overlap " + j);
+          for (const line of item.querySelectorAll("h3, time, p"))
+            if (line.scrollWidth > line.clientWidth + 1)
+              faults.push("wide " + line.textContent);
+        });
+        const from = across ? parseFloat(rail.left) : parseFloat(rail.top);
+        const length = parseFloat(across ? rail.width : rail.height);
+        const first = mid(box(items[0]), along) - box(list)[along[0]],
+          last = mid(box(items.at(-1)), along) - box(list)[along[0]];
+        if (Math.abs(from - first) > 1 || Math.abs(from + length - last) > 1)
+          faults.push(["rail", from, length, first, last].join(" "));
+        return faults;
       });
+      if (faults.length) issues.push([l, width, "timeline", ...faults]);
       const couple = p.locator("#couple");
       const [left, right] = await couple
         .locator(".portrait")
@@ -250,25 +257,34 @@ try {
     // Opening an answer must not resize the venue photo or its section.
     for (const width of [390, 700, 844, 1024, 1280, 1440, 1912]) {
       await p.setViewportSize({ width, height: 900 });
+      await p.waitForTimeout(100);
       const size = (selector) =>
         p
           .locator(selector)
           .evaluate((el) => [el.offsetWidth, el.offsetHeight].join());
       const photo = await size("#venue .scene");
       const section = await size("#venue");
-      const questions = p.locator("#venue .travel summary");
+      const questions = p.locator("#venue .travel button");
       assert.equal(await questions.count(), 2);
       for (const index of [0, 1]) {
         await questions.nth(index).click();
         await p.waitForTimeout(700);
-        assert.equal(await p.locator("#venue .travel [open]").count(), 1);
+        assert.equal(
+          await p.locator("#venue .travel [aria-expanded=true]").count(),
+          1,
+        );
         if ((await size("#venue .scene")) !== photo)
           issues.push([l, width, index, "venue photo resized"]);
         if (width > 680 && (await size("#venue")) !== section)
           issues.push([l, width, index, "venue resized", section]);
       }
+      // Phones can close the answer again; wider screens always show one.
       await questions.nth(1).click();
       await p.waitForTimeout(700);
+      assert.equal(
+        await p.locator("#venue .travel .answer:visible").count(),
+        width > 680 ? 1 : 0,
+      );
     }
     await p.setViewportSize({ width: 375, height: 812 });
     const photos = await p
@@ -398,6 +414,41 @@ try {
         Math.abs(document.querySelector("#venue").getBoundingClientRect().top) <
         5,
     );
+  }
+  // The portraits, the celebrations and the venue strip open once each.
+  for (const [section, photo, count] of [
+    ["#couple", ".portrait", 2],
+    ["#events", ".event-image", 4],
+    ["#venue", ".scene", 1],
+  ]) {
+    await moving.reload({ waitUntil: "networkidle" });
+    const show = (name) =>
+      moving.evaluate((selector) => {
+        const top = selector
+          ? document.querySelector(selector).getBoundingClientRect().top
+          : -scrollY;
+        window.scrollBy({ top, behavior: "instant" });
+      }, name);
+    const opening = () =>
+      moving
+        .locator(section + " " + photo)
+        .evaluateAll(
+          (parts) =>
+            parts.filter(
+              (part) =>
+                part.closest(".entered") && part.getAnimations().length > 0,
+            ).length,
+        );
+    await show(section);
+    await moving.waitForTimeout(400);
+    assert.equal(await opening(), count);
+    await moving.waitForTimeout(3200);
+    assert.equal(await opening(), 0);
+    await show("");
+    await moving.waitForTimeout(300);
+    await show(section);
+    await moving.waitForTimeout(300);
+    assert.equal(await opening(), 0);
   }
   await moving.setViewportSize({ width: 1440, height: 900 });
   // The page rests on the opening photograph, even if the address names a section.

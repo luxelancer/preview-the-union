@@ -121,8 +121,13 @@ function followPage(button: HTMLButtonElement) {
     const crosses = (parts: string) =>
       [...document.querySelectorAll(parts)].some((part) => {
         const box = part.getBoundingClientRect();
+        // A photograph that is still opening shows paper around it.
         return (
-          x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+          !part.getAnimations().length &&
+          x >= box.left &&
+          x <= box.right &&
+          y >= box.top &&
+          y <= box.bottom
         );
       });
     button.dataset.over = crosses(backdrops.photo)
@@ -141,11 +146,15 @@ function followPage(button: HTMLButtonElement) {
   const size = new ResizeObserver(queue);
   size.observe(document.body);
   size.observe(button);
+  document.addEventListener("animationstart", queue);
+  document.addEventListener("animationend", queue);
   window.addEventListener("scroll", queue, { passive: true });
   window.addEventListener("resize", queue);
   return () => {
     cancelAnimationFrame(frame);
     size.disconnect();
+    document.removeEventListener("animationstart", queue);
+    document.removeEventListener("animationend", queue);
     window.removeEventListener("scroll", queue);
     window.removeEventListener("resize", queue);
   };

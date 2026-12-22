@@ -45,6 +45,36 @@ export const stationery: Record<Theme, Stationery> = {
       [0.5, "#6b4c2a", 0.12],
       [1, "#6b4c2a", 0.02],
     ],
+    // Olive sprigs, every other one a half step down.
+    lining: (
+      <>
+        {[
+          [6, 0],
+          [18, 12],
+          [18, -12],
+        ].map(([x, y]) => (
+          <g key={y} transform={`translate(${x} ${y + 2}) scale(.8)`}>
+            <path
+              d="M0 21.5C-.7 16 .7 9 0 3.5"
+              fill="none"
+              stroke="#77784e"
+              strokeWidth=".45"
+            />
+            <path
+              d="M0 5.5C-1.5 4-1.3 2 0 .5C1.3 2 1.5 4 0 5.5M0 10.5C-2.5 10.3-4 8.7-4.3 6.3C-2 6.7-.4 8 0 10.5M.2 13C2.7 12.8 4.2 11.2 4.5 8.8C2.2 9.2.6 10.5.2 13M0 17.2C-2.5 17-4 15.400-4.3 13C-2 13.400-.4 14.7 0 17.2"
+              fill="#77784e"
+            />
+            <path
+              d="M.1 18.5 2.3 16.600"
+              fill="none"
+              stroke="#77784e"
+              strokeWidth=".4"
+            />
+            <circle cx="3" cy="15.9" r="1.25" fill="#a9803f" />
+          </g>
+        ))}
+      </>
+    ),
     flap: (line) => <path className="rule" d={line(7)} stroke="#b8965a" />,
   },
   // Embossed wine paper with a double line of champagne foil.

@@ -31,13 +31,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ cover?: string }>;
+  searchParams: Promise<{ cover?: string; photo?: string }>;
 }) {
   const [l, look, p] = await Promise.all([language(), theme(), searchParams]);
   return (
     <Invitation
       initial={l}
       look={look}
+      // A demo can be seen as it looks without an opening photograph.
+      hero={i.mode === "demo" && p.photo === "0" ? undefined : i.hero}
       cover={p.cover === undefined ? i.opening : p.cover === "1"}
     />
   );

@@ -22,6 +22,7 @@ Checked on 22 December 2026 against a production build with Chrome. `tests/first
 
 - The sealed envelope at 320×568, 390×844, 667×375, 768×1024, 844×390 and 1440×920 with a 48 character guest name. No overflow, and the opening control stays on the first screen.
 - Opening by keyboard, focus moving to the names, and the full reveal with motion at 390 and 1440 px. `cover=0` skips it.
+- The two portraits parting from one line and the venue strip opening, each once. Travel answers that never resize the venue photograph, or the section above 680 px.
 - The seating time, both travel notes, the four-event calendar and no photograph used twice across the opening, couple, story, album and closing.
 - Axe WCAG A and AA checks on the sealed and opened page.
 

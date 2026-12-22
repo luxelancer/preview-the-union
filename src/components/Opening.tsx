@@ -1,13 +1,15 @@
 import { useRef, useState } from "react";
 import { invitation as i } from "@/config/demo";
-import type { Language, Theme } from "@/config/types";
+import type { Language, Photo, Theme } from "@/config/types";
 import { format } from "@/lib/dates";
 import { flushSync } from "react-dom";
 import { Picture, Icon } from "./shared";
 import { Envelope } from "./Envelope";
+import { Monogram } from "./Monogram";
 
 export function Opening({
   l,
+  photo,
   cover,
   guest,
   theme,
@@ -15,6 +17,7 @@ export function Opening({
   guest: string;
   theme: Theme;
   l: Language;
+  photo?: Photo;
   cover: boolean;
 }) {
   const [closed, setClosed] = useState(cover);
@@ -23,14 +26,21 @@ export function Opening({
   const { bride, groom } = i;
   const longest = Math.max(bride.name.en.length, groom.name.en.length);
   return (
-    <section id="home" className={closed ? "sealed" : "inside"}>
+    <section
+      id="home"
+      className={(closed ? "sealed" : "inside") + (photo ? "" : " engraved")}
+    >
       <div className="opening-photo">
-        <Picture
-          l={l}
-          photo={i.hero}
-          sizes="(max-width: 680px) 125vh, 100vw"
-          hero
-        />
+        {photo ? (
+          <Picture
+            l={l}
+            photo={photo}
+            sizes="(max-width: 680px) 125vh, 100vw"
+            hero
+          />
+        ) : (
+          <Monogram theme={theme} />
+        )}
       </div>
       {closed && (
         <Envelope
@@ -38,7 +48,7 @@ export function Opening({
           guest={guest}
           theme={theme}
           onOpen={() => {
-            // Rest on the opening photograph, even when the address names a
+            // Rest on the opening screen, even when the address names a
             // section, as it does after using the menu and reloading.
             const { hash, pathname, search } = window.location;
             if (!hash.includes("="))

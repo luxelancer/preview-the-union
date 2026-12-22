@@ -13,6 +13,7 @@ export function useInvitationMotion() {
     const targets = root.querySelectorAll(
       "#home .headline, #invitation h2, .jasmine-pair, #couple .portrait, #couple figcaption, #events li, #venue .scene",
     );
+    const portraits = root.querySelectorAll("#couple .portrait");
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     const observer = new IntersectionObserver(
       (entries) => {
@@ -27,8 +28,15 @@ export function useInvitationMotion() {
             viewport * 0.36,
           );
           if (visible >= trigger && visible > 0) {
-            target.classList.remove("motion-ready");
-            target.classList.add("entered");
+            // The two portraits part from one line, so they start together.
+            const group = target.matches(".portrait") ? portraits : [target];
+            for (const item of group) {
+              item.classList.remove("motion-ready");
+              item.classList.add("entered");
+              // These photographs open once, then rest.
+              if (item.matches(".portrait, .scene, li"))
+                observer.unobserve(item);
+            }
           } else if (!entry.isIntersecting) {
             target.classList.remove("entered");
             target.classList.add("motion-ready");

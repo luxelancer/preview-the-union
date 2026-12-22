@@ -1,0 +1,145 @@
+/* The opening when there is no photograph: the couple's initials raised from
+   the theme's paper, inside a wreath. Nothing here applies with a photograph. */
+.engraved {
+  /* The wreath's size, and where its middle lies on the opening screen. */
+  --crest: min(39vw, 66svh, 820px);
+  --crest-x: 65.5%;
+  --crest-y: 51%;
+  --plate-text: #fffdf6;
+  --wreath: url("/images/wreath.webp");
+}
+.first-edition .engraved .opening-photo {
+  background: var(--plate);
+  background-blend-mode: var(--plate-blend);
+}
+.monogram {
+  position: absolute;
+  left: var(--crest-x);
+  top: var(--crest-y);
+  width: var(--crest);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background:
+    var(--initials, none) center/106% no-repeat,
+    var(--wreath) center/contain no-repeat;
+}
+.engraved {
+  --lamp: circle at var(--crest-x) var(--crest-y);
+  --plate:
+    radial-gradient(
+      var(--lamp),
+      #8b906f52,
+      transparent calc(var(--crest) * 1.1)
+    ),
+    radial-gradient(var(--lamp), transparent var(--crest), #14170fa8 220%),
+    url("/images/paper-grain.webp") 0 0/230px, #434938;
+  --plate-blend: normal, normal, multiply, normal;
+}
+[data-theme="burgundy"] .engraved {
+  --plate:
+    radial-gradient(
+      var(--lamp),
+      #b03a5259,
+      transparent calc(var(--crest) * 1.1)
+    ),
+    radial-gradient(var(--lamp), transparent var(--crest), #1a0208b3 220%),
+    url("/images/emboss.webp") 0 0/260px, #5a1222;
+  --plate-blend: normal, normal, soft-light, normal;
+}
+[data-theme="sand"] .engraved {
+  --wreath: url("/images/wreath-pale.webp");
+  --plate-text: #1f1b17;
+  --plate:
+    radial-gradient(
+      var(--lamp),
+      #fff8ec80,
+      transparent calc(var(--crest) * 1.2)
+    ),
+    radial-gradient(var(--lamp), transparent var(--crest), #6b573f57 220%),
+    url("/images/linen.webp") 0 0/190px, url("/images/stone.webp") 0 0/480px,
+    #cabda9;
+  --plate-blend: normal, normal, soft-light, soft-light, normal;
+}
+[data-theme="midnight"] .engraved {
+  --plate:
+    radial-gradient(
+      var(--lamp),
+      #5676b84d,
+      transparent calc(var(--crest) * 1.1)
+    ),
+    radial-gradient(var(--lamp), transparent var(--crest), #02050fa6 220%),
+    url("/images/satin.webp") center/cover,
+    url("/images/paper-grain.webp") 0 0/230px, #182547;
+  --plate-blend: normal, normal, soft-light, multiply, normal;
+}
+/* The paper is calm enough to need no shade over it. */
+.first-edition #home.engraved.inside:before,
+.first-edition #home.engraved:after {
+  content: none;
+}
+.first-edition #home.engraved.inside {
+  color: var(--plate-text);
+}
+.first-edition .engraved .headline {
+  text-shadow: none;
+}
+.engraved .scroll span {
+  border-color: currentColor;
+}
+[data-theme="sand"] .first-edition:has(.engraved) .hamburger:not([data-over]),
+[data-theme="sand"] .first-edition:has(.engraved) .hamburger[data-over="dark"] {
+  color: #1f1b17;
+}
+[data-theme="sand"]
+  .first-edition:has(.engraved)
+  .hamburger:is(:not([data-over]), [data-over="dark"])
+  svg {
+  filter: none;
+}
+/* Above the names on upright screens, in the height they leave free. */
+@media (max-width: 980px) and (orientation: portrait) {
+  .engraved {
+    --names: calc(
+      clamp(120px, 12vh, 170px) + 2.7 * clamp(72px, 10.5vw, 118px) + 90px
+    );
+    --free: calc(100svh - 84px - var(--names));
+    --crest: min(72vw, var(--free));
+    --crest-x: 50%;
+    --crest-y: calc(84px + var(--free) / 2);
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .engraved {
+    --names: calc(86px + 2.6 * clamp(44px, 13.8vw, 78px) + 84px);
+    --free: calc(100svh - 72px - env(safe-area-inset-top) - var(--names));
+    --crest: min(86vw, var(--free));
+    --crest-y: calc(72px + env(safe-area-inset-top) + var(--free) / 2);
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .engraved {
+    --crest: min(38vw, 100svh - 92px);
+    --crest-y: calc(50% + 24px);
+  }
+}
+/* Telugu names stand taller. */
+@media (max-width: 980px) and (orientation: portrait) {
+  html:lang(te) .engraved {
+    --free: calc(100svh - 84px - var(--names) - 38px);
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  html:lang(te) .engraved {
+    --free: calc(
+      100svh - 72px - env(safe-area-inset-top) - var(--names) - 22px
+    );
+  }
+}
+/* Large upright screens, where the names sit lower down. */
+@media (min-width: 981px) and (orientation: portrait) {
+  .engraved {
+    --crest: min(58vw, 44svh);
+    --crest-x: 50%;
+    --crest-y: 33%;
+  }
+}

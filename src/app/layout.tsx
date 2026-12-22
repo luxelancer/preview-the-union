@@ -12,6 +12,8 @@ import "./globals.css";
 import "./first.css";
 import "./envelope.css";
 import "./motion.css";
+import "./celebrations.css";
+import "./monogram.css";
 export async function generateViewport(): Promise<Viewport> {
   return { viewportFit: "cover", themeColor: themes[await theme()].bar };
 }

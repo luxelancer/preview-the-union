@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { capitals } from "../src/lib/capitals";
 import { sealInitials } from "../src/lib/initials";
+import { monogram } from "../src/lib/monogram";
 import { raisedInitials } from "../src/lib/relief";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -152,4 +153,37 @@ test("raises any two initials from the wax", async () => {
     });
     assert.ok(reach > 70 && reach < 156, pair + " reaches " + reach);
   }
+});
+
+test("raises initials for an opening without a photograph", async () => {
+  for (const finish of ["gilt", "plain"] as const)
+    for (const pair of ["WM", "IJ"]) {
+      const { data, info } = await sharp(
+        await monogram(pair[0], pair[1], finish),
+      )
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      let reach = 0,
+        warm = 0,
+        solid = 0;
+      for (let k = 0; k < data.length; k += 4) {
+        if (data[k + 3] < 90) continue;
+        const at = k / 4;
+        reach = Math.max(
+          reach,
+          Math.hypot(
+            (at % info.width) - info.width / 2,
+            Math.floor(at / info.width) - info.height / 2,
+          ),
+        );
+        if (data[k + 3] > 250) {
+          solid++;
+          if (data[k] > data[k + 2] + 30) warm++;
+        }
+      }
+      // Clear of the wreath, which starts at about seven tenths of the way out.
+      assert.ok(reach > 140 && reach < 330, pair + " reaches " + reach);
+      if (finish === "gilt") assert.ok(warm > 5000 && warm > solid * 0.9);
+      else assert.ok(warm < 200, "plain letters keep the paper's colour");
+    }
 });

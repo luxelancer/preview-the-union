@@ -4,13 +4,13 @@ import { capitals } from "./capitals";
 // Draws two initials as raised wax, on a clear ground, to lie over the plain
 // seal of any theme. The letters become a height map, which is then lit from
 // the upper left like the seals. It is worked out at twice the final size.
-const size = 960;
-const cells = size * size;
+export const size = 960;
+export const cells = size * size;
 const capHeight = 625;
 
 // Sets two capitals close together. The space between them is judged over the
 // whole height, so an A tucks in beside an R while two stems keep apart.
-function pair(first: string, second: string) {
+export function pair(first: string, second: string) {
   const [width, drop, , right] = capitals[first];
   const [next, fall, inset] = capitals[second];
   const gaps = right.map((gap, band) => gap + inset[band]);
@@ -45,7 +45,7 @@ async function fill(path: string, x: number, y: number, scale: number) {
 }
 
 // Three passes of a moving average come close to a Gaussian blur.
-function blur(source: Float32Array, spread: number) {
+export function blur(source: Float32Array, spread: number) {
   const reach = Math.max(
     1,
     Math.round((Math.sqrt(4 * spread * spread + 1) - 1) / 2),
@@ -68,7 +68,7 @@ function blur(source: Float32Array, spread: number) {
   return input;
 }
 
-const step = (value: number, low: number, high: number) => {
+export const step = (value: number, low: number, high: number) => {
   const t = Math.min(1, Math.max(0, (value - low) / (high - low)));
   return t * t * (3 - 2 * t);
 };

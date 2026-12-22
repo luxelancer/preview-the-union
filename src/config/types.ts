@@ -29,7 +29,8 @@ export type Invitation = {
   theme: Theme;
   bride: Person;
   groom: Person;
-  hero: Photo;
+  // Without it, the opening shows the couple's raised initials.
+  hero?: Photo;
   opening: boolean;
   travel?: { arrival: Copy; stay: Copy; hotel?: string };
   arrival?: string;

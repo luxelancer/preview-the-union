@@ -34,7 +34,6 @@
   }
   .first-edition .motion-ready .gold-knot,
   .first-edition #couple .portrait.motion-ready .photo,
-  .first-edition #events .motion-ready .event-image,
   .first-edition #venue .scene.motion-ready .photo {
     opacity: 0;
   }
@@ -79,17 +78,63 @@
   .first-edition #venue .scene .photo {
     animation: none;
   }
-  .first-edition #couple figure:last-child {
-    --lag: 120ms;
+  /* One line is drawn between the couple, and both portraits open outward
+     from it at the same moment. */
+  .first-edition #couple figure {
+    --lag: 0.5s;
+    position: relative;
   }
-  .first-edition #couple .portrait.entered .photo,
-  .first-edition #venue .scene.entered .photo {
-    animation:
-      curtain-down 1.25s var(--unveil) var(--lag, 0s) backwards,
-      curtain-settle 1.85s var(--unveil) var(--lag, 0s) backwards;
+  .first-edition #couple .portrait.entered {
+    animation: open-left 1.5s var(--unveil) 0.5s backwards;
+  }
+  .first-edition #couple figure:last-child .portrait.entered {
+    animation-name: open-right;
+  }
+  .first-edition #couple .portrait.entered .photo {
+    --from: 9%;
+    animation: portrait-settle 2.2s var(--silk) 0.5s backwards;
+  }
+  .first-edition #couple figure:last-child .portrait.entered .photo {
+    --from: -9%;
+  }
+  .first-edition #couple figure:last-child:has(.portrait.entered)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: calc(clamp(8px, 1vw, 16px) / -2);
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-left: 1px solid var(--accent);
+    pointer-events: none;
+    animation: part-line 2.6s both;
+  }
+  /* A narrow strip travels along the palace, then opens up and down. */
+  .first-edition #venue {
+    --travel: cubic-bezier(0.66, 0, 0.16, 1);
+  }
+  .first-edition #venue .scene.entered {
+    animation: strip-open 1.6s var(--travel) 1.25s backwards;
+  }
+  .first-edition #venue .scene.entered .strip {
+    animation: strip-run 1.6s var(--travel) backwards;
   }
   .first-edition #venue .scene.entered .photo {
-    animation-name: curtain-across, curtain-settle;
+    transform-origin: 50% 47%;
+    animation: strip-settle 2.85s var(--travel) backwards;
+  }
+  .first-edition
+    #venue:has(.scene.motion-ready)
+    :is(.label, h3, .whereabouts p) {
+    opacity: 0.24;
+  }
+  .first-edition #venue:has(.scene.entered) :is(.label, h3, .whereabouts p) {
+    animation: paper-rise 1.15s var(--unveil) 0.1s backwards;
+  }
+  .first-edition #venue:has(.scene.entered) h3 {
+    animation-delay: 0.2s;
+  }
+  .first-edition #venue:has(.scene.entered) .whereabouts p {
+    animation-delay: 0.32s;
   }
   .first-edition #couple figcaption.entered > * {
     animation: paper-rise 1s var(--unveil) var(--lag, 0s) backwards;
@@ -102,68 +147,12 @@
     transform-origin: right;
   }
 
-  .first-edition #events li.entered .event-image {
-    animation: curtain-down 1s var(--unveil) var(--lag, 0s) backwards;
-  }
-  .first-edition #events li.entered h3 {
-    animation: paper-rise 0.8s var(--unveil) var(--lag, 0s) backwards;
-  }
-  @media (max-width: 680px) {
-    .first-edition #events li.entered:before {
-      animation: mark-stop 0.5s var(--silk);
+  @media (min-width: 901px) {
+    .first-edition #couple figure {
+      --lag: 1s;
     }
-    .first-edition #events li.entered:not(:last-child):after {
-      background: linear-gradient(var(--accent), var(--accent)) no-repeat
-        var(--line);
-      animation: trace-line 0.8s ease-in-out;
-    }
-  }
-  @media (min-width: 681px) {
-    .first-edition #events li:nth-child(2) {
-      --lag: 0.16s;
-    }
-    .first-edition #events li:nth-child(3) {
-      --lag: 0.32s;
-    }
-    .first-edition #events li:nth-child(4) {
-      --lag: 0.48s;
-    }
-    .first-edition #events li.entered > div:last-child {
-      position: relative;
-    }
-    .first-edition #events li.entered > div:last-child:before,
-    .first-edition #events li.entered:not(:last-child) > div:last-child:after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: -13px;
-      background: var(--accent);
-    }
-    .first-edition #events li.entered > div:last-child:before {
-      width: 6px;
-      height: 6px;
-      margin: -2.5px 0 0 -3px;
-      border-radius: 50%;
-      animation: mark-stop 0.45s var(--silk) var(--lag, 0s) backwards;
-    }
-    .first-edition #events li.entered:not(:last-child) > div:last-child:after {
-      width: calc(100% + clamp(16px, 2vw, 44px));
-      height: 1px;
-      opacity: 0.45;
-      transform-origin: left;
-      animation: trace-width 0.38s var(--silk) var(--lag, 0s) backwards;
-    }
-  }
-  /* The tablet layout wraps the celebrations into pairs. */
-  @media (min-width: 681px) and (max-width: 980px) {
-    .first-edition #events li:nth-child(even) > div:last-child:after {
-      display: none;
-    }
-    .first-edition #events li:nth-child(odd) {
-      --lag: 0s;
-    }
-    .first-edition #events li:nth-child(even) {
-      --lag: 0.16s;
+    .first-edition #couple figure:last-child:has(.portrait.entered)::before {
+      width: 56%;
     }
   }
   .orbit-ring {
@@ -213,15 +202,15 @@
     clip-path: inset(0);
   }
 }
-@keyframes curtain-down {
+@keyframes open-left {
   from {
-    clip-path: inset(0 0 100%);
+    clip-path: inset(0 0 0 100%);
   }
   to {
     clip-path: inset(0);
   }
 }
-@keyframes curtain-across {
+@keyframes open-right {
   from {
     clip-path: inset(0 100% 0 0);
   }
@@ -229,20 +218,46 @@
     clip-path: inset(0);
   }
 }
-@keyframes curtain-settle {
+@keyframes portrait-settle {
   from {
-    scale: 1.06;
+    scale: 1.18;
+    translate: var(--from);
   }
 }
-@keyframes mark-stop {
+@keyframes part-line {
   from {
-    transform: scale(0.35);
-    opacity: 0.3;
+    transform: scaleY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.76, 0.22, 1);
+  }
+  38%,
+  52% {
+    transform: scaleY(1);
+    animation-timing-function: cubic-bezier(0.66, 0, 0.16, 1);
+  }
+  to {
+    transform: scaleY(0);
   }
 }
-@keyframes trace-line {
+@keyframes strip-run {
   from {
-    background-size: 100% 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes strip-open {
+  from {
+    clip-path: inset(38% 0 43%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes strip-settle {
+  from {
+    scale: 1.18;
+    translate: 9%;
   }
 }
 @keyframes trace-width {
