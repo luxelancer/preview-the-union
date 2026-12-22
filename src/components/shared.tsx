@@ -7,11 +7,14 @@ export function Picture({
   l,
   sizes,
   hero = false,
+  eager = hero,
 }: {
   photo: Photo;
   l: Language;
   sizes: string;
   hero?: boolean;
+  // Loads the picture now instead of when it is about to be seen.
+  eager?: boolean;
 }) {
   return (
     <Image
@@ -22,7 +25,7 @@ export function Picture({
       sizes={sizes}
       quality={hero ? 85 : 75}
       fetchPriority={hero ? "high" : "auto"}
-      loading={hero ? "eager" : "lazy"}
+      loading={eager ? "eager" : "lazy"}
       style={
         {
           "--pos": p.position,

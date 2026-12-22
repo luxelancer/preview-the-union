@@ -2,15 +2,6 @@
   margin: 22px 0 0;
   font: italic 500 28px var(--serif);
 }
-.paging small {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 85vw;
-  text-align: center;
-  color: #fff;
-}
 #couple,
 #events,
 #gallery {
@@ -40,9 +31,7 @@
 }
 .portrait,
 .scene,
-.album button,
-.farewell,
-.viewer {
+.farewell {
   display: block;
   position: relative;
   overflow: hidden;
@@ -191,31 +180,6 @@
 }
 #gallery {
   padding-inline: var(--edge);
-}
-.album {
-  display: grid;
-  grid-template-columns: 1.18fr 0.86fr 1.18fr;
-  gap: clamp(12px, 1.6vw, 32px);
-}
-.album button {
-  aspect-ratio: 1.2;
-  width: 100%;
-}
-.album button:nth-child(3n + 2) {
-  aspect-ratio: auto;
-}
-.album button:only-child {
-  grid-column: 1/-1;
-  aspect-ratio: 2.25;
-}
-.album button:nth-last-child(2):nth-child(3n + 1) + button {
-  grid-column: span 2;
-}
-.album button .photo {
-  transition: transform 0.6s;
-}
-.album button:hover .photo {
-  transform: scale(1.04);
 }
 #rsvp {
   padding: var(--space) var(--edge);
@@ -439,17 +403,6 @@ footer a:hover,
   }
   html:lang(te) .count small.label {
     font-size: 15px;
-  }
-  #gallery .album {
-    grid-template-columns: 1fr 1fr;
-  }
-  .album button:nth-child(n) {
-    grid-column: auto;
-    aspect-ratio: 0.8;
-  }
-  .album button:nth-child(3n + 1) {
-    grid-column: span 2;
-    aspect-ratio: 1.5;
   }
 
   .farewell {

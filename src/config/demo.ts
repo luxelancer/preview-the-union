@@ -161,12 +161,38 @@ export const invitation: Invitation = {
     },
   ],
   gallery: [
-    image("portrait", "Ananya and Rishi, forehead to forehead", "ఒకరి చెంత ఒకరు"),
-    image("hands", "The couple holding hands", "చేయి చేయి కలిపిన జంట"),
-    image("steps", "Laughter on the steps", "మెట్లపై కబుర్లు చెప్పుకుంటున్న జంట"),
-    image("arcade", "A walk across the courtyard", "ప్రాంగణంలో కలిసి నడుస్తూ"),
-    image("glance", "Ananya looking back at Rishi", "రిషి వైపు తిరిగి చూస్తున్న అనన్య"),
-    image("veranda", "Coffee on the veranda", "వరండాలో ఇద్దరూ కాఫీ తాగుతూ"),
+    {
+      ...image(
+        "portrait",
+        "Ananya and Rishi, forehead to forehead",
+        "ఒకరి చెంత ఒకరు",
+      ),
+      caption: t("Forehead to forehead", "ఒకరి చెంత ఒకరు"),
+    },
+    {
+      ...image("hands", "The couple holding hands", "చేయి చేయి కలిపిన జంట"),
+      caption: t("Hand in hand", "చేయి చేయి కలిపి"),
+    },
+    {
+      ...image("steps", "Laughter on the steps", "మెట్లపై కబుర్లు చెప్పుకుంటున్న జంట"),
+      caption: t("Laughter on the steps", "మెట్లపై కబుర్లు"),
+    },
+    {
+      ...image("arcade", "A walk across the courtyard", "ప్రాంగణంలో కలిసి నడుస్తూ"),
+      caption: t("A walk across the courtyard", "ప్రాంగణంలో నడక"),
+    },
+    {
+      ...image(
+        "glance",
+        "Ananya looking back at Rishi",
+        "రిషి వైపు తిరిగి చూస్తున్న అనన్య",
+      ),
+      caption: t("A look back", "వెనుదిరిగిన చూపు"),
+    },
+    {
+      ...image("veranda", "Coffee on the veranda", "వరండాలో ఇద్దరూ కాఫీ తాగుతూ"),
+      caption: t("Coffee on the veranda", "వరండాలో కాఫీ"),
+    },
   ],
   music: { src: "/song.mp3", label: "/images/record-label.webp" },
   rsvp: { limit: 6 },

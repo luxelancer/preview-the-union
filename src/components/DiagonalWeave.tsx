@@ -214,14 +214,14 @@ export function DiagonalWeave({
       draw();
     });
     const near = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !loading) start();
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !loading) start();
       },
       { rootMargin: "600px" },
     );
     near.observe(stage);
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       sync();
     });
     seen.observe(stage);

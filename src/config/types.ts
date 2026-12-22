@@ -9,6 +9,8 @@ export type Photo = {
   src: string;
   portraitSrc?: string;
   alt: Copy;
+  // Optional short words below the photograph in the album, instead of alt.
+  caption?: Copy;
   position?: string;
   mobile?: string;
   // Optional, for the opening photograph. The mist clears from the faces first

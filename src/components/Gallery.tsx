@@ -1,77 +1,152 @@
-import { useRef, useState } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import type { Photo, Language } from "@/config/types";
+import { Album, WHOLE } from "@/lib/album";
 import { Icon, Picture } from "./shared";
-export function Gallery({ photos, l }: { photos: Photo[]; l: Language }) {
-  const [index, setIndex] = useState(0);
-  const modal = useRef<HTMLDialogElement>(null),
-    touch = useRef(0);
-  const move = (step: number) =>
-    setIndex((n) => (n + step + photos.length) % photos.length);
-  const en = l === "en";
+
+// The whole album at once. The view moves in on the photograph a guest chooses.
+export function Gallery({
+  photos,
+  shapes,
+  l,
+}: {
+  photos: Photo[];
+  // The width of each photograph against its height.
+  shapes: number[];
+  l: Language;
+}) {
+  const wall = useRef<HTMLDivElement>(null),
+    album = useRef<Album>(null);
+  const [{ index, last }, setIndex] = useState<{
+    index: number;
+    last?: number;
+  }>({ index: WHOLE });
+  const [near, setNear] = useState(false),
+    [arrived, setArrived] = useState(true);
+  // Photographs seen close up, or about to be, need a larger file.
+  const [large, setLarge] = useState<ReadonlySet<number>>(new Set([0]));
+  const enlarge = (...list: number[]) =>
+    setLarge((old) =>
+      list.every((j) => old.has(j)) ? old : new Set([...old, ...list]),
+    );
+
+  useLayoutEffect(() => {
+    const made = new Album(wall.current!, shapes, {
+      change: (next) => {
+        setIndex((now) => ({ index: next, last: now.index }));
+        if (next !== WHOLE) enlarge(next - 1, next, next + 1);
+      },
+      near: () => setNear(true),
+      arrive: setArrived,
+    });
+    album.current = made;
+    return () => {
+      made.destroy();
+      album.current = null;
+      setIndex({ index: WHOLE });
+    };
+  }, [shapes]);
+
+  const en = l === "en",
+    n = photos.length;
+  const caption = (j: number) =>
+    j === WHOLE
+      ? en
+        ? "All photos"
+        : "అన్ని చిత్రాలు"
+      : (photos[j].caption ?? photos[j].alt)[l];
+
+  function press(e: KeyboardEvent) {
+    const show = album.current!;
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key] as 1 | -1 | undefined;
+    const focused = [...wall.current!.children].indexOf(
+      document.activeElement as Element,
+    );
+    if (e.key === "Escape" && index !== WHOLE) {
+      show.go(WHOLE);
+      show.focus(index);
+    } else if (by) {
+      e.preventDefault();
+      // On the whole wall the arrow keys walk from one photograph to the next.
+      if (index === WHOLE && focused >= 0) show.focus((focused + by + n) % n);
+      else {
+        show.step(by);
+        if (focused >= 0)
+          show.focus(show.index === WHOLE ? focused : show.index);
+      }
+    }
+  }
+
   return (
-    <section id="gallery">
+    <section id="gallery" onKeyDown={press}>
       <h2 className="label">{en ? "Our photo album" : "మా చిత్రాలు"}</h2>
-      <div className="album">
+      <div
+        className="album"
+        ref={wall}
+        data-close={index !== WHOLE || undefined}
+      >
         {photos.map((photo, j) => (
           <button
             key={j}
-            onClick={() => {
-              setIndex(j);
-              modal.current?.showModal();
-            }}
+            style={{ "--shape": shapes[j] } as CSSProperties}
+            data-quiet={(index !== WHOLE && index !== j) || undefined}
+            aria-expanded={n > 1 ? index === j : undefined}
+            tabIndex={index === WHOLE || index === j ? 0 : -1}
+            onPointerEnter={() => enlarge(j)}
+            onFocus={() => enlarge(j)}
+            onClick={() => album.current?.press(j)}
           >
-            <Picture l={l} photo={photo} sizes="(max-width:680px) 90vw,40vw" />
+            <Picture
+              l={l}
+              photo={photo}
+              eager={near}
+              sizes={
+                large.has(j)
+                  ? "(max-width:680px) 100vw, 65vw"
+                  : "(max-width:680px) 50vw, 32vw"
+              }
+            />
           </button>
         ))}
       </div>
-      <dialog
-        ref={modal}
-        aria-label={en ? "Photo viewer" : "చిత్ర వీక్షణం"}
-        className="lightbox"
-        onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") move(-1);
-          if (e.key === "ArrowRight") move(1);
-        }}
-        onClick={(e) => {
-          if (e.target === modal.current) modal.current.close();
-        }}
-        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - touch.current;
-          if (Math.abs(dx) > 50) move(dx > 0 ? -1 : 1);
-        }}
-      >
-        <button
-          className="dismiss"
-          aria-label={en ? "Close" : "మూసివేయండి"}
-          onClick={() => modal.current?.close()}
-        >
-          <Icon name="close" />
-        </button>
-        <div className="viewer" key={index}>
-          <Picture photo={photos[index]} sizes="100vw" l={l} />
-        </div>
-        {photos.length > 1 && (
-          <div className="paging">
-            <small>{photos[index].alt[l]}</small>
-            <button
-              aria-label={en ? "Previous" : "మునుపటి చిత్రం"}
-              onClick={() => move(-1)}
+      {n > 1 && (
+        <div className="album-foot" data-hidden={!arrived || undefined}>
+          <button
+            aria-label={en ? "Previous photo" : "మునుపటి చిత్రం"}
+            onClick={() => album.current?.step(-1)}
+          >
+            <Icon name="arrow" />
+          </button>
+          <p
+            aria-live="polite"
+            data-back={index < (last ?? index) || undefined}
+          >
+            {last !== undefined && (
+              <span key={"past" + last} className="past" aria-hidden="true">
+                {caption(last)}
+              </span>
+            )}
+            <span
+              key={index}
+              className={last === undefined ? undefined : "new"}
             >
-              <Icon name="arrow" />
-            </button>
-            <span aria-live="polite">
-              {index + 1} / {photos.length}
+              {caption(index)}
             </span>
-            <button
-              aria-label={en ? "Next" : "తదుపరి చిత్రం"}
-              onClick={() => move(1)}
-            >
-              <Icon name="arrow" />
-            </button>
-          </div>
-        )}
-      </dialog>
+          </p>
+          <button
+            aria-label={en ? "Next photo" : "తదుపరి చిత్రం"}
+            onClick={() => album.current?.step(1)}
+          >
+            <Icon name="arrow" />
+          </button>
+          <small>{index === WHOLE ? n : `${index + 1} / ${n}`}</small>
+        </div>
+      )}
     </section>
   );
 }

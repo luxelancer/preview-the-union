@@ -197,7 +197,7 @@ try {
         )
       )
         issues.push([l, width, "overflow"]);
-      // Words keep clear of each other, and the photo viewer of the faces.
+      // Words keep clear of each other.
       const crowded = await p.evaluate(() => {
         const text = (element) => {
           const range = document.createRange();
@@ -219,20 +219,6 @@ try {
         ].filter(Boolean);
       });
       if (crowded.length) issues.push([l, width, ...crowded]);
-      await p.locator(".album button").first().click();
-      const viewer = await p.evaluate(() => {
-        const box = (element) => element.getBoundingClientRect();
-        const close = box(document.querySelector(".lightbox .dismiss"));
-        const [back, next] = [
-          ...document.querySelectorAll(".paging button svg"),
-        ].map((arrow) => new DOMMatrix(getComputedStyle(arrow).transform).a);
-        return [
-          (close.right < innerWidth - 40 || close.top > 60) && "close button",
-          Math.sign(back) === Math.sign(next) && "arrows",
-        ].filter(Boolean);
-      });
-      if (viewer.length) issues.push([l, width, "viewer", ...viewer]);
-      await p.click(".lightbox .dismiss");
       await p.evaluate(() => window.scrollTo(0, 0));
       if ([390, 1440, 375].includes(width)) {
         const dir = "docs/screens/first-" + l + "-" + width;

@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { hang } from "../src/lib/album";
 import { capitals } from "../src/lib/capitals";
 import { sealInitials } from "../src/lib/initials";
 import { monogram } from "../src/lib/monogram";
@@ -185,5 +186,25 @@ test("raises initials for an opening without a photograph", async () => {
       assert.ok(reach > 140 && reach < 330, pair + " reaches " + reach);
       if (finish === "gilt") assert.ok(warm > 5000 && warm > solid * 0.9);
       else assert.ok(warm < 200, "plain letters keep the paper's colour");
+    }
+});
+test("the album hangs any number of photographs uncropped", () => {
+  const shapes = [1.5, 0.8, 1.5, 1.5, 0.8, 1.5, 1, 0.67, 2, 1.78];
+  for (const n of [1, 2, 3, 6, 8, 13, 20])
+    for (const [width, goal] of [
+      [342, 430],
+      [746, 540],
+      [768, 289],
+      [1310, 600],
+    ]) {
+      const ratios = Array.from({ length: n }, (_, i) => shapes[i % 10]);
+      const { boxes, height } = hang(ratios, width, goal);
+      assert.equal(boxes.length, n);
+      assert.ok(height <= goal * 1.13);
+      boxes.forEach((box, i) => {
+        assert.ok(Math.abs(box.w / box.h - ratios[i]) < 0.001);
+        assert.ok(box.x > -0.01 && box.x + box.w < width + 0.01);
+        assert.ok(box.y > -0.01 && box.y + box.h < height + 0.01);
+      });
     }
 });

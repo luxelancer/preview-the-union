@@ -10,7 +10,7 @@ Checked on 22 December 2026 with installed Chrome through Playwright, against a 
 | Automated tests | Six passed. They cover India time formatting, countdown values, wedding-day rollover, iCalendar folding and UTC times, full and minimal configuration, asset presence, reply validation, demo refusal and mocked storage receipts. |
 | Responsive layout | No horizontal overflow in either language at eleven sizes from 320×568 to 1920×1080. |
 | Accessibility | Axe WCAG A and AA checks, including 2.1 and 2.2, reported no violations on the sealed page, the opened page and the RSVP form. |
-| Interaction | Language memory, calendar downloads, map links, photo viewer by keyboard and swipe, RSVP validation and demo reply, guest link maker, earlier `design` links and the sharing image. |
+| Interaction | Language memory, calendar downloads, map links, photo album by tap, swipe, mouse and keyboard, RSVP validation and demo reply, guest link maker, earlier `design` links and the sharing image. |
 | Touch and keyboard | Links, buttons and photographs show no tap highlight. Keyboard focus keeps its outline. |
 | Media | No page errors, console errors or HTTP failures. No audio is requested before a tap. |
 

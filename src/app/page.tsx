@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { invitation as i } from "@/config/demo";
 import { validate } from "@/lib/check";
+import { photoShapes } from "@/lib/photo-shapes";
 import { language, theme } from "@/lib/preferences";
 import { Invitation } from "@/components/Invitation";
 validate(i);
@@ -33,13 +34,19 @@ export default async function Page({
 }: {
   searchParams: Promise<{ cover?: string; photo?: string }>;
 }) {
-  const [l, look, p] = await Promise.all([language(), theme(), searchParams]);
+  const [l, look, p, shapes] = await Promise.all([
+    language(),
+    theme(),
+    searchParams,
+    photoShapes(i.gallery),
+  ]);
   return (
     <Invitation
       initial={l}
       look={look}
       // A demo can be seen as it looks without an opening photograph.
       hero={i.mode === "demo" && p.photo === "0" ? undefined : i.hero}
+      shapes={shapes}
       cover={p.cover === undefined ? i.opening : p.cover === "1"}
     />
   );

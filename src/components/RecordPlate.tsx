@@ -178,8 +178,8 @@ export function RecordPlate({
       spindle = gold();
       resize();
     });
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       sync();
     });
     seen.observe(el);

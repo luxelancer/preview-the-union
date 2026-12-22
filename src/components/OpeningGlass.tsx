@@ -153,8 +153,8 @@ export function OpeningGlass({
       waiting = window.setTimeout(prepare, delay);
     };
     const restart = () => start();
-    const seen = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const seen = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       sync();
     });
     const loaded = () => {

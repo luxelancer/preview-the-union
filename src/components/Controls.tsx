@@ -107,7 +107,8 @@ function Music({
 const backdrops = {
   dark: "#home",
   date: "#wedding",
-  photo: ".weave, #venue .scene, .portrait, .album button, .event-image",
+  photo:
+    ".weave, #venue .scene, .portrait, .album button:not([data-quiet]), .event-image",
 };
 // Tells the button what is behind it, so that its lines stay clear.
 function followPage(button: HTMLButtonElement) {
@@ -148,6 +149,7 @@ function followPage(button: HTMLButtonElement) {
   size.observe(button);
   document.addEventListener("animationstart", queue);
   document.addEventListener("animationend", queue);
+  document.addEventListener("viewchange", queue);
   window.addEventListener("scroll", queue, { passive: true });
   window.addEventListener("resize", queue);
   return () => {
@@ -155,6 +157,7 @@ function followPage(button: HTMLButtonElement) {
     size.disconnect();
     document.removeEventListener("animationstart", queue);
     document.removeEventListener("animationend", queue);
+    document.removeEventListener("viewchange", queue);
     window.removeEventListener("scroll", queue);
     window.removeEventListener("resize", queue);
   };

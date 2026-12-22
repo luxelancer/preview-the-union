@@ -70,11 +70,14 @@ export function Invitation({
   initial,
   look,
   hero,
+  shapes,
   cover,
 }: {
   initial: Language;
   look: Theme;
   hero?: Photo;
+  // The album photographs, width against height.
+  shapes: number[];
   cover: boolean;
 }) {
   const guest = useGuest();
@@ -373,7 +376,7 @@ export function Invitation({
         {ceremony}
         {locationSection}
         {show.gallery && !!i.gallery?.length && (
-          <Gallery photos={i.gallery} l={l} />
+          <Gallery photos={i.gallery} shapes={shapes} l={l} />
         )}
         {show.rsvp && i.rsvp && (
           <RSVP l={l} options={i.rsvp} demo={i.mode === "demo"} />
