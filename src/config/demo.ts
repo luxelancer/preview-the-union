@@ -150,13 +150,16 @@ export const invitation: Invitation = {
     },
   ],
   gallery: [
-    image("portrait", "Ananya and Rishi, cheek to cheek", "ఒకరి చెంత ఒకరు"),
+    image("portrait", "Ananya and Rishi, forehead to forehead", "ఒకరి చెంత ఒకరు"),
     image("hands", "The couple holding hands", "చేయి చేయి కలిపిన జంట"),
     image(
       "steps",
-      "A quiet moment on the steps",
+      "Laughter on the steps",
       "మెట్లపై కబుర్లు చెప్పుకుంటున్న జంట",
     ),
+    image("arcade", "A walk across the courtyard", "ప్రాంగణంలో కలిసి నడుస్తూ"),
+    image("glance", "Ananya looking back at Rishi", "రిషి వైపు తిరిగి చూస్తున్న అనన్య"),
+    image("veranda", "Coffee on the veranda", "వరండాలో ఇద్దరూ కాఫీ తాగుతూ"),
   ],
   music: { src: "/song.mp3", label: "/images/record-label.webp" },
   rsvp: { limit: 6 },

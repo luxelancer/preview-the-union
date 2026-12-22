@@ -137,7 +137,7 @@ svg {
   flex: none;
 }
 .paper {
-  background: #faf5ed url("/images/paper.webp") center/100% 100% no-repeat;
+  background: #fcf5eb;
 }
 .photo {
   object-fit: cover;

@@ -69,22 +69,22 @@ html:lang(te) .first-edition .original-welcome {
   background: #fcf5eb;
   color: #251d18;
 }
-.first-edition #invitation::before,
-.first-edition #invitation::after {
+.first-edition :is(#invitation, #rsvp, .drawer nav)::before,
+.first-edition :is(#invitation, .drawer nav)::after {
   content: "";
   position: absolute;
   z-index: -1;
-  width: min(32vw, 49svh);
+  width: var(--jasmine-size, min(32vw, 49svh));
   aspect-ratio: 1;
   background: url("/images/sculpted-jasmine.webp") center/contain no-repeat;
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-.first-edition #invitation::before {
+.first-edition :is(#invitation, #rsvp, .drawer nav)::before {
   top: 0;
   left: 0;
 }
-.first-edition #invitation::after {
+.first-edition :is(#invitation, .drawer nav)::after {
   bottom: 0;
   right: 0;
   transform: rotate(180deg);
@@ -353,6 +353,11 @@ html:lang(te) .jasmine-pair em {
   scrollbar-width: none;
 }
 .first-edition .drawer nav {
+  --jasmine-size: min(37%, 154px);
+  background-color: inherit;
+  position: relative;
+  isolation: isolate;
+  padding-block: 106px 88px;
   min-height: 100%;
   animation: none;
 }
@@ -745,6 +750,11 @@ html:lang(te) .jasmine-pair em {
     visibility: hidden;
   }
 }
+.first-edition #rsvp {
+  position: relative;
+  isolation: isolate;
+  --jasmine-size: min(26%, 210px);
+}
 .first-edition #rsvp h2 {
   font-style: normal;
   font-weight: 400;
@@ -1048,11 +1058,35 @@ html:lang(te) .first-edition #story .letter-copy p {
     min-height: calc(4lh + 180px);
   }
 }
-/* On phones the answer adds height, so the paper is sized without it. */
-@media (max-width: 680px) {
-  .first-edition #venue {
-    background-size: 100% calc(72vw + 800px);
-  }
+/* Each shadow is a proportional crop, independent of copy and accordion height. */
+.first-edition :is(#story, #venue) article {
+  position: relative;
+  isolation: isolate;
+  background-color: inherit;
+}
+.first-edition :is(#story, #venue) article::before,
+.first-edition :is(#story, #venue) article::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  aspect-ratio: 1;
+  background: url("/images/paper.webp") left top / 310% auto no-repeat;
+  mask-image: radial-gradient(ellipse at 0 0, black 26%, transparent 73%);
+  mix-blend-mode: multiply;
+  opacity: 0.78;
+}
+.first-edition :is(#story, #venue) article::before {
+  top: 0;
+  right: 0;
+  width: min(42%, 280px);
+  transform: scaleX(-1);
+}
+.first-edition :is(#story, #venue) article::after {
+  bottom: 0;
+  left: 0;
+  width: min(23%, 158px);
+  transform: scaleY(-1);
 }
 @media (prefers-reduced-motion: reduce) {
   .first-edition .travel details::details-content,

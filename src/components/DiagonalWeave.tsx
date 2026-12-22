@@ -196,7 +196,7 @@ export function DiagonalWeave({
       sync();
     };
     const resize = new ResizeObserver(() => {
-      const ratio = Math.min(devicePixelRatio, 2);
+      const ratio = Math.min(devicePixelRatio, 1536 / Math.max(1, stage.clientWidth));
       el.width = Math.round(stage.clientWidth * ratio);
       el.height = Math.round(stage.clientHeight * ratio);
       draw();
