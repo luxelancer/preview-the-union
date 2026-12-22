@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium } from "playwright-core";
+import { languages } from "./languages.mjs";
 
 const origin = process.env.TEST_URL || "http://127.0.0.1:3000";
 const browser = await chromium.launch({
@@ -27,7 +28,7 @@ try {
     if (/hero/.test(response.url())) problems.push("loaded the photograph");
   });
   for (const theme of themes)
-    for (const l of ["en", "te"]) {
+    for (const l of languages) {
       for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height });
         await page.goto(`${origin}/?photo=0&cover=0&lang=${l}&theme=${theme}`, {

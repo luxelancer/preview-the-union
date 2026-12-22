@@ -2,6 +2,7 @@ import { chromium } from "playwright-core";
 import { AxeBuilder } from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { languages, telugu } from "./languages.mjs";
 const url = process.env.TEST_URL ?? "http://127.0.0.1:3000";
 const output = "docs/screens";
 await mkdir(output, { recursive: true });
@@ -58,7 +59,7 @@ try {
   console.log(metrics);
   await cold.close();
 
-  for (const lang of ["en", "te"]) {
+  for (const lang of languages) {
     await p.goto(url + "/?cover=0&lang=" + lang, { waitUntil: "load" });
     await p.evaluate(() => document.fonts.ready);
     await p.waitForFunction(
@@ -100,8 +101,8 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   // The language is remembered, and switching it keeps the guest's place.
   await p.goto(url + "/?cover=0");
-  assert.equal(await p.locator("html").getAttribute("lang"), "te");
-  await p.locator(".language").click();
+  assert.equal(await p.locator("html").getAttribute("lang"), languages.at(-1));
+  if (telugu) await p.locator(".language").click();
   assert.equal(await p.locator("html").getAttribute("lang"), "en");
   const d = p.waitForEvent("download");
   await p.locator("#wedding [download]").click();
@@ -184,11 +185,32 @@ try {
 
   await p.goto(url + "/personalise", { waitUntil: "networkidle" });
   await p.fill("[name=guest]", "Ravi & Family");
-  await p.selectOption("[name=language]", "te");
+  assert.equal(await p.locator("[name=language]").count(), telugu ? 1 : 0);
+  if (telugu) await p.selectOption("[name=language]", "te");
   await p.click("form .btn");
   await p.click("form a");
   await p.locator(".addressee").filter({ hasText: "Ravi & Family" }).waitFor();
-  assert.equal(await p.locator("html").getAttribute("lang"), "te");
+  assert.equal(await p.locator("html").getAttribute("lang"), languages.at(-1));
+
+  // With Telugu off, an old link and an earlier visit open in English.
+  if (!telugu) {
+    const earlier = await browser.newContext();
+    await earlier.addCookies([{ name: "union-lang", value: "te", url }]);
+    const page = await earlier.newPage();
+    for (const query of ["", "&lang=te"]) {
+      await page.goto(url + "/?cover=0" + query);
+      assert.equal(await page.locator("html").getAttribute("lang"), "en");
+      assert.equal(await page.locator(".language").count(), 0);
+      const words = await page.evaluate(
+        () =>
+          document.title + document.querySelector(".first-edition").outerHTML,
+      );
+      assert.doesNotMatch(words, /[\u0c00-\u0c7f]/, "no Telugu on the page");
+    }
+    const calendar = await earlier.request.get(url + "/wedding.ics?lang=te");
+    assert.doesNotMatch(await calendar.text(), /[\u0c00-\u0c7f]/);
+    await earlier.close();
+  }
 
   const og = await context.request.get(url + "/share");
   assert.equal(og.status(), 200);

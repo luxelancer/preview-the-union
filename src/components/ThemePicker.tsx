@@ -55,7 +55,10 @@ export function ThemePicker({
           <button
             key={name}
             aria-pressed={name === theme}
-            onClick={() => choose(name)}
+            onClick={({ currentTarget }) => {
+              currentTarget.closest<HTMLElement>(".theme-panel")!.hidePopover();
+              choose(name);
+            }}
           >
             <Swatch theme={name} />
             {themes[name].name[l]}

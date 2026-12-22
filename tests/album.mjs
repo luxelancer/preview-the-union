@@ -2,6 +2,7 @@
 // Usage: TEST_URL=http://localhost:3000 node tests/album.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { languages } from "./languages.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
 const url = process.env.TEST_URL ?? "http://localhost:3000";
@@ -235,7 +236,7 @@ async function touch() {
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto(url + "/?cover=0&lang=te&theme=burgundy");
+  await page.goto(url + `/?cover=0&lang=${languages.at(-1)}&theme=burgundy`);
   await page.waitForSelector(".album[data-ready]");
   await arrived(page);
   const client = await context.newCDPSession(page);
@@ -304,8 +305,7 @@ async function calm() {
 
 try {
   await Promise.all([
-    layouts("en"),
-    layouts("te"),
+    ...languages.map(layouts),
     arrival(),
     keyboard(),
     touch(),

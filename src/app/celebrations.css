@@ -4,7 +4,17 @@
 .first-edition #events {
   --half: clamp(176px, min(13.5vw, 25svh), 280px);
   --gap: 56px;
-  padding-block: clamp(36px, min(3.8vw, 6svh), 84px);
+  --pad: clamp(36px, min(3.8vw, 6svh), 84px);
+  --around: clamp(22px, min(2.4vw, 3.6svh), 48px);
+  padding-block: var(--pad);
+}
+/* Fills the screen, with what is left over shared above and below. */
+@media (orientation: landscape), (max-width: 680px) {
+  .first-edition #events {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
 }
 .first-edition #events h2 {
   font-size: clamp(14px, 1.2vw, 24px);
@@ -24,7 +34,7 @@ html:lang(te) .first-edition #events h2 {
   --most: 460px;
   container: celebrations / inline-size;
   width: min(100% / var(--n), var(--most));
-  margin: clamp(22px, min(2.4vw, 3.6svh), 48px) 0;
+  margin: var(--around) 0;
   margin-left: max(0px, (100% - var(--most) * var(--n)) / 2);
 }
 .celebrations ol {
@@ -206,6 +216,20 @@ html:lang(te) .first-edition .event-text p {
     }
     html:lang(te) .first-edition .event-text p {
       font-size: clamp(18px, 6.9cqw, 27px);
+    }
+  }
+}
+/* The photographs grow into the height the headings and buttons leave free,
+   until they are a little taller than they are wide. */
+@media (min-width: 681px) and (orientation: landscape) {
+  @container celebrations (min-width: 160px) {
+    .celebrations ol {
+      --words: min(76px + 3.7vw, 150px);
+      --half: clamp(
+        176px,
+        (100svh - 2 * (var(--pad) + var(--around)) - var(--words) - 56px) / 2,
+        112cqw
+      );
     }
   }
 }

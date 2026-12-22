@@ -209,21 +209,25 @@ export function Controls({
     <>
       <header>
         <div className="utilities">
-          <button
-            className="language"
-            aria-describedby="switch-description"
-            onClick={switchLanguage}
-          >
-            <span lang="en" aria-current={en}>
-              EN
-            </span>
-            <span lang="te" aria-current={!en}>
-              తె
-            </span>
-          </button>
-          <span id="switch-description" hidden>
-            {en ? "Switch to Telugu" : "ఆంగ్లంలో చూడండి"}
-          </span>
+          {i.show.telugu && (
+            <>
+              <button
+                className="language"
+                aria-describedby="switch-description"
+                onClick={switchLanguage}
+              >
+                <span lang="en" aria-current={en}>
+                  EN
+                </span>
+                <span lang="te" aria-current={!en}>
+                  తె
+                </span>
+              </button>
+              <span id="switch-description" hidden>
+                {en ? "Switch to Telugu" : "ఆంగ్లంలో చూడండి"}
+              </span>
+            </>
+          )}
           {i.show.themes && (
             <ThemePicker l={l} theme={theme} choose={switchTheme} />
           )}

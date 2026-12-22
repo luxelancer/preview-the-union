@@ -88,7 +88,9 @@ export function Invitation({
   const en = l === "en",
     t = (english: string, telugu: string) => (en ? english : telugu);
   const { bride, groom, story, venue, closing, show } = i;
-  const storySizes = "(max-width:900px) 100vw,56vw";
+  // Where the photograph fills a tall screen, its sides are trimmed.
+  const storySizes =
+    "(max-width:680px) 100vw,(orientation:landscape) max(150vh, 56vw),100vw";
   const events = i.events.filter((e) => e.enabled !== false);
   const couple = i.first.coupleTitle[l].replaceAll("*", ""),
     ourStory = t("Our story", "మా కథ"),

@@ -2,6 +2,7 @@
 // Usage: TEST_URL=http://localhost:3000 node tests/weave.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { languages } from "./languages.mjs";
 
 const url = process.env.TEST_URL ?? "http://localhost:3000";
 const browser = await chromium
@@ -36,7 +37,7 @@ const at = async (page, seconds) => {
 };
 
 try {
-  for (const lang of ["en", "te"]) {
+  for (const lang of languages) {
     const page = await open({ viewport: { width: 1440, height: 900 } }, lang);
     for (const [width, height] of [
       [360, 740],

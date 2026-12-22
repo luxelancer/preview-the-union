@@ -2,6 +2,7 @@
 // Usage: TEST_URL=http://localhost:3000 node tests/record.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { languages, telugu } from "./languages.mjs";
 
 const url = process.env.TEST_URL ?? "http://localhost:3000";
 const browser = await chromium
@@ -55,7 +56,7 @@ async function playing() {
   // Resizing and changing language leave the angle and the song alone.
   const before = await page.evaluate(() => window.turns.at(-1));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.click(".language");
+  if (telugu) await page.click(".language");
   await page.waitForTimeout(100);
   const after = await page.evaluate(() => window.turns.at(-1));
   const due = (before[1] + (after[0] - before[0]) / 7000) % 1;
@@ -100,7 +101,7 @@ async function layout(lang) {
       await page.setViewportSize({ width, height });
       const box = await page.evaluate(() => {
         const at = (name) =>
-          document.querySelector(name).getBoundingClientRect().toJSON();
+          document.querySelector(name)?.getBoundingClientRect().toJSON();
         return {
           record: at(".vinyl"),
           language: at(".language"),
@@ -112,15 +113,19 @@ async function layout(lang) {
         };
       });
       const { record, language, menu, home, bar } = box;
-      assert.ok(record.width >= 44 && record.width === record.height);
-      assert.ok(
-        record.left >= language.right + 4,
-        "beside the language button",
-      );
-      if (menu.width) assert.ok(menu.left >= record.right);
       const middle = (r) => r.top + r.height / 2;
-      assert.ok(Math.abs(middle(record) - middle(language)) < 1);
-      assert.ok(record.top >= 0 && language.left >= 0 && !box.overflow);
+      assert.ok(record.width >= 44 && record.width === record.height);
+      assert.equal(!!language, telugu);
+      if (language) {
+        assert.ok(
+          record.left >= language.right + 4,
+          "beside the language button",
+        );
+        assert.ok(language.left >= 0);
+        assert.ok(Math.abs(middle(record) - middle(language)) < 1);
+      }
+      if (menu.width) assert.ok(menu.left >= record.right);
+      assert.ok(record.top >= 0 && record.left >= 0 && !box.overflow);
       assert.ok(home.top === 0, "the photo reaches the top edge");
       assert.equal(bar, "rgba(0, 0, 0, 0)", "no bar behind the controls");
     }
@@ -218,8 +223,7 @@ try {
     envelope(),
     missing(),
     playing(),
-    layout("en"),
-    layout("te"),
+    ...languages.map(layout),
     calm(),
   ]);
   console.log("Record checks complete");

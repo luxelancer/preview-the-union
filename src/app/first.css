@@ -62,8 +62,10 @@ html:lang(te) .first-edition .original-welcome {
   isolation: isolate;
   display: grid;
   place-items: center;
+  /* svh, not dvh: a phone's address bar hides during a scroll, and a section
+     that grew with it would push the page about under the guest's thumb. */
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   scroll-margin-top: env(safe-area-inset-top);
   padding: clamp(42px, 8svh, 120px) 5vw;
   background: var(--ground);
@@ -139,37 +141,40 @@ html:lang(te) .jasmine-pair em {
   margin: 0;
 }
 @media (max-width: 680px) and (orientation: portrait) {
+  /* Short phones are set smaller. A height query would flip as the address bar
+     hides, so sizes grow from their smallest with the height above 600px. */
   .first-edition #invitation {
-    padding: clamp(48px, 10svh, 120px) 4vw;
+    --room: max(0px, 100svh - 600px);
+    padding: min(clamp(48px, 10svh, 120px), 30px + var(--room)) 4vw;
   }
   .first-edition #invitation::before,
   .first-edition #invitation::after {
-    width: min(49vw, 25svh);
+    width: min(49vw, 25svh, 32vw + var(--room));
   }
   .first-edition #invitation h2 {
-    font-size: clamp(36px, 9.7vw, 55px);
+    font-size: min(clamp(36px, 9.7vw, 55px), 32px + var(--room));
     max-width: 86%;
     text-wrap: balance;
   }
   .first-edition .original-welcome {
-    margin-top: 12px;
+    margin-top: min(12px, 8px + var(--room));
   }
   .jasmine-pair {
     grid-template-columns: 1fr;
-    margin-top: clamp(25px, 5svh, 55px);
+    margin-top: min(clamp(25px, 5svh, 55px), 18px + var(--room));
   }
   .jasmine-pair h3 {
     font-size: clamp(36px, 10.8vw, 56px);
   }
   .jasmine-pair p {
-    font-size: clamp(21px, 5.5vw, 28px);
+    font-size: min(clamp(21px, 5.5vw, 28px), 20px + var(--room));
   }
   .jasmine-pair em {
     margin: 0.16em auto 0.24em;
   }
   .gold-knot {
-    width: clamp(82px, 13svh, 132px);
-    margin: 1.3svh auto;
+    width: min(clamp(82px, 13svh, 132px), 72px + var(--room));
+    margin: min(1.3svh, 4px + var(--room)) auto;
   }
   html:lang(te) .first-edition #invitation h2 {
     font-size: clamp(24px, 6.8vw, 36px);
@@ -207,7 +212,7 @@ html:lang(te) .jasmine-pair em {
     font-size: 3.5vw;
   }
 }
-@media (max-height: 650px) {
+@media (max-height: 650px) and (orientation: landscape) {
   .first-edition #invitation {
     padding-block: 30px;
   }
@@ -220,21 +225,6 @@ html:lang(te) .jasmine-pair em {
   .gold-knot {
     max-width: 90px;
     margin-block: 4px;
-  }
-}
-@media (max-height: 650px) and (orientation: portrait) {
-  .first-edition #invitation::before,
-  .first-edition #invitation::after {
-    width: 32vw;
-  }
-  .first-edition #invitation h2 {
-    font-size: 32px;
-  }
-  .jasmine-pair p {
-    font-size: 20px;
-  }
-  .gold-knot {
-    width: 72px;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -288,7 +278,7 @@ html:lang(te) .jasmine-pair em {
     margin: 12px 0;
   }
 }
-@media (max-height: 480px), (max-width: 680px) and (max-height: 720px) {
+@media (max-height: 480px) and (orientation: landscape) {
   .first-edition #story article {
     padding: 12px 5vw;
   }
@@ -468,13 +458,14 @@ html:lang(te) .jasmine-pair em {
   aspect-ratio: 3 / 2;
 }
 .weave-stage {
+  --across: 60%;
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: var(--across);
   aspect-ratio: 3 / 2;
   min-width: 100%;
   min-height: 100%;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-1 * var(--across)), -50%);
 }
 .weave canvas {
   position: absolute;
@@ -485,10 +476,11 @@ html:lang(te) .jasmine-pair em {
 .first-edition #story .weave .photo {
   animation: none;
 }
+/* In the lower corner, clear of the menu button that stays at the top. */
 .weave-toggle {
   position: absolute;
   z-index: 1;
-  top: 12px;
+  bottom: 12px;
   right: 12px;
   display: grid;
   place-items: center;
@@ -510,6 +502,7 @@ html:lang(te) .jasmine-pair em {
   }
   .weave-toggle {
     top: calc(100vw / 1.5 + 8px);
+    bottom: auto;
     right: calc(7vw - 13px);
   }
   .first-edition #story:has(.weave) article {
@@ -874,7 +867,7 @@ html:lang(te) .jasmine-pair em {
 }
 .first-edition #home.inside {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
 }
 @media (min-width: 981px) {
   .first-edition #home.inside {
@@ -925,16 +918,24 @@ html:lang(te) .jasmine-pair em {
 }
 
 .first-edition #couple {
+  --between: clamp(8px, 1vw, 16px);
+  --pad: clamp(50px, 6vw, 104px);
+  --under: clamp(32px, 4vw, 76px);
+  --title: clamp(34px, 4.6vw, 86px);
+  /* The width of one portrait, then its height. */
+  --width: calc((min(100vw, 1920px) - 10vw - var(--between)) / 2 * var(--part));
+  --part: 1;
+  --height: calc(var(--width) * 1.25);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(32px, 4vw, 76px) clamp(8px, 1vw, 16px);
-  padding: clamp(50px, 6vw, 104px) 5%;
+  gap: var(--under) var(--between);
+  padding: var(--pad) 5%;
   align-items: start;
 }
 .first-edition #couple h2 {
   grid-area: 1 / 1 / 2 / -1;
   margin: 0;
-  font: 400 clamp(34px, 4.6vw, 86px)/1.12 var(--display);
+  font: 400 var(--title) / 1.12 var(--display);
   letter-spacing: -0.055em;
 }
 .first-edition #couple h2 em {
@@ -953,7 +954,8 @@ html:lang(te) .jasmine-pair em {
 }
 .first-edition #couple .portrait {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: var(--height);
+  aspect-ratio: auto;
 }
 .first-edition #couple figure:last-child .photo {
   transform: scaleX(-1);
@@ -977,16 +979,6 @@ html:lang(te) .jasmine-pair em {
   text-wrap: balance;
   min-height: 3lh;
 }
-.first-edition #couple figcaption:after {
-  content: "";
-  display: block;
-  width: clamp(38px, 5vw, 78px);
-  border-top: 1px solid var(--divider);
-  margin-top: clamp(18px, 2vw, 34px);
-}
-.first-edition #couple figure:last-child figcaption:after {
-  margin-left: auto;
-}
 html:lang(te) .first-edition #couple .label {
   font-size: clamp(17px, 1.3vw, 24px);
 }
@@ -999,16 +991,14 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
     align-items: stretch;
     grid-template-rows: auto 1fr;
   }
-  .first-edition #couple figcaption {
-    display: flex;
-    flex-direction: column;
-  }
   .first-edition #couple figcaption p:last-child {
     min-height: 0;
-    flex: 1;
   }
 }
 @media (min-width: 901px) {
+  .first-edition #couple {
+    --part: 0.56;
+  }
   .first-edition #couple figure {
     grid-template-columns: minmax(0, 1fr) 56%;
     gap: min(3vw, 60px);
@@ -1018,6 +1008,40 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
   }
   .first-edition #couple figure:last-child {
     grid-template-columns: 56% minmax(0, 1fr);
+  }
+}
+/* The couple, their story and the celebrations each fill the screen. The
+   photographs take the extra height before the space around them does. An
+   upright tablet is too tall for that, so its sections keep their own height. */
+@media (orientation: landscape), (max-width: 680px) {
+  .first-edition :is(#couple, #story, #events) {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  .first-edition #couple {
+    --pad: clamp(44px, min(6vw, 9svh), 104px);
+    --under: clamp(28px, min(4vw, 6svh), 76px);
+    /* What the section holds besides the portraits. */
+    --rest: calc(2 * var(--pad) + var(--under) + 1.14 * var(--title));
+    --height: clamp(
+      var(--width) * 1.15,
+      100svh - var(--rest),
+      var(--width) * 1.5
+    );
+    align-content: space-evenly;
+  }
+}
+@media (max-width: 680px) {
+  .first-edition #couple {
+    /* The words sit below the portraits here. */
+    --height: clamp(
+      var(--width) * 1.25,
+      100svh - var(--rest) - 170px,
+      var(--width) * 1.55
+    );
+  }
+  .first-edition #story {
+    grid-template-rows: auto 1fr;
   }
 }
 @media (max-width: 680px) and (orientation: portrait) {

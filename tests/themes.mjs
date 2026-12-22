@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright-core";
+import { languages } from "./languages.mjs";
 const base = process.env.TEST_URL || "http://127.0.0.1:3000";
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || "chrome",
@@ -53,9 +54,11 @@ await Promise.all(
       [844, 390],
       [1440, 900],
     ])
-      for (const l of ["en", "te"]) {
+      for (const l of languages) {
         const at = [theme, width, l];
         await p.setViewportSize({ width, height });
+        // The same address would not load again on its own.
+        await p.goto("about:blank");
         await p.goto(`${base}/?lang=${l}&theme=${theme}#to=Ravi`, {
           waitUntil: "networkidle",
         });
@@ -114,34 +117,56 @@ await p.keyboard.press("Enter");
 await p.waitForFunction(
   () => document.documentElement.dataset.theme === "burgundy",
 );
-await p.keyboard.press("Escape");
+// The list closes by itself, and the keyboard is back on its button.
+await p.locator(".theme-panel").waitFor({ state: "hidden" });
 assert.ok(
   await p.evaluate(() => document.activeElement.matches(".theme-button")),
 );
 await p.click(".envelope");
 await p.waitForSelector("#home.inside", { timeout: 9000 });
 await p.waitForFunction(() => !document.querySelector("audio").paused);
-await p.evaluate(() => scrollTo({ top: 60, behavior: "instant" }));
-await p.click(".theme-button");
 const before = await p.evaluate(() => {
   window.sameSong = document.querySelector("audio");
-  return [scrollY, window.sameSong.currentTime];
+  return window.sameSong.currentTime;
 });
+// Picks a theme and counts the frames in which the list is partly faded.
+const pick = async (name) => {
+  await p.click(".theme-button");
+  await p.locator(".theme-panel").waitFor();
+  await p.waitForTimeout(400);
+  // The list may have scrolled with the page, its button out of sight.
+  await p.evaluate(() => scrollTo({ top: 60, behavior: "instant" }));
+  return p.evaluate(async (place) => {
+    const panel = document.querySelector(".theme-panel");
+    const style = getComputedStyle(panel);
+    panel.children[place].click();
+    let fading = 0;
+    while (style.display !== "none") {
+      if (style.opacity > 0 && style.opacity < 1) fading++;
+      await new Promise(requestAnimationFrame);
+    }
+    return fading;
+  }, themes.indexOf(name));
+};
 for (const name of ["midnight", "olive", "sand"]) {
-  await p.click(`.theme-panel button:nth-child(${themes.indexOf(name) + 1})`);
+  assert.ok((await pick(name)) > 2, "the list closes smoothly");
   await p.waitForFunction(
     (name) => document.documentElement.dataset.theme === name,
     name,
   );
+  assert.equal(await p.evaluate(() => scrollY), 60);
 }
+// The theme already in use only closes the list.
 await p.waitForTimeout(900);
+await pick("sand");
+assert.equal(await current(p), "sand");
 const after = await p.evaluate(() => [
   scrollY,
   window.sameSong.currentTime,
   window.sameSong.paused || window.sameSong !== document.querySelector("audio"),
 ]);
-assert.equal(after[0], before[0]);
-assert.ok(after[1] > before[1]);
+assert.equal(after[0], 60);
+assert.ok(after[1] > before);
 assert.equal(after[2], false);
 assert.match(p.url(), /lang=te&theme=sand#to=Ravi$/);
 await p.reload({ waitUntil: "networkidle" });

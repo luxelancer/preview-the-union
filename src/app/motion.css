@@ -103,7 +103,7 @@
     top: 0;
     left: calc(clamp(8px, 1vw, 16px) / -2);
     width: 100%;
-    aspect-ratio: 4 / 5;
+    height: var(--height);
     border-left: 1px solid var(--accent);
     pointer-events: none;
     animation: part-line 2.6s both;
@@ -138,13 +138,6 @@
   }
   .first-edition #couple figcaption.entered > * {
     animation: paper-rise 1s var(--unveil) var(--lag, 0s) backwards;
-  }
-  .first-edition #couple figcaption.entered:after {
-    transform-origin: left;
-    animation: trace-width 0.7s var(--silk) 0.52s backwards;
-  }
-  .first-edition #couple figure:last-child figcaption:after {
-    transform-origin: right;
   }
 
   @media (min-width: 901px) {
@@ -258,11 +251,6 @@
   from {
     scale: 1.18;
     translate: 9%;
-  }
-}
-@keyframes trace-width {
-  from {
-    transform: scaleX(0);
   }
 }
 @keyframes signature-turn {

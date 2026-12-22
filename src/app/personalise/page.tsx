@@ -16,7 +16,8 @@ export default function Personalise() {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
           const link = new URL("/", location.origin);
-          link.searchParams.set("lang", String(data.get("language")));
+          if (i.show.telugu)
+            link.searchParams.set("lang", String(data.get("language")));
           if (i.show.themes)
             link.searchParams.set("theme", String(data.get("theme")));
           link.hash =
@@ -38,13 +39,15 @@ export default function Personalise() {
             maxLength={48}
           />
         </label>
-        <label>
-          Language
-          <select name="language">
-            <option value="en">English</option>
-            <option value="te">తెలుగు</option>
-          </select>
-        </label>
+        {i.show.telugu && (
+          <label>
+            Language
+            <select name="language">
+              <option value="en">English</option>
+              <option value="te">తెలుగు</option>
+            </select>
+          </label>
+        )}
         {i.show.themes && (
           <label>
             Theme

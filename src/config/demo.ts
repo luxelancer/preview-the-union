@@ -246,6 +246,8 @@ export const invitation: Invitation = {
     rsvp: true,
     sampleLabel: true,
     themes: true,
+    // Turn on to bring back Telugu and the language button.
+    telugu: false,
   },
   seo: {
     title: t("Ananya & Rishi · The Union", "అనన్య & రిషి · ది యూనియన్"),

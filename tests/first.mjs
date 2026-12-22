@@ -3,6 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { readFile } from "node:fs/promises";
+import { languages, telugu } from "./languages.mjs";
 const url = process.env.TEST_URL || "http://127.0.0.1:3000";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -10,7 +11,7 @@ try {
   const p = await ctx.newPage();
   const issues = [];
   p.on("pageerror", (e) => issues.push(e.message));
-  for (const l of ["en", "te"]) {
+  for (const l of languages) {
     // The longest name the link maker accepts must stay on the envelope.
     const guest = "Sri Venkata Subrahmanyeswara Rao & Family, Guntur";
     await p.goto("about:blank");
@@ -70,7 +71,8 @@ try {
     for (const hidden of ["#invitation", "#rsvp", "#keepsake", ".hamburger"])
       assert.equal(await p.locator(hidden).isVisible(), false, hidden);
     // Language, theme, music, envelope: nothing else can be reached by keyboard.
-    for (let press = 0; press < 4; press++) await p.keyboard.press("Tab");
+    for (let press = telugu ? 0 : 1; press < 4; press++)
+      await p.keyboard.press("Tab");
     assert.ok(await p.locator(".envelope:focus").count());
     await p.keyboard.press("Enter");
     await p.waitForSelector("#home.inside h1:focus");
@@ -182,6 +184,13 @@ try {
       if (Math.abs(familyHeight - height) > 1)
         issues.push([l, width, "family height", familyHeight]);
       console.log(l, width, "family height", familyHeight, "target", height);
+      // These fill the screen too, except on an upright tablet.
+      if (width > height || width <= 680)
+        for (const id of ["couple", "story", "events"]) {
+          const box = await p.locator("#" + id).boundingBox();
+          if (box.height < height - 1)
+            issues.push([l, width, id + " height", box.height, height]);
+        }
       if ([390, 1440, 320, 844].includes(width)) {
         const file = "docs/screens/jasmine-" + l + "-" + width;
         await family.screenshot({ path: file + ".jpg", quality: 94 });
@@ -358,7 +367,7 @@ try {
     });
   for (const [width, height, lang] of [
     [390, 844, "en"],
-    [1440, 900, "te"],
+    [1440, 900, languages.at(-1)],
     [844, 390, "en"],
   ]) {
     await moving.setViewportSize({ width, height });
@@ -474,18 +483,71 @@ try {
   });
   await moving.click(".envelope");
   await moving.waitForSelector("#home.inside", { timeout: 8000 });
+  // A phone's address bar hides and returns as guests scroll. Only svh and vh
+  // stay the same then, so here they are fixed while the visible height changes.
+  for (const [width, low, tall] of [
+    [320, 454, 528],
+    [360, 604, 660],
+    [375, 628, 712],
+    [390, 664, 745],
+    [844, 340, 390],
+  ]) {
+    const phone = await browser.newContext({
+      viewport: { width, height: low },
+      reducedMotion: "reduce",
+    });
+    const page = await phone.newPage();
+    await page.route(/\.css/, async (route) => {
+      const response = await route.fetch();
+      const fixed = (await response.text()).replace(
+        /([\d.]+)(s?)vh\b/g,
+        (_, part, small) => (part * (small ? low : tall)) / 100 + "px",
+      );
+      await route.fulfill({ response, body: fixed });
+    });
+    for (const query of ["", "&photo=0"]) {
+      await page.goto(url + "/?cover=0" + query, { waitUntil: "networkidle" });
+      const layout = () =>
+        page.evaluate(() =>
+          [
+            ...document.querySelectorAll(
+              "main *:not(svg *, .press-card *), footer",
+            ),
+          ]
+            .filter((el) => el instanceof HTMLElement)
+            .map((el) => {
+              const box = el.getBoundingClientRect();
+              return [
+                el.closest("[id]").id,
+                el.tagName,
+                Math.round(box.top + scrollY),
+                el.offsetHeight,
+              ].join(" ");
+            }),
+        );
+      const before = await layout();
+      await page.setViewportSize({ width, height: tall });
+      await page.waitForTimeout(200);
+      assert.deepEqual(await layout(), before, "the page keeps its place");
+      await page.setViewportSize({ width, height: low });
+    }
+    await phone.close();
+  }
   // So does a page whose scripts are off, or never arrive.
   for (const scripts of [false, true]) {
     const bare = await browser.newContext({ javaScriptEnabled: scripts });
     const page = await bare.newPage();
     if (scripts)
       await page.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
-    await page.goto(url + "/?lang=te#to=Ravi");
+    await page.goto(url + `/?lang=${languages.at(-1)}#to=Ravi`);
     assert.equal(await page.locator("#invitation").isVisible(), false);
     await page.click(".envelope");
     await page.waitForSelector("#home.inside");
     assert.ok(await page.locator("#invitation").isVisible());
-    assert.equal(await page.locator("html").getAttribute("lang"), "te");
+    assert.equal(
+      await page.locator("html").getAttribute("lang"),
+      languages.at(-1),
+    );
     if (scripts) assert.match(page.url(), /#to=Ravi$/);
     await bare.close();
   }

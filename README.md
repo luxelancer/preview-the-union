@@ -11,9 +11,13 @@ npm ci
 npm run dev
 ```
 
-Open [The Union](http://localhost:3000), [the Telugu page](http://localhost:3000/?lang=te) or [a personalised example](http://localhost:3000/?lang=en#to=Ravi%20%26%20Family). The language query accepts `en` and `te`. A first-party language cookie retains the choice for a year. Music requires a tap.
+Open [The Union](http://localhost:3000) or [a personalised example](http://localhost:3000/?lang=en#to=Ravi%20%26%20Family). Music requires a tap.
 
-For the production version run `npm run build` and then `npm start`. The calendar is available at `/wedding.ics?lang=te` or `/wedding.ics?lang=en`. See `/share` for the generated social image.
+For the production version run `npm run build` and then `npm start`. The calendar is available at `/wedding.ics`. See `/share` for the generated social image.
+
+## Languages
+
+Telugu is switched off for now. Everyone sees English, whatever their link or an earlier visit says, and there is no language button. All the Telugu wording and fonts stay in the project. To bring it back, set `show.telugu` to `true` in [the configuration](src/config/demo.ts). The button then returns to the top of the page, [the Telugu page](http://localhost:3000/?lang=te) and `/wedding.ics?lang=te` open again, and the guest link maker offers both languages. `language` sets the one a new guest sees first, and a first-party cookie keeps a guest's own choice for a year. The browser checks follow the setting.
 
 ## How it opens
 
@@ -25,7 +29,7 @@ Without a `hero` photograph, the couple's initials take its place: raised from t
 
 The photo album hangs as one wall of uncropped photographs. It starts close to the first one and draws back once until all are in view. A tap moves the view in on a photograph, a sideways swipe or an arrow carries it to the next, and Escape or another tap returns to the whole wall ([album.ts](src/lib/album.ts), [album.css](src/app/album.css), [Gallery.tsx](src/components/Gallery.tsx)). Swiping up and down scrolls as usual, and the section keeps its height. With reduced motion the views change at once. Run `node tests/album.mjs` with TEST_URL set to check it.
 
-Only the menu button stays on screen while the page scrolls. Its lines turn dark over paper and light over photographs. The language and music controls stay at the top of the page. The scrollbar is visually hidden. Scrolling, the menu and section anchors remain available.
+Only the menu button stays on screen while the page scrolls. Its lines turn dark over paper and light over photographs. The other controls stay at the top of the page. The scrollbar is visually hidden. Scrolling, the menu and section anchors remain available.
 
 There is one design. Links that still carry an earlier `design` parameter open this invitation.
 
@@ -33,7 +37,7 @@ There is one design. Links that still carry an earlier `design` parameter open t
 
 Set `theme` in [the configuration](src/config/demo.ts) to `olive`, `burgundy`, `sand` or `midnight`. The whole invitation takes its colours and materials: envelope, wax, date section, menu, form and dialogs. The layout, wording, photographs and music are the same in each.
 
-With `show.themes` on, a button beside the languages lets a family try every theme, and a link such as `/?theme=burgundy` opens in one. The choice is remembered in a first-party cookie for a year. Turn `show.themes` off for a real wedding: guests then see only the couple's theme, whatever their link or cookie says.
+With `show.themes` on, a button at the top of the page lets a family try every theme. Its list closes when one is picked, and then the page fades to the new colours. A link such as `/?theme=burgundy` opens in one theme. The choice is remembered in a first-party cookie for a year. Turn `show.themes` off for a real wedding: guests then see only the couple's theme, whatever their link or cookie says.
 
 The colours are variables in [themes.css](src/app/themes.css). Names and swatches are in [themes.ts](src/config/themes.ts), and the envelope's printing is in [stationery.tsx](src/components/stationery.tsx). Use a variable for any new colour, and check a new section in all four themes. Guests download only the materials of the theme they see. Run `node tests/themes.mjs` with TEST_URL set to check them.
 
@@ -41,7 +45,7 @@ The colours are variables in [themes.css](src/app/themes.css). Names and swatche
 
 Use [the guest link maker](http://localhost:3000/personalise) on the intended host. The greeting is carried in the URL fragment. Anyone with the link can read or change the name. This is a courtesy greeting only. It does not authenticate guests or identify RSVP submissions. Use a public host before sharing outside your device.
 
-Set `travel.arrival` and `travel.stay` in both languages, with an optional HTTPS hotel link. On phones each answer opens under its question. Wider screens always show one answer, and the longer one sets the height, so keep both brief. Add an approved `closing.contact` for family support. Omit these optional fields when unavailable. Set each celebration’s duration in `minutes` and mark the wedding event with `ceremony: true`. Verify all four entries in `/wedding.ics?all=1&lang=te` and the corresponding English calendar.
+Set `travel.arrival` and `travel.stay` in both languages, with an optional HTTPS hotel link. On phones each answer opens under its question. Wider screens always show one answer, and the longer one sets the height, so keep both brief. Add an approved `closing.contact` for family support. Omit these optional fields when unavailable. Set each celebration’s duration in `minutes` and mark the wedding event with `ceremony: true`. Verify all four entries in `/wedding.ics?all=1`, and with `&lang=te` when Telugu is on.
 
 ## Personalise a copy
 

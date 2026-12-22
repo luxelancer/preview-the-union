@@ -92,6 +92,8 @@ export type Invitation = {
     sampleLabel: boolean;
     // A button for trying every theme, and links that name one. For a demo only.
     themes: boolean;
+    // The language button and the Telugu page. Off, everyone sees English.
+    telugu: boolean;
   };
   seo: {
     title: Copy;

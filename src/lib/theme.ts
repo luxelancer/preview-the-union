@@ -17,9 +17,14 @@ async function prepare(theme: Theme) {
     picture.src = `/images/${name}.webp`;
     return picture.decode().catch(() => {});
   });
+  // The list of themes finishes closing before the page starts to change.
+  const closing = document
+    .getElementById("themes")
+    ?.getAnimations()
+    .map((fade) => fade.finished.catch(() => {}));
   // A slow connection should delay the change only briefly.
   await Promise.race([
-    Promise.all(ready),
+    Promise.all([...ready, ...(closing ?? [])]),
     new Promise((done) => setTimeout(done, 2500)),
   ]);
 }
@@ -30,7 +35,8 @@ let latest = 0;
 export async function changeTheme(theme: Theme, render: () => void) {
   const turn = ++latest;
   await prepare(theme);
-  if (turn !== latest) return;
+  if (turn !== latest || document.documentElement.dataset.theme === theme)
+    return;
   const apply = () => {
     document.documentElement.dataset.theme = theme;
     document
