@@ -4,6 +4,7 @@ export type Copy = Record<Language, string>;
 export type Theme = "olive" | "burgundy" | "sand" | "midnight";
 export type Photo = {
   src: string;
+  portraitSrc?: string;
   alt: Copy;
   position?: string;
   mobile?: string;

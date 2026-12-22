@@ -32,12 +32,20 @@ export function Opening({
     >
       <div className="opening-photo">
         {photo ? (
-          <Picture
-            l={l}
-            photo={photo}
-            sizes="(max-width: 680px) 125vh, 100vw"
-            hero
-          />
+          <picture>
+            {photo.portraitSrc && (
+              <source
+                media="(orientation: portrait) and (max-width: 1024px)"
+                srcSet={photo.portraitSrc}
+              />
+            )}
+            <Picture
+              l={l}
+              photo={photo}
+              sizes="(max-width: 680px) 125vh, 100vw"
+              hero
+            />
+          </picture>
         ) : (
           <Monogram theme={theme} />
         )}

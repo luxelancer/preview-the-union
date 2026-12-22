@@ -52,13 +52,16 @@ export const invitation: Invitation = {
   wedding,
   durationMinutes: 120,
   zone: "Asia/Kolkata",
-  hero: image(
-    "hero",
-    "Ananya rests her head on Rishi’s shoulder in a sunlit garden",
-    "సాయంత్రపు వెలుగులో రిషి భుజంపై తల వాల్చిన అనన్య",
-    "50% 28%",
-    "74% 50%",
-  ),
+  hero: {
+    ...image(
+      "hero",
+      "Ananya rests her head on Rishi’s shoulder in a sunlit garden",
+      "సాయంత్రపు వెలుగులో రిషి భుజంపై తల వాల్చిన అనన్య",
+      "50% 28%",
+      "74% 50%",
+    ),
+    portraitSrc: "/images/hero-portrait.webp",
+  },
   bride: {
     name: t("Ananya", "అనన్య"),
     parents: t(

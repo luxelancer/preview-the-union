@@ -882,6 +882,17 @@ html:lang(te) .jasmine-pair em {
   }
 }
 
+/* Frame the portrait independently of the animated envelope and photo zoom. */
+@media (orientation: portrait) and (max-width: 1024px) {
+  .opening-photo picture:has(source) {
+    position: absolute;
+    inset: -11.55% 0 -9.45%;
+  }
+  .first-edition #home picture:has(source) .photo {
+    object-position: 60% 21%;
+  }
+}
+
 /* An upright tablet is framed like a phone: both faces above, names below. */
 @media (min-width: 681px) and (max-aspect-ratio: 1) {
   .first-edition #home .photo {
@@ -1027,7 +1038,8 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
       linear-gradient(
         180deg,
         transparent 34%,
-        rgb(var(--shade, 21 19 5) / 6.3%) 48%,
+        rgb(var(--shade, 21 19 5) / 8%) 44%,
+        rgb(var(--shade, 21 19 5) / 43%) 55%,
         rgb(var(--shade, 21 19 5) / 59.6%) 80%,
         rgb(var(--shade, 21 19 5) / 87.1%)
       ),
