@@ -2,14 +2,18 @@ import { useRef, useState } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language } from "@/config/types";
 import { format, time } from "@/lib/dates";
+import { flushSync } from "react-dom";
 import { Picture, Icon } from "./shared";
+import { Envelope } from "./Envelope";
 
 export function Opening({
   l,
   cover,
   first,
+  guest,
 }: {
   first: boolean;
+  guest: string;
   l: Language;
   cover: boolean;
 }) {
@@ -26,14 +30,36 @@ export function Opening({
       {venue.name[l]}, {venue.city[l]}
     </>
   );
+  const photo = (
+    <Picture
+      l={l}
+      photo={i.hero}
+      sizes="(max-width: 680px) 125vh, 100vw"
+      hero
+    />
+  );
   return (
-    <section id="home" className={closed ? "front" : "inside"}>
-      <Picture
-        l={l}
-        photo={i.hero}
-        sizes="(max-width: 680px) 125vh, 100vw"
-        hero
-      />
+    <section
+      id="home"
+      className={closed ? (first ? "sealed" : "front") : "inside"}
+    >
+      {first ? <div className="opening-photo">{photo}</div> : photo}
+      {first && closed && (
+        <Envelope
+          l={l}
+          guest={guest}
+          onOpen={() => {
+            // Rest on the opening photograph, even when the address names a
+            // section, as it does after using the menu and reloading.
+            const { hash, pathname, search } = window.location;
+            if (!hash.includes("="))
+              history.replaceState(history.state, "", pathname + search);
+            flushSync(() => setClosed(false));
+            window.scrollTo({ top: 0, behavior: "instant" });
+            title.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
       {!first && (
         <div className="cover paper" aria-hidden={!closed} inert={!closed}>
           <div className="letter">
@@ -93,9 +119,7 @@ export function Opening({
             </h1>
             <p className="label">
               {first
-                ? en
-                  ? "Are getting married"
-                  : "వివాహం చేసుకుంటున్నారు"
+                ? i.first.tagline[l]
                 : en
                   ? "Invite you to their wedding"
                   : "మా వివాహానికి సాదర ఆహ్వానం"}

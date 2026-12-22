@@ -1,0 +1,257 @@
+/* The sealed opening of the default edition. Envelope.tsx plays the reveal. */
+.first-edition .opening-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transform-origin: 0 0;
+}
+.first-edition #home.sealed {
+  --envelope: min(92vw, 78svh, 760px);
+  --envelope-shape: 4 / 3;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 60px 4vw 28px;
+  background:
+    radial-gradient(ellipse at 50% 42%, #fff2d61f, transparent 62%),
+    linear-gradient(#0000000f, #00000030), var(--accent);
+  text-align: center;
+}
+.first-edition #home.sealed:after {
+  content: none;
+}
+/* The invitation stays closed, and out of the menu, until the envelope opens. */
+.first-edition #home.sealed ~ *,
+.first-edition:has(#home.sealed) footer,
+.first-edition:has(#home.sealed) .hamburger {
+  display: none;
+}
+.sealed .opening-photo {
+  visibility: hidden;
+}
+.sealed[data-print] .opening-photo {
+  visibility: visible;
+}
+.greeting .label {
+  color: #ead3a9;
+  font-size: clamp(13px, 1vw, 17px);
+}
+.greeting h1 {
+  margin: 6px 0 clamp(20px, 3.4svh, 44px);
+  font: 400 clamp(38px, min(10.5vw, 7svh), 72px)/1.15 var(--display);
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+.greeting h1 i {
+  display: inline;
+  margin: 0;
+  font: italic 500 0.9em/1 var(--serif);
+}
+/* Nothing here may form a stacking context: the photograph sits between the
+   lining and the pocket. */
+.envelope {
+  position: relative;
+  display: block;
+  width: var(--envelope);
+  aspect-ratio: var(--envelope-shape);
+  margin: auto;
+  color: #39281d;
+}
+.first-edition .envelope:active {
+  transform: none;
+}
+.envelope:focus-visible {
+  outline: 2px solid #ead3a9;
+  outline-offset: 10px;
+}
+.envelope svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.envelope .grain {
+  mix-blend-mode: multiply;
+}
+.envelope .lining {
+  z-index: -3;
+  fill: #d9c4a0;
+  filter: drop-shadow(0 18px 22px #0f110a66);
+}
+.envelope .side {
+  fill: #f3e8d5;
+}
+.envelope .side.right {
+  fill: #efe2cc;
+}
+.envelope .fold {
+  fill: #faf2e4;
+  filter: drop-shadow(0 -1px 2px #4b341c40);
+}
+.envelope .flap {
+  height: 60%;
+  z-index: 2;
+  fill: #fdf7ec;
+  filter: drop-shadow(0 3px 4px #4b341c47);
+  transform-origin: 50% 0;
+}
+.sealed[data-flap] .flap {
+  z-index: -3;
+  fill: #e6d4b4;
+}
+.envelope .rule {
+  fill: none;
+  stroke: #b8965a;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.envelope .pocket {
+  z-index: 1;
+}
+.envelope .wax {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 56%;
+  display: grid;
+  place-items: center;
+  width: 21%;
+  aspect-ratio: 1;
+  margin: -10.5% 0 0 -10.5%;
+  border-radius: 48% 53% 49% 46%;
+  color: #f8ddb4;
+  font: 400 calc(var(--envelope) * 0.075) / 1 var(--serif);
+  background: radial-gradient(
+    ellipse at 42% 25%,
+    #9f4742,
+    #822a31 49%,
+    #601d28 75%,
+    #ac6351 91%
+  );
+  box-shadow:
+    0 3px 6px #2c0d1080,
+    inset 0 1px 2px #f0a58a80;
+  transition: scale 0.3s;
+}
+.envelope .wax:after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 1px solid #440f1599;
+  box-shadow:
+    inset 1px 2px 2px #430b0f99,
+    0 1px 1px #ffc69099;
+}
+.envelope .cypher {
+  width: 66%;
+  height: 66%;
+  background: url("/cypher.svg") center/contain no-repeat;
+}
+.envelope .addressee {
+  position: absolute;
+  z-index: 3;
+  inset: 70% 12% 4%;
+  display: grid;
+  place-content: center;
+  font: italic 500 calc(var(--envelope) * 0.068) / 1.08 var(--serif);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.open-hint {
+  width: fit-content;
+  margin: clamp(18px, 2.8svh, 34px) auto 0;
+  padding-bottom: 5px;
+  color: #fff8ea;
+  border-bottom: 1px solid #ead3a980;
+}
+.first-edition .open-hint {
+  font-size: clamp(13px, 1vw, 17px);
+  letter-spacing: 0.16em;
+}
+.envelope-scene:has(.envelope:hover) .open-hint {
+  border-color: #ead3a9;
+}
+@media (hover: hover) {
+  .envelope:hover .wax {
+    scale: 1.05;
+  }
+}
+.envelope .addressee.long {
+  font-size: calc(var(--envelope) * 0.054);
+}
+html:lang(te) .envelope .addressee {
+  font-style: normal;
+  font-weight: 400;
+  font-size: calc(var(--envelope) * 0.056);
+  line-height: 1.4;
+}
+html:lang(te) .envelope .addressee.long {
+  font-size: calc(var(--envelope) * 0.046);
+}
+@media (max-width: 680px) and (orientation: portrait), (max-width: 519px) {
+  .first-edition #home.sealed {
+    --envelope: min(94vw, 62svh);
+    --envelope-shape: 1 / 0.92;
+    padding: calc(76px + env(safe-area-inset-top)) 3vw 20px;
+  }
+}
+/* Beside each other when a phone is held sideways. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .first-edition #home.sealed {
+    --envelope: min(44vw, 84svh);
+    padding: 64px 4vw 16px;
+  }
+  .envelope-scene {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    gap: 0 6vw;
+  }
+  .greeting {
+    align-self: end;
+  }
+  .greeting h1 {
+    margin: 4px 0 0;
+    font-size: min(6vw, 40px);
+  }
+  .envelope {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .open-hint {
+    align-self: start;
+    margin-top: 18px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .envelope-scene > * {
+    animation: envelope-arrive 0.9s var(--unveil) backwards;
+  }
+  .envelope-scene > .envelope {
+    animation-delay: 0.12s;
+  }
+  .envelope-scene > .open-hint {
+    animation-delay: 0.4s;
+  }
+  .envelope .addressee {
+    animation: ink-in 0.7s 0.35s backwards;
+  }
+  .first-edition #home.inside:is(:before, :after) {
+    animation: ink-in 0.7s;
+  }
+}
+@keyframes envelope-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+  }
+}

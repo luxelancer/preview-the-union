@@ -47,7 +47,7 @@ export function Wedding({
             : venue.space && venue.space[l] + ", "}
           {venue.name[l]}
         </p>
-        {!first && arrival && (
+        {arrival && (
           <p className="arrival">
             {en ? "Please be seated by " : "దయచేసి "}
             <time dateTime={arrival}>{time(arrival, zone, l)}</time>

@@ -178,7 +178,7 @@ export function Edition({
         </h1>
         <p className="request">
           {en
-            ? "We’re getting married! Please come with your family and spend the morning with us."
+            ? "We’re getting married! Please come with your family and celebrate with us."
             : "మా పెళ్లికి మీరు సకుటుంబంగా వచ్చి మా ఆనందాన్ని పంచుకోండి."}
         </p>
         {info}

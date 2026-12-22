@@ -270,11 +270,12 @@ try {
   await p.screenshot({ path: output + "/menu.jpg", quality: 90 });
   await p.keyboard.press("Escape");
   await p.emulateMedia({ reducedMotion: "reduce" });
-  await p.goto(url + "/?lang=te#invitation", { waitUntil: "networkidle" });
-  assert.ok(
-    Math.abs((await p.locator("#invitation").boundingBox()).y - 64) < 5,
-  );
-  await p.goto(url + "/?lang=en#rsvp", { waitUntil: "networkidle" });
+  await p.goto(url + "/?lang=te&cover=0#invitation", {
+    waitUntil: "networkidle",
+  });
+  // The default edition has no fixed header to clear.
+  assert.ok(Math.abs((await p.locator("#invitation").boundingBox()).y) < 5);
+  await p.goto(url + "/?lang=en&cover=0#rsvp", { waitUntil: "networkidle" });
   await p.locator("[value=true]").check();
   const scan = await new AxeBuilder({ page: p })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

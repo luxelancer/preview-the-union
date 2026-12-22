@@ -1,5 +1,7 @@
 import { useEffect, useId } from "react";
 import { invitation } from "@/config/demo";
+import type { Language } from "@/config/types";
+import { format } from "@/lib/dates";
 
 // Leave content visible by default, including on deep links and without JS.
 export function useInvitationMotion(enabled: boolean) {
@@ -39,7 +41,6 @@ export function useInvitationMotion(enabled: boolean) {
         }
       },
       {
-        rootMargin: "-64px 0px 0px",
         threshold: Array.from({ length: 41 }, (_, index) => index / 40),
       },
     );
@@ -62,15 +63,9 @@ export function useInvitationMotion(enabled: boolean) {
   }, [enabled]);
 }
 
-export function OrbitMonogram() {
+export function OrbitMonogram({ l }: { l: Language }) {
   const id = useId();
-  const { bride, groom, wedding, zone } = invitation;
-  const date = new Intl.DateTimeFormat("en-GB", {
-    timeZone: zone,
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(wedding));
+  const { bride, groom, wedding, zone, first } = invitation;
   return (
     <svg className="orbit" viewBox="0 0 120 120" aria-hidden="true">
       <defs>
@@ -78,7 +73,8 @@ export function OrbitMonogram() {
       </defs>
       <text className="orbit-ring">
         <textPath href={`#${id}`} textLength="284">
-          {date.toUpperCase()} · TOGETHER ALWAYS ·
+          {format(wedding, zone, l).toUpperCase()} ·{" "}
+          {first.ring[l].toUpperCase()} ·
         </textPath>
       </text>
       <text x="60" y="71" textAnchor="middle" className="orbit-initials">

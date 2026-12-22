@@ -7,9 +7,11 @@ import "@fontsource/bodoni-moda/latin-400.css";
 import "@fontsource-variable/jost";
 import "@fontsource/italianno/latin-400.css";
 import "@fontsource/ntr/telugu-400.css";
+import "@fontsource/noto-serif-telugu/telugu-400.css";
 import "./globals.css";
 import "./heirloom.css";
 import "./first.css";
+import "./envelope.css";
 import "./motion.css";
 export const viewport: Viewport = {
   viewportFit: "cover",

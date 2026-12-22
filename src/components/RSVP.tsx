@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
+import { invitation as i } from "@/config/demo";
 import type { Language, Invitation } from "@/config/types";
 import { OrbitMonogram } from "./InvitationMotion";
 
@@ -82,12 +83,8 @@ export function RSVP({
     <section id="rsvp" className="paper">
       {first ? (
         <>
-          <h2>{en ? "Kindly RSVP" : "మీ రాకను తెలియజేయండి"}</h2>
-          <p>
-            {en
-              ? "We’d love to know if you can join us."
-              : "మీరు వస్తారో లేదో మాకు తెలియజేయండి."}
-          </p>
+          <h2>{i.first.rsvpTitle[l]}</h2>
+          <p>{i.first.rsvpIntro[l]}</p>
         </>
       ) : (
         <>
@@ -197,7 +194,7 @@ export function RSVP({
                 : "సమాధానం పంపండి"}
         </button>
         <p role="status" id="response">
-          {first && result === "saved" && <OrbitMonogram />}
+          {first && result === "saved" && <OrbitMonogram l={l} />}
           {result === "preview" && preview && (
             <>
               {preview.name} ·{" "}

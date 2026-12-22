@@ -31,24 +31,34 @@ export function useGuest() {
   }, []);
   return { guest, today };
 }
-export function Travel({ l }: { l: Language }) {
+export function Travel({ l, first }: { l: Language; first: boolean }) {
+  // In the default edition, opening one answer closes the other.
+  const name = first ? "travel" : undefined;
   const en = l === "en";
   return (
     <div className="travel">
       {i.travel && (
         <>
-          <details>
+          <details name={name}>
             <summary>{en ? "Getting there" : "ప్రయాణ వివరాలు"}</summary>
-            <p>{i.travel.arrival[l]}</p>
+            <div className="answer">
+              <p>{i.travel.arrival[l]}</p>
+            </div>
           </details>
-          <details>
-            <summary>{en ? "Staying in Hyderabad" : "హైదరాబాద్‌లో బస"}</summary>
-            <p>{i.travel.stay[l]}</p>
-            {i.travel.hotel && (
-              <a target="_blank" rel="noreferrer" href={i.travel.hotel}>
-                {en ? "Hotel information" : "హోటల్ వివరాలు"} ↗
-              </a>
-            )}
+          <details name={name}>
+            <summary>
+              {en
+                ? "Staying in " + i.venue.city.en
+                : i.venue.city.te + "\u200cలో బస"}
+            </summary>
+            <div className="answer">
+              <p>{i.travel.stay[l]}</p>
+              {i.travel.hotel && (
+                <a target="_blank" rel="noreferrer" href={i.travel.hotel}>
+                  {en ? "Hotel information" : "హోటల్ వివరాలు"} ↗
+                </a>
+              )}
+            </div>
           </details>
         </>
       )}

@@ -130,6 +130,7 @@ export const invitation: Invitation = {
       "Ananya and Rishi walking through the garden",
       "తోటలో కలిసి నడుస్తున్న అనన్య, రిషి",
     ),
+    weave: "/images/story-mono.webp",
     body: t(
       "Our parents introduced us over coffee. Neither of us knew what to say until we disagreed about where to find Hyderabad’s best dosa. The only fair thing to do was try both places.",
       "మా పెద్దలు మమ్మల్ని పరిచయం చేసిన రోజు కాఫీ తాగుతూ కూర్చున్నాం. మొదట ఏం మాట్లాడాలో తోచలేదు. హైదరాబాద్‌లో దోసె ఎక్కడ బాగుంటుందన్న దగ్గర ఇద్దరి అభిప్రాయాలు వేరయ్యాయి. రెండు చోట్లా తిని చూద్దామనుకున్నాం.",
@@ -191,7 +192,7 @@ export const invitation: Invitation = {
       "మెట్లపై కబుర్లు చెప్పుకుంటున్న జంట",
     ),
   ],
-  music: { src: "/evening.mp3" },
+  music: { src: "/song.mp3", label: "/images/record-label.webp" },
   rsvp: {
     limit: 6,
     intro: t(
@@ -217,6 +218,37 @@ export const invitation: Invitation = {
       "50% 50%",
       "28% 50%",
     ),
+  },
+  first: {
+    envelope: {
+      greeting: t("A wedding invitation from", "మా పెళ్లి పిలుపు"),
+      addressee: t("For you, with love", "మీ కోసం, ప్రేమతో"),
+      open: t("Open the invitation", "ఆహ్వాన పత్రిక తెరవండి"),
+    },
+    tagline: t("Are getting married", "వివాహం చేసుకుంటున్నారు"),
+    welcome: t(
+      "We cordially invite you to\ncelebrate our wedding",
+      "మా వివాహ మహోత్సవానికి మిమ్మల్ని\nసాదరంగా ఆహ్వానిస్తున్నాము",
+    ),
+    coupleTitle: t("Two sides *of us*", "ఒకరి గురించి మరొకరం"),
+    storyTitle: t(
+      "Two lives.\nOne beautiful beginning.",
+      "రెండు జీవితాలు.\nఒక అందమైన ఆరంభం.",
+    ),
+    storyIntro: t(
+      "Our families introduced us over coffee. We were both a little nervous, so we talked about the best place for dosa in Hyderabad. By the time the cups were empty, we’d made plans for breakfast.",
+      "మా పెద్దలు మమ్మల్ని పరిచయం చేసిన రోజు కాఫీ తాగుతూ కూర్చున్నాం. మొదట ఏం మాట్లాడాలో తోచలేదు. హైదరాబాద్‌లో దోసె ఎక్కడ బాగుంటుందన్న దగ్గర ఇద్దరి అభిప్రాయాలు వేరయ్యాయి. రెండు చోట్లా తిని చూద్దామనుకున్నాం.",
+    ),
+    rsvpTitle: t("Kindly RSVP", "మీ రాకను తెలియజేయండి"),
+    rsvpIntro: t(
+      "We’d love to know if you can join us.",
+      "మీరు వస్తారో లేదో మాకు తెలియజేయండి.",
+    ),
+    closing: t(
+      "Together,\nwith you beside us.",
+      "మీ అందరి సమక్షంలో,\nమేమిద్దరం ఒక్కటవుతున్నాం.",
+    ),
+    ring: t("Together always", "కలకాలం ఒకరికొకరు"),
   },
   show: {
     couple: true,

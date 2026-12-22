@@ -18,9 +18,23 @@ An earlier Family Letter run in a fresh Chrome context emulating a 390×844 view
 
 The wedding time is 08:45 in Hyderabad on 16 February 2027. The calendar encodes 03:15 UTC through 05:15 UTC. The fictional booking uses a two-hour calendar slot. Guests are asked to be seated at 08:15 local time on the Main Lawns. The configurable seating time is included in the event description.
 
+## Default edition
+
+Checked on 22 December 2026 against a production build with Chrome. `tests/first.mjs` covers both languages:
+
+- The sealed envelope at 320×568, 390×844, 667×375, 768×1024, 844×390 and 1440×920 with a 48 character guest name. No overflow, and the opening control stays on the first screen.
+- Opening by keyboard, focus moving to the names, and the full reveal with motion at 390 and 1440 px. `cover=0` skips it.
+- The seating time, both travel notes, the four-event calendar and no photograph used twice across the opening, couple, story, album and closing.
+- Axe WCAG A and AA checks on the sealed and opened page.
+
+- [English envelope](screens/sealed-en-390.jpg) and [Telugu](screens/sealed-te-390.jpg)
+- [English phone](screens/first-en-390-full.jpg) and [Telugu](screens/first-te-390-full.jpg)
+
+The reveal has not been tried on a physical phone or in Safari.
+
 ## Heirloom Edition
 
-The default invitation was checked in both languages at 320×568, 375×667, 390×844, 430×932, 768×1024, 844×390, 1024×768 and 1440×900. Automated Axe checks were run at 390 and 1440 px in both languages. The bookmark test saves an event, reloads, checks the shortcut and removes the saved event. The recorder test uses a simulated microphone. The English print export was inspected at 1500 × 2100, 300 ppi. No physical print or real microphone test was performed.
+The Heirloom invitation was checked in both languages at 320×568, 375×667, 390×844, 430×932, 768×1024, 844×390, 1024×768 and 1440×900. Automated Axe checks were run at 390 and 1440 px in both languages. The bookmark test saves an event, reloads, checks the shortcut and removes the saved event. The recorder test uses a simulated microphone. The English print export was inspected at 1500 × 2100, 300 ppi. No physical print or real microphone test was performed.
 
 The built app's 390 px loopback observation during concurrent checks recorded 2928 ms LCP, 0 CLS, 624095 transferred bytes and no audio requests. This is not a field benchmark.
 

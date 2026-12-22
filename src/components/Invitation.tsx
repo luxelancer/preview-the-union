@@ -13,6 +13,7 @@ import { RSVP } from "./RSVP";
 import { useGuest, Travel, Voice, Keepsake } from "./Guest";
 import { Frontispiece, Letter, usePlan } from "./Heirloom";
 import { Gallery } from "./Gallery";
+import { DiagonalWeave } from "./DiagonalWeave";
 import { OrbitMonogram, useInvitationMotion } from "./InvitationMotion";
 
 function FamilyPair({ l }: { l: Language }) {
@@ -82,21 +83,21 @@ export function Invitation({
   const { guest, today } = useGuest();
   useInvitationMotion(first);
   const plan = usePlan(heirloom);
-  const [l, setLanguage] = useState(initial);
+  const [l, setLanguage] = useState(initial),
+    [reading, setReading] = useState(false);
   const en = l === "en",
     t = (english: string, telugu: string) => (en ? english : telugu);
   const { bride, groom, story, venue, closing, show } = i;
+  const storySizes = first
+    ? "(max-width:900px) 100vw,56vw"
+    : "(max-width:680px) 100vw,50vw";
   const events = i.events.filter((e) => e.enabled !== false);
-  const storyExtras =
-    first && show.gallery && i.gallery && i.gallery.length >= 2
-      ? i.gallery.slice(0, 2).reverse()
-      : [];
   const menu: [string, string][] = [
     ["home", t("Home", "ముఖపుట")],
     ["invitation", t("The invitation", "ఆహ్వానం")],
   ];
   const couple = first
-      ? t("Two sides of us", "ఒకరి గురించి మరొకరం")
+      ? i.first.coupleTitle[l].replaceAll("*", "")
       : t("Meet the couple", "వధూవరులు"),
     ourStory = t("Our story", "మా కథ"),
     celebrations = t("Wedding celebrations", "పెళ్లి వేడుకలు"),
@@ -132,13 +133,9 @@ export function Invitation({
         <section id="couple">
           <h2>
             {first ? (
-              en ? (
-                <>
-                  Two sides <em>of us</em>
-                </>
-              ) : (
-                couple
-              )
+              i.first.coupleTitle[l]
+                .split("*")
+                .map((part, j) => (j % 2 ? <em key={j}>{part}</em> : part))
             ) : (
               <>
                 {t("Meet", "వధూ")}
@@ -177,50 +174,31 @@ export function Invitation({
       )}
       {show.story && story && (
         <section id="story" className="split paper">
-          {storyExtras.length ? (
-            <div className="story-grid">
-              {[story.photo, ...storyExtras].map((photo, index) => (
-                <div className="scene" key={photo.src}>
-                  <Picture
-                    l={l}
-                    photo={photo}
-                    sizes={
-                      index
-                        ? "(max-width:900px) 50vw,25vw"
-                        : "(max-width:900px) 100vw,50vw"
-                    }
-                  />
-                </div>
-              ))}
-            </div>
+          {first && story.weave ? (
+            <DiagonalWeave
+              l={l}
+              baseSrc={story.photo.src}
+              overlaySrc={story.weave}
+              alt={story.photo.alt[l]}
+              sizes={storySizes}
+              hold={reading}
+            >
+              <Picture l={l} photo={story.photo} sizes={storySizes} />
+            </DiagonalWeave>
           ) : (
             <div className="scene">
-              <Picture
-                l={l}
-                photo={story.photo}
-                sizes="(max-width:680px) 100vw,50vw"
-              />
+              <Picture l={l} photo={story.photo} sizes={storySizes} />
             </div>
           )}
           <article>
             <h2 className="label">{ourStory}</h2>
-            <h3>
-              {first
-                ? t(
-                    "Two lives.\nOne beautiful beginning.",
-                    "రెండు జీవితాలు.\nఒక అందమైన ఆరంభం.",
-                  )
-                : story.title[l]}
-            </h3>
-            <p>
-              {first && en
-                ? "Our families introduced us over coffee. We were both a little nervous, so we talked about the best place for dosa in Hyderabad. By the time the cups were empty, we’d made plans for breakfast."
-                : story.body[l]}
-            </p>
+            <h3>{(first ? i.first.storyTitle : story.title)[l]}</h3>
+            <p>{(first ? i.first.storyIntro : story.body)[l]}</p>
             {story.milestones?.length && first ? (
               <details
                 className="story-letter"
                 onToggle={({ currentTarget }) => {
+                  setReading(currentTarget.open);
                   if (currentTarget.open) {
                     currentTarget.querySelector(".letter-copy")?.scrollTo(0, 0);
                     currentTarget
@@ -400,16 +378,14 @@ export function Invitation({
           </li>
         ))}
       </ol>
-      {!first && (
-        <a
-          className="save-all btn"
-          href={"/wedding.ics?all=1&lang=" + l}
-          download
-        >
-          <Icon name="calendar" />
-          {en ? "Save all celebrations" : "అన్ని వేడుకలను క్యాలెండర్‌లో చేర్చండి"}
-        </a>
-      )}
+      <a
+        className="save-all btn"
+        href={"/wedding.ics?all=1&lang=" + l}
+        download
+      >
+        <Icon name="calendar" />
+        {t("Save all celebrations", "అన్ని వేడుకలను క్యాలెండర్‌లో చేర్చండి")}
+      </a>
     </section>
   );
   const ceremony = <Wedding first={first} l={l} title={wedding} />;
@@ -426,8 +402,9 @@ export function Invitation({
         <h2 className="label">{place}</h2>
         <h3>{venue.name[l]}</h3>
         <p>{venue.address[l]}</p>
-        {!first && <Travel l={l} />}
-        {venueMap}
+        {first && venueMap}
+        <Travel l={l} first={first} />
+        {!first && venueMap}
       </article>
     </section>
   );
@@ -481,7 +458,7 @@ export function Invitation({
         ) : design ? (
           <Edition l={l} design={design} guest={guest} today={today} />
         ) : (
-          <Opening l={l} first={first} cover={!first && cover} />
+          <Opening l={l} first={first} cover={cover} guest={guest} />
         )}
         <section className="paper" id="invitation">
           {heirloom ? (
@@ -504,12 +481,7 @@ export function Invitation({
               </p>
             )}
             <p className={first ? "label original-welcome" : "welcome"}>
-              {first
-                ? t(
-                    "We cordially invite you to\ncelebrate our wedding",
-                    "మా వివాహ మహోత్సవానికి మిమ్మల్ని\nసాదరంగా ఆహ్వానిస్తున్నాము",
-                  )
-                : i.invitation[l]}
+              {(first ? i.first.welcome : i.invitation)[l]}
             </p>
             {first ? (
               <FamilyPair l={l} />
@@ -566,13 +538,8 @@ export function Invitation({
           <div>
             {first ? (
               <>
-                <OrbitMonogram />
-                <h2>
-                  {t(
-                    "Together,\nwith you beside us.",
-                    "మీ అందరి సమక్షంలో,\nమేమిద్దరం ఒక్కటవుతున్నాం.",
-                  )}
-                </h2>
+                <OrbitMonogram l={l} />
+                <h2>{i.first.closing[l]}</h2>
                 <p className="label">
                   {bride.name[l]} &amp; {groom.name[l]}
                 </p>

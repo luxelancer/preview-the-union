@@ -76,7 +76,7 @@ try {
     }
     console.log(design, issues);
   }
-  await p.goto(url);
+  await p.goto(url + "/?cover=0");
   await p.keyboard.press("PageDown");
   await p.waitForFunction(() => scrollY > 0);
   await p.mouse.wheel(0, 650);

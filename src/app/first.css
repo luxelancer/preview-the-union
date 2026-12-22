@@ -1,5 +1,47 @@
+/* The header stays at the top of the page, so sections can meet the edge. */
+html:has(.first-edition) {
+  scroll-padding-top: 0;
+}
 .first-edition header {
   justify-content: flex-end;
+}
+/* The controls rest on the photograph itself: no bar, and smoked glass behind
+   the languages so they read over bright leaves and dark paper alike. */
+.first-edition .language {
+  background: #1f1c118c;
+  color: #fffdf6;
+  box-shadow: inset 0 0 0 1px #fff8e63d;
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.first-edition .language:hover {
+  background: #1f1c11b3;
+}
+.first-edition .language [aria-current="false"] {
+  color: #f1ebdccc;
+}
+.first-edition .language span + span {
+  border-color: #fff8e666;
+}
+.first-edition #home.inside:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 140px;
+  background: linear-gradient(#14110a80, transparent);
+}
+@media (max-width: 680px) {
+  .first-edition header {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    color: #fffdf6;
+    background: none;
+  }
+  .first-edition .hamburger svg {
+    filter: drop-shadow(0 1px 3px #0009);
+  }
+  .first-edition #home {
+    margin-top: 0;
+  }
 }
 .first-edition .headline time:before {
   content: "";
@@ -20,8 +62,8 @@ html:lang(te) .first-edition .original-welcome {
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: calc(100vh - 64px);
-  min-height: calc(100dvh - 64px - env(safe-area-inset-top));
+  min-height: 100vh;
+  min-height: 100dvh;
   scroll-margin-top: env(safe-area-inset-top);
   padding: clamp(42px, 8svh, 120px) 5vw;
   background: #fcf5eb;
@@ -197,31 +239,14 @@ html:lang(te) .jasmine-pair em {
   max-width: none;
   overflow: clip;
 }
-.first-edition .story-grid {
-  min-height: min(37vw, 780px);
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: 3fr 2fr;
-  gap: clamp(4px, 0.45vw, 10px);
-}
-.first-edition .story-grid .scene {
-  min-height: 0;
-  aspect-ratio: auto;
-}
-.first-edition .story-grid .scene:first-child {
-  grid-column: 1 / -1;
-}
-.first-edition .story-grid .scene:first-child img {
-  object-position: 50% 15%;
-}
 @media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
   .first-edition #story {
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
   }
-  .first-edition .story-grid {
-    min-height: min(86vw, 570px);
+  .first-edition #story .scene {
+    aspect-ratio: 1.25;
   }
   .first-edition #story article {
     padding: clamp(18px, 4svh, 56px) 7vw;
@@ -245,6 +270,124 @@ html:lang(te) .jasmine-pair em {
   }
   .first-edition #story summary {
     margin-top: 0;
+  }
+}
+/* The music button is a record. It stands taller than the language button
+   without moving the buttons beside it. */
+.first-edition .music.vinyl {
+  --plate: 60px;
+  width: var(--plate);
+  height: var(--plate);
+  margin-block: calc((44px - var(--plate)) / 2);
+  padding: 0;
+  background: none;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 4px #0f0c0873);
+}
+.record {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 680px) {
+  .first-edition .music.vinyl {
+    --plate: 54px;
+    margin-inline-start: 3px;
+  }
+}
+@media (hover: hover) {
+  .first-edition .music.vinyl:hover {
+    filter: drop-shadow(0 3px 7px #0f0c0899) brightness(1.12);
+  }
+}
+/* A still record needs another sign that the music is on. */
+@media (prefers-reduced-motion: reduce) {
+  .first-edition .music.vinyl[data-playing="true"] {
+    outline: 2px solid #b98f4e;
+    outline-offset: 2px;
+  }
+}
+/* The menu opens as a circle. The dialog behind the paper is its gold rim;
+   reveal.ts moves both. */
+.first-edition dialog.drawer {
+  height: 100%;
+  max-height: none;
+  overflow: hidden;
+  background: #faf5ed;
+}
+.drawer-sheet {
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.first-edition .drawer nav {
+  min-height: 100%;
+  animation: none;
+}
+.first-edition .dismiss {
+  top: var(--y);
+  right: var(--x);
+}
+/* The story photograph is a 3:2 stage. If the words beside it need more height,
+   the stage grows and is trimmed at its sides instead of being stretched. */
+.first-edition #story:has(.weave) {
+  position: relative;
+  grid-template-columns: 56fr 44fr;
+}
+.weave {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100%;
+  aspect-ratio: 3 / 2;
+}
+.weave-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 3 / 2;
+  min-width: 100%;
+  min-height: 100%;
+  transform: translate(-50%, -50%);
+}
+.weave canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.first-edition #story .weave .photo {
+  animation: none;
+}
+.weave-toggle {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.weave-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+.first-edition #story:has(.story-letter[open]) .weave-toggle {
+  visibility: hidden;
+}
+.first-edition #story:has(.weave) article {
+  padding: 28px 3.5vw;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
+  .first-edition #story:has(.weave) {
+    grid-template-columns: 1fr;
+  }
+  .weave-toggle {
+    top: calc(100vw / 1.5 + 8px);
+    right: calc(7vw - 13px);
+  }
+  .first-edition #story:has(.weave) article {
+    padding: clamp(18px, 4svh, 56px) 7vw;
   }
 }
 .first-edition #events h2 {
@@ -435,12 +578,8 @@ html:lang(te) .jasmine-pair em {
   }
 }
 .first-edition #wedding {
-  display: grid;
-  align-items: center;
-  min-height: calc(100vh - 64px);
-  min-height: calc(100dvh - 64px - env(safe-area-inset-top));
   scroll-margin-top: env(safe-area-inset-top);
-  padding-block: min(var(--space), 7svh);
+  padding-block: clamp(60px, 7vw, 128px);
 }
 .first-edition #wedding .moment > time {
   margin: 22px auto 28px;
@@ -593,19 +732,33 @@ html:lang(te) .jasmine-pair em {
   min-height: 100vh;
   min-height: 100dvh;
 }
-/* On phones the wordmark and controls sit above the photo. */
-@media (max-width: 680px) and (orientation: portrait), (max-width: 519px) {
-  .first-edition #home.inside {
-    min-height: calc(100vh - 64px - env(safe-area-inset-top));
-    min-height: calc(100dvh - 64px - env(safe-area-inset-top));
-  }
-}
 @media (min-width: 981px) {
   .first-edition #home.inside {
     padding-block: min(9vw, 16svh) min(8vw, 15svh);
   }
   .first-edition #events {
     padding-inline: 6vw;
+  }
+}
+
+/* An upright tablet is framed like a phone: both faces above, names below. */
+@media (min-width: 681px) and (max-aspect-ratio: 1) {
+  .first-edition #home .photo {
+    object-position: var(--mobile, 50% 50%);
+  }
+  .first-edition #home.inside {
+    align-items: flex-end;
+    padding-block: 50vh clamp(120px, 12vh, 170px);
+  }
+  .first-edition .headline {
+    width: 100%;
+    font-size: clamp(72px, 10.5vw, 118px);
+    text-shadow: 0 1px 10px #19150450;
+  }
+  .first-edition #home:after {
+    background:
+      linear-gradient(180deg, transparent 40%, #15130598 80%, #151305de),
+      linear-gradient(55deg, #11100280 12%, #17110438 43%, transparent 60%);
   }
 }
 
@@ -762,4 +915,152 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
   .first-edition .farewell .label {
     letter-spacing: 0.15em;
   }
+}
+
+/* Telugu headings carry the same contrast of thick and thin as the English. */
+html:lang(te) .first-edition {
+  --serif: "Cormorant Garamond", "Noto Serif Telugu", serif;
+  --display: "Bodoni Moda", "Noto Serif Telugu", serif;
+}
+html:lang(te) .first-edition :is(h1, h1 span, h2:not(.label), h3) {
+  font-family: var(--display);
+  line-height: 1.4;
+}
+/* Telugu has no italic, so a slant would be faked. */
+html:lang(te)
+  .first-edition
+  :is(#couple h2, #events h3, #story h3, #rsvp h2, .farewell h2, .recipient) {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html:lang(te) .first-edition #invitation h2,
+.first-edition .story-signature:lang(te) {
+  font-family: var(--serif);
+}
+html:lang(te) .first-edition #story .letter-copy p {
+  font: 400 18px/1.45 var(--sans);
+}
+
+/* Details that were missing from this edition. */
+.first-edition #events .save-all {
+  margin-top: clamp(32px, 3vw, 56px);
+}
+.first-edition #wedding .arrival {
+  margin: 14px auto 0;
+  color: #f1dfbd;
+}
+.first-edition .travel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  list-style: none;
+}
+.first-edition .travel summary::-webkit-details-marker {
+  display: none;
+}
+.first-edition .travel summary:after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  transition:
+    background-size 0.5s var(--silk),
+    transform 0.5s var(--silk);
+}
+.first-edition .travel [open] summary:after {
+  background-size:
+    100% 1px,
+    1px 0;
+  transform: rotate(180deg);
+}
+/* The answer unrolls beneath its question. */
+.first-edition .travel details::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.55s var(--silk),
+    opacity 0.35s ease-out,
+    content-visibility 0.55s allow-discrete;
+}
+.first-edition .travel details[open]::details-content {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.first-edition .travel .answer {
+  min-height: 0;
+  overflow: hidden;
+}
+/* Room for one answer is kept free, so the photo beside it never changes size. */
+@media (min-width: 681px) {
+  .first-edition .travel {
+    min-height: calc(4lh + 180px);
+  }
+}
+/* On phones the answer adds height, so the paper is sized without it. */
+@media (max-width: 680px) {
+  .first-edition #venue {
+    background-size: 100% calc(72vw + 800px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-edition .travel details::details-content,
+  .first-edition .travel summary:after {
+    transition: none;
+  }
+}
+.first-edition .travel details:last-of-type {
+  border-block-end: 1px solid #b9a489;
+}
+.first-edition .travel details a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 10px;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* Small lettering stays readable for older guests. RSVP keeps its own sizes. */
+@media (max-width: 680px) {
+  .first-edition section:not(#rsvp, .sealed) .label:lang(en) {
+    font-size: 13px;
+  }
+  .first-edition .headline .label:lang(en),
+  .first-edition .original-welcome:lang(en) {
+    font-size: clamp(12px, 3.4vw, 15px);
+  }
+  .first-edition .scroll:lang(en),
+  .first-edition .count small.label:lang(en) {
+    font-size: 12px;
+  }
+  .first-edition .count small.label:lang(en) {
+    letter-spacing: 0.03em;
+  }
+  .first-edition .farewell .label:lang(en) {
+    font-size: 13px;
+  }
+  .first-edition .colophon:lang(en) {
+    font-size: 12px;
+  }
+  .first-edition .orbit {
+    width: 124px;
+  }
+}
+.first-edition .colophon {
+  align-items: center;
+}
+.first-edition .colophon a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.orbit-ring:lang(te) {
+  font: 400 17px NTR;
+  letter-spacing: 0;
 }

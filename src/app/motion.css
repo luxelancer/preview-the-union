@@ -2,6 +2,7 @@
   --silk: cubic-bezier(0.2, 0.76, 0.22, 1);
 }
 .orbit {
+  overflow: visible;
   display: block;
   width: clamp(82px, 8vw, 124px);
   margin: 0 auto 16px;
