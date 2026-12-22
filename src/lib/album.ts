@@ -1,3 +1,5 @@
+import { afterTitle } from "./scenes";
+
 // The album hangs as one wall of uncropped photographs. A view of the wall
 // moves in on one of them, across to the next and back again.
 type Box = { x: number; y: number; w: number; h: number };
@@ -377,6 +379,7 @@ export class Album {
       Promise.all(loaded),
       new Promise((done) => setTimeout(done, 1500)),
     ]);
+    await afterTitle(this.wall);
     if (this.phase !== "waiting" || this.listeners.signal.aborted) return;
     this.phase = "arriving";
     const start = this.first(),

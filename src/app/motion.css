@@ -17,21 +17,28 @@
   font: italic 500 35px var(--serif);
   letter-spacing: -2px;
 }
+/* Text that waits for its turn. src/lib/scenes.ts decides when that is, and
+   --after is how long a photograph waits for the title above it. */
+[data-waiting] {
+  opacity: 0;
+}
+.title-copies {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.title-copies span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  white-space: pre;
+}
 @media (prefers-reduced-motion: no-preference) {
   .first-edition {
     --unveil: cubic-bezier(0.32, 0.06, 0.18, 1);
   }
-  /* Match the opening frames while waiting, without hiding links or controls. */
-  .first-edition #home.inside .headline.motion-ready > *,
-  .first-edition #home.inside .headline.motion-ready h1 > * {
-    animation: none;
-    opacity: 0;
-  }
-  .first-edition #invitation h2.motion-ready,
-  .first-edition .jasmine-pair.motion-ready > div,
-  .first-edition #couple figcaption.motion-ready {
-    opacity: 0.24;
-  }
+  /* Match the opening frames while waiting. */
   .first-edition .motion-ready .gold-knot,
   .first-edition #couple .portrait.motion-ready .photo,
   .first-edition #venue .scene.motion-ready .photo {
@@ -40,37 +47,13 @@
   .first-edition #home .photo {
     animation: silk-zoom 2.8s ease-out;
   }
-  .first-edition #home.inside .headline h1 {
-    animation: none;
-  }
-  .first-edition .headline h1 > * {
-    animation: silk-rise 1.15s var(--unveil) 0.12s backwards;
-  }
-  .first-edition .headline h1 i {
-    animation-delay: 0.38s;
-  }
-  .first-edition .headline h1 span:last-child {
-    animation-delay: 0.56s;
-  }
-  .first-edition #home.inside .headline .label {
-    animation-delay: 0.9s;
-  }
-  .first-edition #home.inside .headline time {
-    animation-delay: 1.05s;
+  .first-edition .headline {
+    animation: ink-in 1.2s backwards;
   }
 
-  .first-edition #invitation h2.entered {
-    animation: ink-sweep 1.8s ease-in-out backwards;
-  }
   .first-edition .entered .gold-knot {
-    animation: knot-open 1.3s var(--unveil) 0.28s backwards;
-  }
-  .first-edition .jasmine-pair.entered h3,
-  .first-edition .jasmine-pair.entered p {
-    animation: paper-rise 1s var(--unveil) 0.42s backwards;
-  }
-  .first-edition .jasmine-pair.entered p {
-    animation-delay: 0.56s;
+    animation: knot-open 1.3s var(--unveil) calc(0.28s + var(--after, 0s))
+      backwards;
   }
 
   /* Replace the shared scroll zoom and portrait mask here. */
@@ -81,18 +64,19 @@
   /* One line is drawn between the couple, and both portraits open outward
      from it at the same moment. */
   .first-edition #couple figure {
-    --lag: 0.5s;
     position: relative;
   }
   .first-edition #couple .portrait.entered {
-    animation: open-left 1.5s var(--unveil) 0.5s backwards;
+    animation: open-left 1.5s var(--unveil) calc(0.5s + var(--after, 0s))
+      backwards;
   }
   .first-edition #couple figure:last-child .portrait.entered {
     animation-name: open-right;
   }
   .first-edition #couple .portrait.entered .photo {
     --from: 9%;
-    animation: portrait-settle 2.2s var(--silk) 0.5s backwards;
+    animation: portrait-settle 2.2s var(--silk) calc(0.5s + var(--after, 0s))
+      backwards;
   }
   .first-edition #couple figure:last-child .portrait.entered .photo {
     --from: -9%;
@@ -106,7 +90,7 @@
     height: var(--height);
     border-left: 1px solid var(--accent);
     pointer-events: none;
-    animation: part-line 2.6s both;
+    animation: part-line 2.6s var(--after, 0s) both;
   }
   /* A narrow strip travels along the palace, then opens up and down. */
   .first-edition #venue {
@@ -122,28 +106,8 @@
     transform-origin: 50% 47%;
     animation: strip-settle 2.85s var(--travel) backwards;
   }
-  .first-edition
-    #venue:has(.scene.motion-ready)
-    :is(.label, h3, .whereabouts p) {
-    opacity: 0.24;
-  }
-  .first-edition #venue:has(.scene.entered) :is(.label, h3, .whereabouts p) {
-    animation: paper-rise 1.15s var(--unveil) 0.1s backwards;
-  }
-  .first-edition #venue:has(.scene.entered) h3 {
-    animation-delay: 0.2s;
-  }
-  .first-edition #venue:has(.scene.entered) .whereabouts p {
-    animation-delay: 0.32s;
-  }
-  .first-edition #couple figcaption.entered > * {
-    animation: paper-rise 1s var(--unveil) var(--lag, 0s) backwards;
-  }
 
   @media (min-width: 901px) {
-    .first-edition #couple figure {
-      --lag: 1s;
-    }
     .first-edition #couple figure:last-child:has(.portrait.entered)::before {
       width: 56%;
     }
@@ -152,39 +116,9 @@
     animation: signature-turn 36s linear infinite;
   }
 }
-@keyframes paper-rise {
-  from {
-    opacity: 0.24;
-    transform: translateY(16px);
-  }
-}
 @keyframes silk-zoom {
   from {
     scale: 1.035;
-  }
-}
-@keyframes silk-rise {
-  from {
-    transform: translateY(105%);
-    clip-path: inset(-40% -20% 100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    clip-path: inset(-40% -20% -40%);
-    opacity: 1;
-  }
-}
-@keyframes ink-sweep {
-  from {
-    mask-image: linear-gradient(90deg, black 40%, #0004 60%);
-    mask-size: 300% 100%;
-    mask-position: 100% 0;
-  }
-  to {
-    mask-image: linear-gradient(90deg, black 40%, #0004 60%);
-    mask-size: 300% 100%;
-    mask-position: 0 0;
   }
 }
 @keyframes knot-open {

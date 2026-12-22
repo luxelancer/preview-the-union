@@ -685,14 +685,14 @@ html:lang(te) .jasmine-pair em {
   scroll-margin-top: env(safe-area-inset-top);
   padding-block: clamp(60px, 7vw, 128px);
 }
-.first-edition #wedding .moment > time {
+.first-edition #wedding .announcement > time {
   margin: 22px auto 28px;
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .first-edition #wedding {
     padding-block: 26px;
   }
-  .first-edition #wedding .moment > time {
+  .first-edition #wedding .announcement > time {
     margin: 4px auto;
     font-size: 9svh;
   }

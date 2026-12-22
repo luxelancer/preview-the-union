@@ -244,6 +244,7 @@ html:lang(te) .first-edition .event-text p {
   /* How long the photographs rest together, and the way each one leaves. */
   .celebrations li {
     --rest: 0.75s;
+    --start: calc(var(--lag, 0s) + var(--after, 0s));
     --from: calc(50% + var(--gap) / 2) 0;
   }
   .celebrations li:nth-child(even) {
@@ -256,29 +257,19 @@ html:lang(te) .first-edition .event-text p {
   }
   .celebrations .entered .event-image {
     animation:
-      part-open 1s var(--settle) var(--lag, 0s) backwards,
-      part-move 1.35s var(--part) calc(var(--rest) + var(--lag, 0s)) backwards;
+      part-open 1s var(--settle) var(--start) backwards,
+      part-move 1.35s var(--part) calc(var(--rest) + var(--start)) backwards;
   }
   .celebrations .entered .photo {
-    animation: part-ease 2.4s var(--settle) var(--lag, 0s) backwards;
+    animation: part-ease 2.4s var(--settle) var(--start) backwards;
   }
   .celebrations .entered::before {
     animation: part-dot 0.65s var(--settle)
-      calc(var(--rest) + 0.8s + var(--lag, 0s)) backwards;
+      calc(var(--rest) + 0.8s + var(--start)) backwards;
   }
   .celebrations ol:has(.entered)::before {
-    animation: part-line-down 1.3s var(--part) 1.1s backwards;
-  }
-  /* Each line of text slides out from behind an edge that stays still. */
-  .celebrations .entered .event-text > * {
-    animation: text-up 1.05s var(--settle)
-      calc(var(--rest) + 0.75s + var(--lag, 0s) + var(--turn, 0s)) backwards;
-  }
-  .event-text > :nth-child(2) {
-    --turn: 0.09s;
-  }
-  .event-text > :nth-child(n + 3) {
-    --turn: 0.18s;
+    animation: part-line-down 1.3s var(--part) calc(1.1s + var(--after, 0s))
+      backwards;
   }
   @media (min-width: 681px) {
     @container celebrations (min-width: 160px) {
@@ -303,10 +294,8 @@ html:lang(te) .first-edition .event-text p {
         --lag: 0.32s;
       }
       .celebrations ol:has(.entered)::before {
-        animation: part-line-across 1.3s var(--part) 1.6s backwards;
-      }
-      .celebrations .entered:nth-child(odd) .event-text > * {
-        animation-name: text-down;
+        animation: part-line-across 1.3s var(--part)
+          calc(1.6s + var(--after, 0s)) backwards;
       }
     }
   }
@@ -342,25 +331,5 @@ html:lang(te) .first-edition .event-text p {
 @keyframes part-line-across {
   from {
     transform: scaleX(0);
-  }
-}
-@keyframes text-up {
-  from {
-    transform: translateY(150%);
-    clip-path: inset(-20% -9% 130%);
-  }
-  to {
-    transform: none;
-    clip-path: inset(-20% -9%);
-  }
-}
-@keyframes text-down {
-  from {
-    transform: translateY(-150%);
-    clip-path: inset(130% -9% -20%);
-  }
-  to {
-    transform: none;
-    clip-path: inset(-20% -9%);
   }
 }

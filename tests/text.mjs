@@ -1,0 +1,196 @@
+// Checks the text motion: titles, the lines that follow, and that no guest is
+// left waiting for hidden words.
+// Usage: TEST_URL=http://localhost:3000 node tests/text.mjs
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+import { languages } from "./languages.mjs";
+
+const url = process.env.TEST_URL ?? "http://localhost:3000";
+const browser = await chromium
+  .launch({ channel: "chrome" })
+  .catch(() => chromium.launch());
+const sizes = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 390, height: 844 },
+];
+
+async function open(viewport, query = "", options = {}) {
+  const page = await browser.newPage({ viewport, ...options });
+  page.on("pageerror", (e) => assert.fail(e.message));
+  await page.goto(url + "/?cover=0" + query, { waitUntil: "networkidle" });
+  await page.addStyleTag({
+    content: "html { scroll-behavior: auto !important }",
+  });
+  return page;
+}
+const show = (page, selector) =>
+  page
+    .locator(selector)
+    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+// Text on the screen that a guest cannot see, and anything left behind.
+const unseen = (page, within = "main, footer") =>
+  page.evaluate(
+    (within) => ({
+      waiting: [
+        ...document.querySelectorAll(`:is(${within}) [data-waiting]`),
+      ].filter((el) => {
+        const { top, bottom } = el.getBoundingClientRect();
+        const seen = Math.min(bottom, innerHeight) - Math.max(top, 0);
+        return seen > (bottom - top) / 2;
+      }).length,
+      copies: document.querySelectorAll(".title-copies").length,
+      cuts: [...document.querySelectorAll("main *, footer *")].filter(
+        (el) => el.style?.clipPath,
+      ).length,
+    }),
+    within,
+  );
+const rested = { waiting: 0, copies: 0, cuts: 0 };
+const places = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("main :is(h2, h3, p, time, .btn)")].map(
+      (el) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return [left, top + scrollY, width, height];
+      },
+    ),
+  );
+
+try {
+  for (const lang of languages)
+    for (const size of sizes) {
+      const page = await open(size, "&lang=" + lang);
+      const height = await page.evaluate(
+        () => document.documentElement.scrollHeight,
+      );
+      let played = 0;
+      for (const id of [
+        "invitation",
+        "couple",
+        "story article",
+        "events",
+        "wedding",
+        "venue article",
+        "gallery",
+        "rsvp",
+      ]) {
+        const title = id === "invitation" ? ".salutation" : `#${id} h2`;
+        // A short section may have played beside the one before it.
+        if (!(await page.locator(title + "[data-waiting]").count())) continue;
+        played++;
+        await show(page, "#" + id);
+        await page.waitForTimeout(150);
+        // Large at first, wholly on the screen, and hidden from screen readers.
+        const copies = page.locator(".title-copies");
+        assert.equal(await copies.count(), 1, `${id} ${size.width}`);
+        assert.equal(await copies.getAttribute("aria-hidden"), "true");
+        const drawn = await copies
+          .locator("span")
+          .evaluateAll((spans) =>
+            spans.map((span) => span.getBoundingClientRect().toJSON()),
+          );
+        for (const { left, right, top, bottom } of drawn) {
+          assert.ok(left >= 0 && right <= size.width, id + " fits across");
+          assert.ok(top >= 0 && bottom <= size.height, id + " fits down");
+        }
+        const own = await page
+          .locator(title)
+          .evaluate((el) => el.getBoundingClientRect().height);
+        assert.ok(Math.max(...drawn.map((b) => b.height)) >= own / 4, id);
+        await page.waitForTimeout(5400);
+        assert.deepEqual(
+          await unseen(page, "#" + id),
+          rested,
+          `${id} ${size.width}`,
+        );
+      }
+      assert.ok(played >= 4);
+      // Nothing has moved the page, and all of it rests where it belongs.
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+        height,
+      );
+      const calm = await open(size, "&lang=" + lang, {
+        reducedMotion: "reduce",
+      });
+      assert.equal(
+        await calm.locator("[data-waiting], .motion-ready").count(),
+        0,
+      );
+      const still = await places(calm);
+      for (const [j, box] of (await places(page)).entries())
+        assert.ok(
+          box.every((value, k) => Math.abs(value - still[j][k]) < 1),
+          `${box} should be ${still[j]}`,
+        );
+      await calm.close();
+      await page.close();
+    }
+
+  // A guest who races to the end and back up again finds every word in place.
+  for (const size of [sizes[0], sizes[2]]) {
+    const page = await open(size);
+    await page.evaluate(async () => {
+      const end = document.documentElement.scrollHeight - innerHeight;
+      for (let y = 0; y < end; y += innerHeight / 3) {
+        scrollTo(0, y);
+        await new Promise(requestAnimationFrame);
+      }
+      scrollTo(0, end);
+    });
+    await page.waitForTimeout(3800);
+    assert.deepEqual(await unseen(page), rested);
+    await page.close();
+  }
+
+  // The line that greets the guest opens with the title.
+  const greeted = await open(sizes[0], "&photo=0#to=Ravi");
+  assert.ok(
+    await greeted.locator(".salutation[data-waiting] .recipient").count(),
+  );
+  await show(greeted, "#invitation");
+  await greeted.waitForSelector(".title-copies :text('Dear Ravi,')", {
+    state: "attached",
+  });
+  await greeted.close();
+
+  // Passing a title by, using a button and changing the theme all bring the
+  // words to rest.
+  const page = await open(sizes[0]);
+  await page.evaluate(() => {
+    const { top } = document.querySelector("#story h3").getBoundingClientRect();
+    scrollTo(0, scrollY + top + 40);
+  });
+  await page.waitForTimeout(200);
+  assert.ok(await page.locator("#story h2:not([data-waiting])").count());
+  await show(page, "#venue");
+  await page.waitForTimeout(200);
+  await page.locator(".travel button").last().click();
+  assert.equal(await page.locator("#venue [data-waiting]").count(), 0);
+  await show(page, "#rsvp");
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator(".title-copies").count(), 1);
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = "midnight";
+  });
+  await page.waitForFunction(() => !document.querySelector(".title-copies"));
+  await page.close();
+
+  // An animation that never runs leaves the names readable.
+  const stalled = await browser.newPage({ viewport: sizes[2] });
+  await stalled.goto(url, { waitUntil: "networkidle" });
+  await stalled.evaluate(() => {
+    Element.prototype.animate = () => ({
+      finished: new Promise(() => {}),
+      cancel() {},
+    });
+  });
+  await stalled.click(".envelope");
+  await stalled.waitForSelector("#home.inside", { timeout: 8000 });
+  assert.equal(await stalled.locator("#home [data-waiting]").count(), 0);
+  await stalled.waitForFunction(() => !document.querySelector(".title-copies"));
+  console.log("Text motion checks passed");
+} finally {
+  await browser.close();
+}

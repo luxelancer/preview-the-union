@@ -80,6 +80,8 @@ try {
       [1920, 1080],
     ]) {
       await p.setViewportSize({ width, height });
+      // The album hangs its photographs again a moment after a change of size.
+      await p.waitForTimeout(100);
       const problems = await p.evaluate(() => {
         const errors = [];
         if (document.documentElement.scrollWidth > innerWidth)

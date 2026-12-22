@@ -10,24 +10,26 @@ export function Wedding({ l, title }: { l: Language; title: string }) {
   return (
     <section id="wedding">
       <div className="moment">
-        <h2 className="label">{title}</h2>
-        <time dateTime={wedding}>{format(wedding, zone, l)}</time>
-        <p>
-          {format(wedding, zone, l, { weekday: "long" })} ·{" "}
-          {time(wedding, zone, l)} · {venue.name[l]}
-        </p>
-        {arrival && (
-          <p className="arrival">
-            {en ? "Please be seated by " : "దయచేసి "}
-            <time dateTime={arrival}>{time(arrival, zone, l)}</time>
-            {en ? "." : " కల్లా మీ స్థానాల్లో కూర్చోండి."}
+        <div className="announcement">
+          <h2 className="label">{title}</h2>
+          <time dateTime={wedding}>{format(wedding, zone, l)}</time>
+          <p>
+            {format(wedding, zone, l, { weekday: "long" })} ·{" "}
+            {time(wedding, zone, l)} · {venue.name[l]}
           </p>
-        )}
-        <div className="actions">
-          <a className="btn" href={"/wedding.ics?lang=" + l} download>
-            <Icon name="calendar" />
-            {en ? "Save the date" : "క్యాలెండర్‌లో చేర్చండి"}
-          </a>
+          {arrival && (
+            <p className="arrival">
+              {en ? "Please be seated by " : "దయచేసి "}
+              <time dateTime={arrival}>{time(arrival, zone, l)}</time>
+              {en ? "." : " కల్లా మీ స్థానాల్లో కూర్చోండి."}
+            </p>
+          )}
+          <div className="actions">
+            <a className="btn" href={"/wedding.ics?lang=" + l} download>
+              <Icon name="calendar" />
+              {en ? "Save the date" : "క్యాలెండర్‌లో చేర్చండి"}
+            </a>
+          </div>
         </div>
         {i.show.countdown && <Countdown l={l} />}
       </div>

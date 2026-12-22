@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Theme } from "@/config/types";
+import { openingShown } from "@/lib/scenes";
 import { EnvelopePaper } from "./EnvelopePaper";
 import { Seal } from "./Seal";
 
@@ -189,6 +190,7 @@ export function Envelope({
             if (!(animation instanceof CSSAnimation)) animation.cancel();
           delete home.dataset.flap;
           delete home.dataset.print;
+          window.dispatchEvent(new Event(openingShown));
         }}
       >
         <EnvelopePaper shape="wide" theme={theme} />

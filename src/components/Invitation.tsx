@@ -157,67 +157,72 @@ export function Invitation({
           )}
           <article>
             <h2 className="label">{ourStory}</h2>
-            <h3>{i.first.storyTitle[l]}</h3>
-            <p>{i.first.storyIntro[l]}</p>
-            {story.milestones?.length ? (
-              <details
-                className="story-letter"
-                onToggle={({ currentTarget }) => {
-                  setReading(currentTarget.open);
-                  if (currentTarget.open) {
-                    currentTarget.querySelector(".letter-copy")?.scrollTo(0, 0);
-                    currentTarget
-                      .querySelector("button")
-                      ?.focus({ preventScroll: true });
-                  }
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape" && event.currentTarget.open) {
-                    event.currentTarget.open = false;
-                    event.currentTarget
-                      .querySelector("summary")
-                      ?.focus({ preventScroll: true });
-                  }
-                }}
-              >
-                <summary className="btn">
-                  <Icon name="envelope" />
-                  {t("Read our story", "మా కథ చదవండి")}
-                </summary>
-                <div className="story-envelope">
-                  <div className="story-sheet">
-                    <button
-                      type="button"
-                      aria-label={t("Close our story", "మా కథ మూసివేయండి")}
-                      onClick={(event) => {
-                        const details = event.currentTarget.closest("details");
-                        if (!details) return;
-                        details.open = false;
-                        details
-                          .querySelector("summary")
-                          ?.focus({ preventScroll: true });
-                      }}
-                    >
-                      <Icon name="close" />
-                    </button>
-                    <div
-                      className="letter-copy"
-                      tabIndex={0}
-                      role="region"
-                      aria-label={ourStory}
-                    >
-                      <h4 className="label">{ourStory}</h4>
-                      {story.milestones.map((m, j) => (
-                        <p key={j}>{m[l]}</p>
-                      ))}
-                      <div className="story-signature">
-                        {bride.name[l]} &amp; {groom.name[l]}
+            <div className="words">
+              <h3>{i.first.storyTitle[l]}</h3>
+              <p>{i.first.storyIntro[l]}</p>
+              {story.milestones?.length ? (
+                <details
+                  className="story-letter"
+                  onToggle={({ currentTarget }) => {
+                    setReading(currentTarget.open);
+                    if (currentTarget.open) {
+                      currentTarget
+                        .querySelector(".letter-copy")
+                        ?.scrollTo(0, 0);
+                      currentTarget
+                        .querySelector("button")
+                        ?.focus({ preventScroll: true });
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && event.currentTarget.open) {
+                      event.currentTarget.open = false;
+                      event.currentTarget
+                        .querySelector("summary")
+                        ?.focus({ preventScroll: true });
+                    }
+                  }}
+                >
+                  <summary className="btn">
+                    <Icon name="envelope" />
+                    {t("Read our story", "మా కథ చదవండి")}
+                  </summary>
+                  <div className="story-envelope">
+                    <div className="story-sheet">
+                      <button
+                        type="button"
+                        aria-label={t("Close our story", "మా కథ మూసివేయండి")}
+                        onClick={(event) => {
+                          const details =
+                            event.currentTarget.closest("details");
+                          if (!details) return;
+                          details.open = false;
+                          details
+                            .querySelector("summary")
+                            ?.focus({ preventScroll: true });
+                        }}
+                      >
+                        <Icon name="close" />
+                      </button>
+                      <div
+                        className="letter-copy"
+                        tabIndex={0}
+                        role="region"
+                        aria-label={ourStory}
+                      >
+                        <h4 className="label">{ourStory}</h4>
+                        {story.milestones.map((m, j) => (
+                          <p key={j}>{m[l]}</p>
+                        ))}
+                        <div className="story-signature">
+                          {bride.name[l]} &amp; {groom.name[l]}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </details>
-            ) : null}
+                </details>
+              ) : null}
+            </div>
           </article>
         </section>
       )}
@@ -313,12 +318,14 @@ export function Invitation({
       </div>
       <article>
         <h2 className="label">{place}</h2>
-        <h3>{venue.name[l]}</h3>
-        <div className="whereabouts">
-          <p>{venue.address[l]}</p>
-          {venue.map && mapLink("btn")}
+        <div className="words">
+          <h3>{venue.name[l]}</h3>
+          <div className="whereabouts">
+            <p>{venue.address[l]}</p>
+            {venue.map && mapLink("btn")}
+          </div>
+          <Travel l={l} />
         </div>
-        <Travel l={l} />
       </article>
     </section>
   );
@@ -363,13 +370,15 @@ export function Invitation({
         <Opening l={l} photo={hero} cover={cover} guest={guest} theme={theme} />
         <section className="paper" id="invitation">
           <div className="fold">
-            <h2>{i.blessing[l]}</h2>
-            {guest && (
-              <p className="recipient">
-                {en ? "Dear " + guest + "," : "ప్రియమైన " + guest + " గారికి,"}
-              </p>
-            )}
-            <p className="label original-welcome">{i.first.welcome[l]}</p>
+            <div className="salutation">
+              <h2>{i.blessing[l]}</h2>
+              {guest && (
+                <p className="recipient">
+                  {en ? "Dear " + guest + "," : "ప్రియమైన " + guest + " గారికి,"}
+                </p>
+              )}
+              <p className="label original-welcome">{i.first.welcome[l]}</p>
+            </div>
             <FamilyPair l={l} />
           </div>
         </section>

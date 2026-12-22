@@ -110,6 +110,13 @@ html:lang(te) .album-foot p {
   font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* The caption comes out from under the photographs. */
+  .album-foot p span {
+    transition: transform 1.3s cubic-bezier(0.3, 0.62, 0.12, 1);
+  }
+  .album-foot[data-hidden] p span {
+    transform: translateY(-115%);
+  }
   .album-foot p {
     --from: 115%;
     --to: -115%;

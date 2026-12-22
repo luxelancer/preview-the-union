@@ -32,6 +32,8 @@ Checked on 22 December 2026 against a production build with Chrome. `tests/first
 
 `tests/glass.mjs` covers the misted glass and the water: clearing once and resting on the photograph, touch strokes, scrolling and controls over the water, a turned phone, a lost canvas, the change to fewer pixels and the plain photograph for reduced motion and missing WebGL 2. It draws in software, so it says nothing about speed on a real device.
 
+`tests/text.mjs` covers the text motion at 1440×900, 820×1180 and 390×844: every title opening wholly on the screen, all words resting where they stand with reduced motion, the guest's name in the title, a race to the end of the page, a button or a theme change part way, and an animation that never runs.
+
 `tests/first.mjs` also changes the visible height as a phone's address bar does, on five phone sizes, and checks that nothing on the page moves. Give sections `svh` heights rather than `dvh`, and avoid height queries that a phone can cross while scrolling.
 
 - [English envelope](screens/sealed-en-390.jpg) and [Telugu](screens/sealed-te-390.jpg)

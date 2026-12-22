@@ -437,7 +437,7 @@ try {
     await show(section);
     await moving.waitForTimeout(400);
     assert.equal(await opening(), count);
-    await moving.waitForTimeout(3200);
+    await moving.waitForTimeout(4500);
     assert.equal(await opening(), 0);
     await show("");
     await moving.waitForTimeout(300);

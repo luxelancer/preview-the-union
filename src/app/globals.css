@@ -396,7 +396,7 @@ html:lang(te) h1 i {
 html:lang(te) #invitation h2 {
   font-size: clamp(31px, 3.7vw, 70px);
 }
-html:lang(te) #wedding .moment > time {
+html:lang(te) #wedding .announcement > time {
   font-size: clamp(32px, 5vw, 90px);
   line-height: 1.35;
 }

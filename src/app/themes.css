@@ -333,7 +333,7 @@
 }
 
 /* The date itself is set in champagne foil. */
-[data-theme="burgundy"] #wedding .moment > time {
+[data-theme="burgundy"] #wedding .announcement > time {
   color: transparent;
   background: linear-gradient(
     100deg,
