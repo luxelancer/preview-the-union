@@ -74,10 +74,6 @@ function fold(line: string) {
   }
   return result;
 }
-export function isWeddingDay(i: Invitation, now: number) {
-  const local = new Intl.DateTimeFormat("en-CA", { timeZone: i.zone });
-  return local.format(now) === local.format(Date.parse(i.wedding));
-}
 export function calendar(i: Invitation, l: Language, all = false) {
   const stamp = (ms: number) =>
     new Date(ms).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";

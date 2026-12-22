@@ -71,13 +71,8 @@ dialog.lightbox {
   display: grid;
   place-content: center;
 }
-.paging button:first-child svg {
+.paging button:first-of-type svg {
   transform: rotate(180deg);
-}
-@keyframes bar {
-  from {
-    transform: translateY(-100%);
-  }
 }
 @keyframes arrive {
   from {
@@ -141,5 +136,23 @@ dialog.lightbox {
     scroll-behavior: auto !important;
     animation: none !important;
     transition: none !important;
+  }
+}
+.headline h1:focus {
+  outline: none;
+}
+.headline h1 {
+  margin-left: -0.025em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #home .photo {
+    transition:
+      width 0.8s cubic-bezier(0.3, 0.7, 0.1, 1),
+      left 0.8s cubic-bezier(0.3, 0.7, 0.1, 1),
+      height 0.8s ease,
+      object-position 0.8s ease;
+  }
+  #home.inside .headline > * {
+    animation-delay: 0.24s;
   }
 }

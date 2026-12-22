@@ -51,7 +51,7 @@ function Music({
     // used the record. If it cannot play, the page simply opens in silence.
     const opened = () => {
       const player = audio.current!;
-      if (player.paused && !player.currentTime) start(2600).catch(() => {});
+      if (player.paused && !player.currentTime) start(3500).catch(() => {});
     };
     window.addEventListener(envelopeOpened, opened);
     return () => window.removeEventListener(envelopeOpened, opened);
@@ -64,7 +64,6 @@ function Music({
         preload="none"
         src={src}
         onPlaying={() => {
-          document.querySelector<HTMLAudioElement>("#voice")?.pause();
           setPlaying(true);
         }}
         onPause={() => setPlaying(false)}
@@ -103,35 +102,66 @@ function Music({
     </>
   );
 }
+// What the menu button may cross besides paper.
+const backdrops = {
+  dark: "#home, #wedding",
+  photo: ".weave, #venue .scene, .portrait, .album button, .event-image",
+};
+// Tells the button what is behind it, so that its lines stay clear.
+function followPage(button: HTMLButtonElement) {
+  let frame = 0;
+  const look = () => {
+    frame = 0;
+    const { left, top, width, height } = button.getBoundingClientRect();
+    if (!width) return;
+    const x = left + width / 2,
+      y = top + height / 2;
+    const crosses = (parts: string) =>
+      [...document.querySelectorAll(parts)].some((part) => {
+        const box = part.getBoundingClientRect();
+        return (
+          x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+        );
+      });
+    button.dataset.over = crosses(backdrops.photo)
+      ? "photo"
+      : crosses(backdrops.dark)
+        ? "dark"
+        : "paper";
+  };
+  const queue = () => {
+    frame ||= requestAnimationFrame(look);
+  };
+  // The page also changes under the button without a scroll, as when an answer
+  // opens or the language is switched.
+  const size = new ResizeObserver(queue);
+  size.observe(document.body);
+  size.observe(button);
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  return () => {
+    cancelAnimationFrame(frame);
+    size.disconnect();
+    window.removeEventListener("scroll", queue);
+    window.removeEventListener("resize", queue);
+  };
+}
+
 export function Controls({
   l,
   switchLanguage,
-  first,
   menu,
 }: {
   l: Language;
-  first: boolean;
   switchLanguage: () => void;
   menu: [string, string][];
 }) {
   const nav = useRef<HTMLDialogElement>(null);
-  const [raised, setRaised] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => followPage(button.current!), []);
   const en = l === "en";
-  useEffect(() => {
-    // The default edition leaves its header at the top of the page.
-    if (first) return;
-    const scroll = () =>
-      setRaised(
-        window.scrollY >
-          (document.getElementById("home")?.offsetHeight ?? 600) - 72,
-      );
-    scroll();
-    window.addEventListener("scroll", scroll, { passive: true });
-    return () => window.removeEventListener("scroll", scroll);
-  }, [first]);
   const close = en ? "Close" : "మూసివేయండి";
-  const dismiss = () =>
-    first ? closeMenu(nav.current!) : nav.current?.close();
+  const dismiss = () => closeMenu(nav.current!);
   const list = (
     <nav>
       <button className="dismiss" onClick={dismiss} aria-label={close}>
@@ -142,7 +172,6 @@ export function Controls({
           key={id}
           href={"#" + id}
           onClick={async (event) => {
-            if (!first) return nav.current?.close();
             // Let the circle close, then follow the link.
             if (!nav.current?.open || event.ctrlKey || event.metaKey) return;
             event.preventDefault();
@@ -158,19 +187,7 @@ export function Controls({
   );
   return (
     <>
-      <header className={raised ? "raised" : ""}>
-        {!first && (
-          <a
-            className="wordmark"
-            href="#home"
-            lang="en"
-            title={en ? "Back to the invitation" : "ఆహ్వానానికి తిరిగి వెళ్లండి"}
-          >
-            <span className="initial">{i.bride.name.en[0]}</span>
-            <i>&amp;</i>
-            <span className="initial">{i.groom.name.en[0]}</span>
-          </a>
-        )}
+      <header>
         <div className="utilities">
           <button
             className="language"
@@ -188,19 +205,15 @@ export function Controls({
             {en ? "Switch to Telugu" : "ఆంగ్లంలో చూడండి"}
           </span>
           {i.show.music && i.music && (
-            <Music
-              src={i.music.src}
-              label={first ? i.music.label : undefined}
-              l={l}
-            />
+            <Music src={i.music.src} label={i.music.label} l={l} />
           )}
           <button
             className="hamburger"
+            ref={button}
             aria-label={en ? "Open menu" : "మెనూ తెరవండి"}
             aria-haspopup="dialog"
             onClick={(event) => {
-              if (first) openMenu(nav.current!, event.currentTarget);
-              else nav.current?.showModal();
+              openMenu(nav.current!, event.currentTarget);
             }}
           >
             <Icon name="menu" />
@@ -208,19 +221,18 @@ export function Controls({
         </div>
       </header>
       <dialog
-        className={first ? "drawer" : "drawer paper"}
+        className="drawer"
         ref={nav}
         aria-label={en ? "Menu" : "మెనూ"}
         onClick={(e) => {
           if (e.target === nav.current) dismiss();
         }}
         onCancel={(event) => {
-          if (!first) return;
           event.preventDefault();
           dismiss();
         }}
       >
-        {first ? <div className="drawer-sheet paper">{list}</div> : list}
+        <div className="drawer-sheet paper">{list}</div>
       </dialog>
     </>
   );

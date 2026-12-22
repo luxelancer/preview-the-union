@@ -36,26 +36,6 @@ export const invitation: Invitation = {
   language: "en",
   accent: "olive",
   opening: true,
-  letter: [
-    t(
-      "Somewhere between our first cup of coffee and a year of Sunday breakfasts, we decided we wanted every Sunday together.",
-      "కాఫీ తాగుతూ మొదలైన మా పరిచయం, ప్రతి ఆదివారం కలిసి టిఫిన్ చేసేంత స్నేహంగా మారింది. అలా ఓ ఏడాది గడిచేసరికి, జీవితమంతా ఇలాగే కలిసి ఉండాలనిపించింది.",
-    ),
-    t(
-      "Now we’re getting married on a Tuesday. And the morning we keep imagining is the one where we look up from the mandapam and see you there.",
-      "మా పెళ్లి మాత్రం మంగళవారం! ఆ ఉదయం పెళ్లి పీటల మీద నుంచి చూస్తే ఎదురుగా మీరు ఉండాలి. మా సంతోషాన్ని మీతో పంచుకోవాలి.",
-    ),
-    t(
-      "Come early, stay for the stories, and save us a seat at breakfast.",
-      "కాస్త ముందే రండి. తీరిగ్గా కబుర్లు చెప్పుకుందాం. కలిసి టిఫిన్ చేద్దాం.",
-    ),
-  ],
-  invocation: t("Sri Ganeshaya Namaha", "శ్రీ గణేశాయ నమః"),
-  ritual: image(
-    "talambralu",
-    "Turmeric rice and jasmine for the talambralu ritual",
-    "తలంబ్రాల బియ్యం, మల్లెపూలు",
-  ),
   travel: {
     arrival: t(
       "Please ask your driver for Taj Falaknuma Palace, Engine Bowli. Once you arrive, join us on the Main Lawns.",
@@ -68,12 +48,7 @@ export const invitation: Invitation = {
     hotel:
       "https://www.tajhotels.com/en-in/hotels/taj-falaknuma-palace-hyderabad",
   },
-  coverLine: t("Join us for our wedding", "మా పెళ్లికి మీరు రావాలి"),
   arrival: "2027-02-16T08:15:00+05:30",
-  celebrationInvite: t(
-    "We’d love you to join us for each of these celebrations.",
-    "ఈ వేడుకలన్నింటికీ మీరు సకుటుంబంగా రావాలని కోరుకుంటున్నాం.",
-  ),
   wedding,
   durationMinutes: 120,
   zone: "Asia/Kolkata",
@@ -119,22 +94,13 @@ export const invitation: Invitation = {
     ),
   },
   blessing: t("With the blessings of our families", "మా పెద్దల ఆశీస్సులతో"),
-  invitation: t(
-    "We invite you and your family to witness our marriage\nand bless us as we begin our life together.",
-    "మా వివాహానికి మీరు సకుటుంబంగా విచ్చేసి\nమమ్మల్ని ఆశీర్వదించవలసిందిగా కోరుకుంటున్నాం.",
-  ),
   story: {
-    title: t("It began with a Sunday breakfast.", "ఆదివారం అల్పాహారంతో మొదలైన మా కథ."),
     photo: image(
       "story",
       "Ananya and Rishi walking through the garden",
       "తోటలో కలిసి నడుస్తున్న అనన్య, రిషి",
     ),
     weave: "/images/story-mono.webp",
-    body: t(
-      "Our parents introduced us over coffee. Neither of us knew what to say until we disagreed about where to find Hyderabad’s best dosa. The only fair thing to do was try both places.",
-      "మా పెద్దలు మమ్మల్ని పరిచయం చేసిన రోజు కాఫీ తాగుతూ కూర్చున్నాం. మొదట ఏం మాట్లాడాలో తోచలేదు. హైదరాబాద్‌లో దోసె ఎక్కడ బాగుంటుందన్న దగ్గర ఇద్దరి అభిప్రాయాలు వేరయ్యాయి. రెండు చోట్లా తిని చూద్దామనుకున్నాం.",
-    ),
     milestones: [
       t(
         "Two Sundays turned into a year of breakfasts and long walks. Back at our first table, Rishi asked, “How about every Sunday?” Ananya said yes before the coffee arrived.",
@@ -193,24 +159,8 @@ export const invitation: Invitation = {
     ),
   ],
   music: { src: "/song.mp3", label: "/images/record-label.webp" },
-  rsvp: {
-    limit: 6,
-    intro: t(
-      "We’re saving a place for you at our wedding.",
-      "మా పెళ్లిలో మీ కోసం ఎదురుచూస్తుంటాం.",
-    ),
-  },
+  rsvp: { limit: 6 },
   closing: {
-    text: t("With all our love", "ప్రేమతో"),
-    thanks: t(
-      "Thank you for being part of our lives. When we look up from the mandapam, we hope to see you there.",
-      "మా జీవితాల్లో భాగమైనందుకు ధన్యవాదాలు. పెళ్లి పీటల మీద నుంచి చూస్తే ఎదురుగా మీరు ఉండాలని మా కోరిక.",
-    ),
-    heirloomThanks: t(
-      "When we tell the story of that Tuesday, we hope you’ll be in it.",
-      "మా పెళ్లి రోజు కథలో మీరూ ఉండాలి. మీ రాక కోసం ఎదురుచూస్తూ…",
-    ),
-    signature: t("and both our families", "మరియు మా ఇరు కుటుంబాలు"),
     photo: image(
       "closing",
       "The couple watching the sunset",

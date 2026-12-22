@@ -6,11 +6,9 @@ import { OrbitMonogram } from "./InvitationMotion";
 export function RSVP({
   l,
   options,
-  first,
   demo,
 }: {
   l: Language;
-  first: boolean;
   options: NonNullable<Invitation["rsvp"]>;
   demo: boolean;
 }) {
@@ -66,33 +64,10 @@ export function RSVP({
       set("failed");
     }
   }
-  const nameField = (
-    <label>
-      {en ? "Your name" : "మీ పేరు"}
-      <input
-        autoComplete="name"
-        name="name"
-        required
-        maxLength={100}
-        aria-invalid={result === "name"}
-        aria-describedby="response"
-      />
-    </label>
-  );
   return (
     <section id="rsvp" className="paper">
-      {first ? (
-        <>
-          <h2>{i.first.rsvpTitle[l]}</h2>
-          <p>{i.first.rsvpIntro[l]}</p>
-        </>
-      ) : (
-        <>
-          <p className="label">{en ? "RSVP" : "మీ రాక"}</p>
-          <h2 id="question">{en ? "Will you join us?" : "మా పెళ్లికి వస్తారా?"}</h2>
-          <p>{options.intro[l]}</p>
-        </>
-      )}
+      <h2>{i.first.rsvpTitle[l]}</h2>
+      <p>{i.first.rsvpIntro[l]}</p>
       <form
         method="post"
         action="/api/rsvp"
@@ -104,13 +79,23 @@ export function RSVP({
         }}
       >
         <fieldset disabled={busy}>
-          {first && <div className="reply">{nameField}</div>}
+          <div className="reply">
+            <label>
+              {en ? "Your name" : "మీ పేరు"}
+              <input
+                autoComplete="name"
+                name="name"
+                required
+                maxLength={100}
+                aria-invalid={result === "name"}
+                aria-describedby="response"
+              />
+            </label>
+          </div>
           <fieldset aria-labelledby="question">
-            {first && (
-              <legend id="question">
-                {en ? "Will you attend?" : "మీరు వస్తారా?"}
-              </legend>
-            )}
+            <legend id="question">
+              {en ? "Will you attend?" : "మీరు వస్తారా?"}
+            </legend>
             <div>
               {[true, false].map((yes) => (
                 <label key={String(yes)}>
@@ -134,19 +119,7 @@ export function RSVP({
               ))}
             </div>
           </fieldset>
-          <div className="reply" hidden={!first && attending === undefined}>
-            {!first && (
-              <p className="reply-note" aria-live="polite">
-                {attending
-                  ? en
-                    ? "We can’t wait to see you!"
-                    : "మీ రాక మాకెంతో సంతోషం!"
-                  : en
-                    ? "We’ll miss you. We’d still love a note from you."
-                    : "మీరు రాలేకపోయినా మీ ఆశీస్సులు మాకు ఎంతో విలువైనవి."}
-              </p>
-            )}
-            {!first && nameField}
+          <div className="reply">
             {attending && (
               <label>
                 {en ? "Guests including you" : "మీతో కలిపి మొత్తం అతిథులు"}
@@ -158,11 +131,7 @@ export function RSVP({
               </label>
             )}
             <label>
-              {en
-                ? first
-                  ? "Message (optional)"
-                  : "A note for us (optional)"
-                : "సందేశం (ఐచ్ఛికం)"}
+              {en ? "Message (optional)" : "సందేశం (ఐచ్ఛికం)"}
               <textarea name="message" maxLength={500} rows={2} />
             </label>
           </div>
@@ -174,16 +143,10 @@ export function RSVP({
               : "ఇది నమూనా మాత్రమే. మీ సమాధానాన్ని భద్రపరచము లేదా పంపము."}
           </p>
         )}
-        <button
-          hidden={!first && attending === undefined}
-          className="btn"
-          disabled={busy || result === "preview"}
-        >
+        <button className="btn" disabled={busy || result === "preview"}>
           {demo
             ? en
-              ? first
-                ? "Check my RSVP"
-                : "Preview my reply"
+              ? "Check my RSVP"
               : "సమాధానాన్ని సరిచూడండి"
             : result === "sending"
               ? en
@@ -194,7 +157,7 @@ export function RSVP({
                 : "సమాధానం పంపండి"}
         </button>
         <p role="status" id="response">
-          {first && result === "saved" && <OrbitMonogram l={l} />}
+          {result === "saved" && <OrbitMonogram l={l} />}
           {result === "preview" && preview && (
             <>
               {preview.name} ·{" "}

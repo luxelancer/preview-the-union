@@ -35,20 +35,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ cover?: string; design?: string }>;
+  searchParams: Promise<{ cover?: string }>;
 }) {
   const [l, p] = await Promise.all([language(), searchParams]);
-  const design =
-    p.design === "letter" || p.design === "sunset" || p.design === "postcard"
-      ? p.design
-      : undefined;
-  const heirloom = p.design === "heirloom";
   return (
     <Invitation
       initial={l}
-      first={!design && !heirloom && p.design !== "original"}
-      heirloom={heirloom}
-      design={heirloom ? "letter" : design}
       cover={p.cover === undefined ? i.opening : p.cover === "1"}
     />
   );

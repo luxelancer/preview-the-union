@@ -4,14 +4,12 @@ import { flushSync } from "react-dom";
 import { invitation as i } from "@/config/demo";
 import type { Language } from "@/config/types";
 import { format, time } from "@/lib/dates";
-import { Picture, Icon, Sprig } from "./shared";
+import { Picture, Icon } from "./shared";
 import { Controls } from "./Controls";
 import { Opening } from "./Opening";
-import { Edition, type Design } from "./Edition";
 import { Wedding } from "./Wedding";
 import { RSVP } from "./RSVP";
-import { useGuest, Travel, Voice, Keepsake } from "./Guest";
-import { Frontispiece, Letter, usePlan } from "./Heirloom";
+import { useGuest, Travel } from "./Guest";
 import { Gallery } from "./Gallery";
 import { DiagonalWeave } from "./DiagonalWeave";
 import { OrbitMonogram, useInvitationMotion } from "./InvitationMotion";
@@ -69,102 +67,58 @@ function FamilyPair({ l }: { l: Language }) {
 
 export function Invitation({
   initial,
-  first,
-  heirloom,
-  design,
   cover,
 }: {
   initial: Language;
-  first: boolean;
-  heirloom: boolean;
-  design?: Design;
   cover: boolean;
 }) {
-  const { guest, today } = useGuest();
-  useInvitationMotion(first);
-  const plan = usePlan(heirloom);
+  const guest = useGuest();
+  useInvitationMotion();
   const [l, setLanguage] = useState(initial),
     [reading, setReading] = useState(false);
   const en = l === "en",
     t = (english: string, telugu: string) => (en ? english : telugu);
   const { bride, groom, story, venue, closing, show } = i;
-  const storySizes = first
-    ? "(max-width:900px) 100vw,56vw"
-    : "(max-width:680px) 100vw,50vw";
+  const storySizes = "(max-width:900px) 100vw,56vw";
   const events = i.events.filter((e) => e.enabled !== false);
-  const menu: [string, string][] = [
-    ["home", t("Home", "ముఖపుట")],
-    ["invitation", t("The invitation", "ఆహ్వానం")],
-  ];
-  const couple = first
-      ? i.first.coupleTitle[l].replaceAll("*", "")
-      : t("Meet the couple", "వధూవరులు"),
+  const couple = i.first.coupleTitle[l].replaceAll("*", ""),
     ourStory = t("Our story", "మా కథ"),
     celebrations = t("Wedding celebrations", "పెళ్లి వేడుకలు"),
     wedding = t("The wedding Muhurtham", "వివాహ సుముహూర్తం"),
     place = t("The venue", "వివాహ వేదిక");
-  menu.push(["wedding", wedding]);
-  if (!heirloom) menu.push(["venue", place]);
-  if (show.events && events.length) menu.push(["events", celebrations]);
+  const menu: [string, string][] = [
+    ["home", t("Home", "ముఖపుట")],
+    ["invitation", t("The invitation", "ఆహ్వానం")],
+  ];
   if (show.couple) menu.push(["couple", couple]);
   if (show.story && story) menu.push(["story", ourStory]);
+  if (show.events && events.length) menu.push(["events", celebrations]);
+  menu.push(["wedding", wedding], ["venue", place]);
   if (show.gallery && i.gallery?.length)
     menu.push(["gallery", t("Photo album", "చిత్రాలు")]);
-  if (heirloom) menu.push(["venue", place]);
   if (show.rsvp && i.rsvp) menu.push(["rsvp", t("RSVP", "మీ రాక")]);
-  if (heirloom) menu.push(["keepsake", t("Keepsake", "జ్ఞాపిక")]);
-  if (first) {
-    const order = [
-      "home",
-      "invitation",
-      "couple",
-      "story",
-      "events",
-      "wedding",
-      "venue",
-      "gallery",
-      "rsvp",
-    ];
-    menu.sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
-  }
   const portraits = (
     <>
       {show.couple && (
         <section id="couple">
           <h2>
-            {first ? (
-              i.first.coupleTitle[l]
-                .split("*")
-                .map((part, j) => (j % 2 ? <em key={j}>{part}</em> : part))
-            ) : (
-              <>
-                {t("Meet", "వధూ")}
-                <br />
-                {t("the Couple", "వరులు")}
-              </>
-            )}
+            {i.first.coupleTitle[l]
+              .split("*")
+              .map((part, j) => (j % 2 ? <em key={j}>{part}</em> : part))}
           </h2>
           {[bride, groom].map((person, j) => (
             <figure key={j}>
-              {(heirloom || design !== "letter") && (
-                <div className="portrait">
-                  <Picture
-                    photo={person.photo}
-                    l={l}
-                    sizes={
-                      first
-                        ? "(max-width:900px) 45vw, 26vw"
-                        : "(max-width:680px) 70vw,32vw"
-                    }
-                  />
-                </div>
-              )}
+              <div className="portrait">
+                <Picture
+                  photo={person.photo}
+                  l={l}
+                  sizes="(max-width:900px) 45vw, 26vw"
+                />
+              </div>
               <figcaption>
-                {first && (
-                  <p className="label">
-                    {j ? t("The groom", "వరుడు") : t("The bride", "వధువు")}
-                  </p>
-                )}
+                <p className="label">
+                  {j ? t("The groom", "వరుడు") : t("The bride", "వధువు")}
+                </p>
                 <h3>{person.name[l]}</h3>
                 <p>{person.bio[l]}</p>
               </figcaption>
@@ -174,7 +128,7 @@ export function Invitation({
       )}
       {show.story && story && (
         <section id="story" className="split paper">
-          {first && story.weave ? (
+          {story.weave ? (
             <DiagonalWeave
               l={l}
               baseSrc={story.photo.src}
@@ -192,9 +146,9 @@ export function Invitation({
           )}
           <article>
             <h2 className="label">{ourStory}</h2>
-            <h3>{(first ? i.first.storyTitle : story.title)[l]}</h3>
-            <p>{(first ? i.first.storyIntro : story.body)[l]}</p>
-            {story.milestones?.length && first ? (
+            <h3>{i.first.storyTitle[l]}</h3>
+            <p>{i.first.storyIntro[l]}</p>
+            {story.milestones?.length ? (
               <details
                 className="story-letter"
                 onToggle={({ currentTarget }) => {
@@ -252,15 +206,6 @@ export function Invitation({
                   </div>
                 </div>
               </details>
-            ) : story.milestones?.length ? (
-              <details>
-                <summary className="label">
-                  {t("The proposal", "పెళ్లి ప్రతిపాదన")} <Icon name="arrow" />
-                </summary>
-                {story.milestones.map((m, j) => (
-                  <p key={j}>{m[l]}</p>
-                ))}
-              </details>
             ) : null}
           </article>
         </section>
@@ -275,7 +220,7 @@ export function Invitation({
     </a>
   );
   const sharedVenue =
-    first && venue.map && events.every((e) => e.venue.map === venue.map);
+    venue.map && events.every((e) => e.venue.map === venue.map);
   const itinerary = show.events && events.length > 0 && (
     <section id="events">
       <h2 className="label">{celebrations}</h2>
@@ -284,41 +229,6 @@ export function Invitation({
           <p>{venue.name[l]}</p>
           {venueMap}
         </div>
-      )}
-      {!first && <p className="event-intro">{i.celebrationInvite[l]}</p>}
-      {heirloom && (
-        <>
-          <p className="plan-note">
-            {plan.temporary
-              ? t(
-                  "Plans are available until you leave this page.",
-                  "ఈ పేజీ మూసే వరకు మాత్రమే మీ ఎంపికలు ఉంటాయి.",
-                )
-              : t(
-                  "Save events on this device to plan your visit. Please RSVP separately.",
-                  "మీకు నచ్చిన వేడుకలను ఈ పరికరంలో గుర్తుపెట్టుకోండి. మీ రాకను విడిగా తెలియజేయండి.",
-                )}
-          </p>
-          <div id="plan" aria-live="polite">
-            {plan.saved.length > 0 && (
-              <>
-                <h3>{t("My plans", "నా వేడుకలు")}</h3>
-                {events
-                  .filter((e) => plan.saved.includes(e.start))
-                  .map((e) => (
-                    <a key={e.start} href={"#event-" + events.indexOf(e)}>
-                      {e.title[l]} ·{" "}
-                      {format(e.start, i.zone, l, {
-                        day: "numeric",
-                        month: "short",
-                      })}{" "}
-                      · {time(e.start, i.zone, l)} ↓
-                    </a>
-                  ))}
-              </>
-            )}
-          </div>
-        </>
       )}
       <ol>
         {events.map((e, j) => (
@@ -358,20 +268,7 @@ export function Invitation({
               ) : (
                 <p className="event-space">{e.venue.name[l]}</p>
               )}
-              {heirloom && (
-                <button
-                  className="pin-event"
-                  aria-describedby={"event-name-" + j}
-                  aria-pressed={plan.saved.includes(e.start)}
-                  onClick={() => plan.toggle(e.start)}
-                >
-                  {plan.saved.includes(e.start)
-                    ? t("✓ Saved", "✓ గుర్తుపెట్టుకున్నాం")
-                    : t("+ Save event", "+ గుర్తుపెట్టుకోండి")}
-                </button>
-              )}
-              {((first && !sharedVenue) ||
-                e.venue.address[l] !== venue.address[l]) && (
+              {(!sharedVenue || e.venue.address[l] !== venue.address[l]) && (
                 <p className="address">{e.venue.address[l]}</p>
               )}
             </div>
@@ -388,7 +285,7 @@ export function Invitation({
       </a>
     </section>
   );
-  const ceremony = <Wedding first={first} l={l} title={wedding} />;
+  const ceremony = <Wedding l={l} title={wedding} />;
   const locationSection = (
     <section id="venue" className="split paper">
       <div className="scene">
@@ -402,9 +299,8 @@ export function Invitation({
         <h2 className="label">{place}</h2>
         <h3>{venue.name[l]}</h3>
         <p>{venue.address[l]}</p>
-        {first && venueMap}
-        <Travel l={l} first={first} />
-        {!first && venueMap}
+        {venueMap}
+        <Travel l={l} />
       </article>
     </section>
   );
@@ -429,137 +325,43 @@ export function Invitation({
       "union-lang=" + next + "; Max-Age=31536000; Path=/; SameSite=Lax";
   }
   return (
-    <div
-      className={
-        first
-          ? "first-edition " + i.accent
-          : heirloom
-            ? "heirloom legacy"
-            : design === "letter"
-              ? "heirloom"
-              : (design ?? i.accent)
-      }
-    >
-      <Controls
-        first={first}
-        l={l}
-        switchLanguage={switchLanguage}
-        menu={menu}
-      />
+    <div className={"first-edition " + i.accent}>
+      <Controls l={l} switchLanguage={switchLanguage} menu={menu} />
       <main>
-        {heirloom ? (
-          <Frontispiece
-            guest={guest}
-            l={l}
-            today={today}
-            returning={plan.returning}
-            saved={plan.saved}
-          />
-        ) : design ? (
-          <Edition l={l} design={design} guest={guest} today={today} />
-        ) : (
-          <Opening l={l} first={first} cover={cover} guest={guest} />
-        )}
+        <Opening l={l} cover={cover} guest={guest} />
         <section className="paper" id="invitation">
-          {heirloom ? (
-            <Letter l={l} guest={guest} />
-          ) : (
-            design === "letter" && (
-              <div className="panorama">
-                <Picture l={l} photo={i.hero} sizes="100vw" />
-              </div>
-            )
-          )}
           <div className="fold">
-            {!first && i.invocation && (
-              <p className="prayer">{i.invocation[l]}</p>
-            )}
             <h2>{i.blessing[l]}</h2>
-            {!heirloom && guest && (
+            {guest && (
               <p className="recipient">
                 {en ? "Dear " + guest + "," : "ప్రియమైన " + guest + " గారికి,"}
               </p>
             )}
-            <p className={first ? "label original-welcome" : "welcome"}>
-              {(first ? i.first.welcome : i.invitation)[l]}
-            </p>
-            {first ? (
-              <FamilyPair l={l} />
-            ) : (
-              <>
-                <Sprig />
-                <div className="families">
-                  {[bride, groom].map((person, j) => (
-                    <div key={j}>
-                      <p className="label">
-                        {j ? t("Groom", "వరుడు") : t("Bride", "వధువు")}
-                      </p>
-                      <h3>{person.name[l]}</h3>
-                      <p>{person.parents[l]}</p>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-            {!first && !heirloom && (
-              <>
-                <Voice l={l} />
-                <Keepsake l={l} guest={guest} />
-              </>
-            )}
+            <p className="label original-welcome">{i.first.welcome[l]}</p>
+            <FamilyPair l={l} />
           </div>
         </section>
-        {first ? (
-          <>
-            {portraits}
-            {itinerary}
-            {ceremony}
-            {locationSection}
-          </>
-        ) : (
-          <>
-            {ceremony}
-            {!heirloom && locationSection}
-            {itinerary}
-            {portraits}
-          </>
-        )}
+        {portraits}
+        {itinerary}
+        {ceremony}
+        {locationSection}
         {show.gallery && !!i.gallery?.length && (
           <Gallery photos={i.gallery} l={l} />
         )}
-        {heirloom && locationSection}
         {show.rsvp && i.rsvp && (
-          <RSVP first={first} l={l} options={i.rsvp} demo={i.mode === "demo"} />
+          <RSVP l={l} options={i.rsvp} demo={i.mode === "demo"} />
         )}
       </main>
       <footer id="keepsake">
         <div className="farewell">
           <Picture l={l} photo={closing.photo} sizes="100vw" />
           <div>
-            {first ? (
-              <>
-                <OrbitMonogram l={l} />
-                <h2>{i.first.closing[l]}</h2>
-                <p className="label">
-                  {bride.name[l]} &amp; {groom.name[l]}
-                </p>
-                <p>{format(i.wedding, i.zone, l)}</p>
-              </>
-            ) : (
-              <>
-                <h2>{closing.text[l]}</h2>
-                <p className="thanks">
-                  {heirloom
-                    ? (closing.heirloomThanks?.[l] ?? closing.thanks[l])
-                    : closing.thanks[l]}
-                </p>
-                <p className="signature">
-                  {bride.name[l]} &amp; {groom.name[l]}
-                </p>
-                <p>{closing.signature[l]}</p>
-              </>
-            )}
-            {heirloom && <Keepsake l={l} guest={guest} print />}
+            <OrbitMonogram l={l} />
+            <h2>{i.first.closing[l]}</h2>
+            <p className="label">
+              {bride.name[l]} &amp; {groom.name[l]}
+            </p>
+            <p>{format(i.wedding, i.zone, l)}</p>
             {closing.contact && (
               <a href={closing.contact.href}>{closing.contact.label[l]}</a>
             )}

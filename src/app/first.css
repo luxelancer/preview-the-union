@@ -1,4 +1,4 @@
-/* The header stays at the top of the page, so sections can meet the edge. */
+/* Only the menu button follows the page, so sections can meet the edge. */
 html:has(.first-edition) {
   scroll-padding-top: 0;
 }
@@ -30,14 +30,14 @@ html:has(.first-edition) {
   height: 140px;
   background: linear-gradient(#14110a80, transparent);
 }
+@media (min-width: 681px) and (max-width: 980px) and (orientation: portrait) {
+  .first-edition header {
+    --top: 12px;
+  }
+}
 @media (max-width: 680px) {
   .first-edition header {
-    padding-top: calc(14px + env(safe-area-inset-top));
-    color: #fffdf6;
-    background: none;
-  }
-  .first-edition .hamburger svg {
-    filter: drop-shadow(0 1px 3px #0009);
+    --top: calc(14px + env(safe-area-inset-top));
   }
   .first-edition #home {
     margin-top: 0;
@@ -175,6 +175,38 @@ html:lang(te) .jasmine-pair em {
     font-size: clamp(24px, 6.8vw, 36px);
   }
 }
+/* An upright tablet has the height for larger names and flowers. */
+@media (min-width: 681px) and (max-aspect-ratio: 1) {
+  .first-edition #invitation::before,
+  .first-edition #invitation::after {
+    width: 44vw;
+  }
+  .first-edition #invitation h2 {
+    max-width: 88%;
+    font-size: 7.4vw;
+  }
+  html:lang(te) .first-edition #invitation h2 {
+    font-size: 5.6vw;
+  }
+  .first-edition .original-welcome:lang(en) {
+    margin-top: 26px;
+    font-size: 1.9vw;
+  }
+  html:lang(te) .first-edition .original-welcome {
+    font-size: 3vw;
+  }
+  .jasmine-pair {
+    width: 96%;
+    margin-top: 11svh;
+  }
+  .jasmine-pair h3 {
+    font-size: 8.2vw;
+  }
+  .jasmine-pair p,
+  html:lang(te) .jasmine-pair :is(p, em) {
+    font-size: 3.5vw;
+  }
+}
 @media (max-height: 650px) {
   .first-edition #invitation {
     padding-block: 30px;
@@ -269,7 +301,7 @@ html:lang(te) .jasmine-pair em {
     line-height: 1.35;
   }
   .first-edition #story summary {
-    margin-top: 0;
+    margin-top: 14px;
   }
 }
 /* The music button is a record. It stands taller than the language button
@@ -324,7 +356,7 @@ html:lang(te) .jasmine-pair em {
   min-height: 100%;
   animation: none;
 }
-.first-edition .dismiss {
+.first-edition .drawer .dismiss {
   top: var(--y);
   right: var(--x);
 }
@@ -568,7 +600,7 @@ html:lang(te) .jasmine-pair em {
   box-shadow: none;
 }
 @media (max-width: 680px) {
-  .first-edition :is(#story summary, .celebration-venue .btn) {
+  .first-edition #story summary {
     width: 100%;
   }
   .first-edition
@@ -586,7 +618,7 @@ html:lang(te) .jasmine-pair em {
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .first-edition #wedding {
-    padding-block: 12px;
+    padding-block: 26px;
   }
   .first-edition #wedding .moment > time {
     margin: 4px auto;
@@ -594,16 +626,23 @@ html:lang(te) .jasmine-pair em {
   }
   .first-edition #wedding .actions,
   .first-edition #wedding .count {
-    margin-top: 12px;
-  }
-  .first-edition #wedding .count small {
-    margin-top: 2px;
+    margin-top: 16px;
   }
 }
 .first-edition #wedding .count {
   --card-width: min(18vw, 15svh, 148px);
   --card-height: calc(var(--card-width) * 1.1);
   max-width: calc(var(--card-width) * 5);
+}
+/* The cards shrink on a phone held sideways, but their names cannot. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .first-edition #wedding .count {
+    max-width: 400px;
+  }
+  .first-edition #wedding .count small {
+    margin-top: 10px;
+    letter-spacing: 0.08em;
+  }
 }
 .first-edition #wedding .count div {
   border: 0;
@@ -803,7 +842,7 @@ html:lang(te) .jasmine-pair em {
 }
 .first-edition #couple .label {
   color: #5b593d;
-  font-size: clamp(10px, 0.85vw, 15px);
+  font-size: clamp(13px, 0.85vw, 15px);
 }
 .first-edition #couple h3 {
   margin: 0.28em 0 0.42em;
@@ -902,15 +941,23 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
   }
   .first-edition .farewell > div {
     padding: 12vw 4vw;
-    width: 61%;
+    width: 52%;
     color: #211710;
   }
   .first-edition .farewell:after {
     display: block;
     background: linear-gradient(90deg, transparent 20%, #fae9d6ce 73%);
   }
+  /* Narrow lines keep the words on the sky, clear of the couple. */
   .first-edition .farewell h2 {
+    max-width: 5.2em;
+    margin-inline: auto;
     font-size: clamp(26px, 7.6vw, 48px);
+    text-wrap: balance;
+  }
+  .first-edition .farewell h2:lang(te) {
+    max-width: none;
+    font-size: clamp(20px, 6.1vw, 40px);
   }
   .first-edition .farewell .label {
     letter-spacing: 0.15em;
@@ -942,7 +989,7 @@ html:lang(te) .first-edition #story .letter-copy p {
   font: 400 18px/1.45 var(--sans);
 }
 
-/* Details that were missing from this edition. */
+/* Seating time, travel notes and the calendar buttons. */
 .first-edition #events .save-all {
   margin-top: clamp(32px, 3vw, 56px);
 }
@@ -1027,6 +1074,11 @@ html:lang(te) .first-edition #story .letter-copy p {
 }
 
 /* Small lettering stays readable for older guests. RSVP keeps its own sizes. */
+@media (min-width: 681px) {
+  .first-edition section:not(#rsvp, .sealed) :is(.label, .scroll):lang(en) {
+    font-size: clamp(13px, 0.96vw, 18px);
+  }
+}
 @media (max-width: 680px) {
   .first-edition section:not(#rsvp, .sealed) .label:lang(en) {
     font-size: 13px;
@@ -1063,4 +1115,8 @@ html:lang(te) .first-edition #story .letter-copy p {
 .orbit-ring:lang(te) {
   font: 400 17px NTR;
   letter-spacing: 0;
+}
+/* Share the address between its lines, so the PIN code is never left alone. */
+.first-edition #venue article > p {
+  text-wrap: balance;
 }

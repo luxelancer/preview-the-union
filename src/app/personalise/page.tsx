@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { Recorder } from "@/components/Recorder";
 import { invitation as i } from "@/config/demo";
 export default function Personalise() {
   const [url, set] = useState(""),
@@ -16,8 +15,6 @@ export default function Personalise() {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
           const link = new URL("/", location.origin);
-          if (data.get("design") === "letter")
-            link.searchParams.set("design", "letter");
           link.searchParams.set("lang", String(data.get("language")));
           link.hash =
             "to=" + encodeURIComponent(String(data.get("guest")).trim());
@@ -37,13 +34,6 @@ export default function Personalise() {
             placeholder="Ravi & Family"
             maxLength={48}
           />
-        </label>
-        <label>
-          Design
-          <select name="design">
-            <option value="first">The Union</option>
-            <option value="letter">Family Letter</option>
-          </select>
         </label>
         <label>
           Language
@@ -83,7 +73,6 @@ export default function Personalise() {
           </>
         )}
       </form>
-      <Recorder />
     </main>
   );
 }

@@ -6,13 +6,7 @@ import { remaining } from "@/lib/dates";
 type Reading = ReturnType<typeof remaining> | null;
 const digits = (n: number) => String(n).padStart(2, "0");
 
-export function Countdown({
-  l,
-  letterpress,
-}: {
-  l: Language;
-  letterpress: boolean;
-}) {
+export function Countdown({ l }: { l: Language }) {
   const [{ value, previous }, set] = useState<{
     value: Reading;
     previous: Reading;
@@ -57,20 +51,16 @@ export function Countdown({
           const old = Array.isArray(previous) ? digits(previous[j]) : null;
           return (
             <div key={j}>
-              {letterpress ? (
-                <span className="press-card" data-length={current.length}>
-                  {current}
-                  {old && old !== current && (
-                    <i className="press-turn" key={current} aria-hidden="true">
-                      <i className="press-lower" data-number={old} />
-                      <i className="press-front" data-number={old} />
-                      <i className="press-back" data-number={current} />
-                    </i>
-                  )}
-                </span>
-              ) : (
-                <span>{current}</span>
-              )}
+              <span className="press-card" data-length={current.length}>
+                {current}
+                {old && old !== current && (
+                  <i className="press-turn" key={current} aria-hidden="true">
+                    <i className="press-lower" data-number={old} />
+                    <i className="press-front" data-number={old} />
+                    <i className="press-back" data-number={current} />
+                  </i>
+                )}
+              </span>
               <small className="label">{name}</small>
             </div>
           );

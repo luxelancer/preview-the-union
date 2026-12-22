@@ -1,8 +1,6 @@
-@import "./editions.css";
-@import "./letter.css";
+@import "./personalise.css";
 @import "./editorial.css";
 @import "./interactions.css";
-@import "./cover.css";
 :root {
   --ink: #171717;
   --ivory: #f5f3ee;
@@ -45,6 +43,8 @@ dialog::-webkit-scrollbar {
   display: none;
 }
 html {
+  /* No coloured flash on a tap. Keyboard focus keeps its outline below. */
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   scroll-padding-top: 64px;
 }
@@ -99,6 +99,22 @@ select,
 input[type="radio"] {
   cursor: pointer;
   touch-action: manipulation;
+}
+/* Quick or repeated taps should not select the lettering or the photographs. */
+button,
+summary,
+label,
+.btn,
+.scroll,
+.photo,
+.drawer nav {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 button {
   min-height: 44px;
@@ -167,6 +183,9 @@ svg {
 }
 
 header {
+  /* Where the controls sit. The menu button uses the same place on its own. */
+  --top: calc(max(24px, 2.2vw) + env(safe-area-inset-top));
+  --side: var(--edge);
   z-index: 5;
   position: absolute;
   top: 0;
@@ -176,33 +195,11 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: calc(max(24px, 2.2vw) + env(safe-area-inset-top)) var(--edge) 0;
+  padding: var(--top) var(--side) 0;
   pointer-events: none;
 }
 header > * {
   pointer-events: auto;
-}
-header.raised {
-  position: fixed;
-  padding-block: calc(10px + env(safe-area-inset-top)) 10px;
-  color: var(--ink);
-  background: var(--paper);
-  box-shadow: 0 1px #17171715;
-  animation: bar 0.32s ease-out;
-}
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font: 400 clamp(28px, 2.6vw, 46px)/1 var(--serif);
-  letter-spacing: -0.04em;
-}
-.wordmark i {
-  font: 500 italic 0.72em var(--serif);
-  margin: 0.15em 0.1em 0;
-}
-.raised .wordmark {
-  font-size: 30px;
 }
 .utilities,
 .language,
@@ -249,19 +246,36 @@ header.raised {
 .music:hover {
   background: white;
 }
-.raised :is(.language, .music) {
-  background: #eee9df;
-}
+/* The menu button stays on screen while the page scrolls beneath it. The other
+   controls leave with the header, which keeps its place empty. */
 .hamburger {
-  margin-inline: 4px -8px;
+  position: fixed;
+  top: var(--top);
+  right: calc(var(--side) - 8px);
+  /* Controls.tsx darkens the lines over paper. */
+  color: #fffdf6;
+  transition:
+    color 0.35s ease,
+    transform 0.18s;
+}
+.hamburger[data-over="paper"] {
+  color: var(--ink);
+}
+.hamburger[data-over="paper"] svg {
+  filter: drop-shadow(0 0 3px #fff8ebb3);
+}
+/* A fine dark edge keeps the lines clear on pale silk and at a photo's rim. */
+.hamburger[data-over="photo"] svg {
+  filter: drop-shadow(0 0 1px #15130b) drop-shadow(0 0 2px #15130bb3);
+}
+.utilities {
+  padding-right: 52px;
 }
 .hamburger svg {
   width: 28px;
   height: 28px;
-  filter: drop-shadow(0 1px 2px #0005);
-}
-.raised .hamburger svg {
-  filter: none;
+  filter: drop-shadow(0 1px 3px #0009);
+  transition: filter 0.35s ease;
 }
 .audio-error {
   position: absolute;
@@ -367,64 +381,6 @@ h1 i {
     cursive;
 }
 
-.welcome {
-  font: 400 clamp(24px, 2.05vw, 44px)/1.35 var(--serif);
-  margin: 18px auto 0;
-  text-wrap: balance;
-}
-html:lang(te) .welcome {
-  font: 400 clamp(21px, 1.9vw, 40px)/1.45 NTR;
-}
-.sprig {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  margin: clamp(22px, 2vw, 48px) auto 12px;
-}
-.sprig:before,
-.sprig:after {
-  content: "";
-  background: #97876f63;
-  height: 1px;
-  width: clamp(60px, 7vw, 180px);
-}
-.families {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: min(75%, 1100px);
-  margin: auto;
-}
-.families > div {
-  position: relative;
-  padding-inline: 16px;
-}
-.families > div + div:before {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 1px;
-  top: 20%;
-  bottom: 4%;
-  background: #97876f80;
-}
-.families .label {
-  letter-spacing: 0.32em;
-  font-weight: 600;
-}
-.families h3 {
-  font: 400 clamp(36px, 3.4vw, 80px)/1.25 var(--display);
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  margin: 10px 0;
-}
-.families p:last-child {
-  text-wrap: balance;
-  line-height: 1.38;
-  font-size: clamp(17px, 1.4vw, 28px);
-}
-
 :lang(te) body {
   font-size: clamp(20px, 1.52vw, 26px);
 }
@@ -455,9 +411,6 @@ html:lang(te) #wedding .moment > time {
 html:lang(te) .headline .label {
   margin-top: 10px;
 }
-html:lang(te) .families h3 {
-  margin: 4px 0;
-}
 @media (max-width: 980px) {
   #home {
     padding-left: 6vw;
@@ -470,9 +423,6 @@ html:lang(te) .families h3 {
     width: 45vw;
     font-size: 7.9vw;
   }
-  .families {
-    width: 90%;
-  }
   #home:after {
     background: linear-gradient(90deg, #15130688, transparent 62%);
   }
@@ -481,18 +431,13 @@ html:lang(te) .families h3 {
   html {
     scroll-padding-top: 64px;
   }
-  header,
-  header.raised {
-    color: var(--ink);
-    background: var(--paper);
-    padding: calc(10px + env(safe-area-inset-top)) 5vw 10px;
-  }
-  .wordmark,
-  .raised .wordmark {
-    font-size: 27px;
+  header {
+    --top: calc(14px + env(safe-area-inset-top));
+    --side: 5vw;
   }
   .utilities {
     gap: 8px;
+    padding-right: 43px;
   }
   .utilities :is(.language, .music) {
     background: #ede7dd;
@@ -508,10 +453,9 @@ html:lang(te) .families h3 {
     font-size: 21px;
   }
   .hamburger {
-    margin-inline: 0 -9px;
+    right: calc(var(--side) - 9px);
   }
   .hamburger svg {
-    filter: none;
     width: 24px;
   }
   .photo {
@@ -565,38 +509,6 @@ html:lang(te) .families h3 {
   #invitation h2 {
     font-size: clamp(31px, 8.75vw, 52px);
   }
-
-  .welcome {
-    font-size: 21px;
-    white-space: normal;
-    max-width: 32ch;
-  }
-  .families {
-    width: 100%;
-    margin-top: 20px;
-  }
-  .families > div {
-    padding-inline: 5px;
-  }
-  .families h3 {
-    font-size: clamp(25px, 6.8vw, 40px);
-  }
-  .families p:last-child {
-    font-size: clamp(14px, 3.6vw, 18px);
-  }
-  .families .label {
-    font-size: 11px;
-  }
-  .sprig {
-    gap: 14px;
-  }
-  .sprig svg {
-    width: 43px;
-    height: 36px;
-  }
-  html:lang(te) .families p:last-child {
-    font-size: 17px;
-  }
   html:lang(te) #home.inside {
     padding-top: 61vw;
   }
@@ -608,21 +520,9 @@ html:lang(te) .families h3 {
   }
 }
 @media (max-width: 360px) {
-  .families {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .families > div + div:before {
-    display: none;
-  }
-  .families p:last-child {
-    font-size: 16px;
-  }
-  .families h3 {
-    font-size: 31px;
-  }
   .utilities {
     gap: 3px;
+    padding-right: 38px;
   }
   .headline {
     font-size: 13.5vw;
@@ -645,10 +545,9 @@ html:lang(te) .families h3 {
   #home .photo {
     object-position: 52% 24%;
   }
-  header:not(.raised) {
-    background: transparent;
-    color: white;
-    padding: 12px 4vw 0;
+  header {
+    --top: 12px;
+    --side: 4vw;
   }
   .headline {
     font-size: min(7.6vw, 13svh);

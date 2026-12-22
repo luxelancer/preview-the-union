@@ -4,9 +4,9 @@ import type { Language } from "@/config/types";
 import { format } from "@/lib/dates";
 
 // Leave content visible by default, including on deep links and without JS.
-export function useInvitationMotion(enabled: boolean) {
+export function useInvitationMotion() {
   useEffect(() => {
-    if (!enabled || !("IntersectionObserver" in window)) return;
+    if (!("IntersectionObserver" in window)) return;
     const root = document.querySelector(".first-edition");
     if (!root) return;
     // Watch unmasked containers so a closed curtain can't block its own reveal.
@@ -60,7 +60,7 @@ export function useInvitationMotion(enabled: boolean) {
       motion.removeEventListener("change", sync);
       reset();
     };
-  }, [enabled]);
+  }, []);
 }
 
 export function OrbitMonogram({ l }: { l: Language }) {

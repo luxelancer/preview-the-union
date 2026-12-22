@@ -74,7 +74,7 @@
     animation-delay: 0.56s;
   }
 
-  /* Replace the shared scroll zoom and portrait mask in this edition. */
+  /* Replace the shared scroll zoom and portrait mask here. */
   .first-edition #couple .portrait,
   .first-edition #venue .scene .photo {
     animation: none;

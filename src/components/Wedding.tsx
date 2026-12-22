@@ -1,51 +1,20 @@
 import { invitation as i } from "@/config/demo";
 import type { Language } from "@/config/types";
 import { format, time } from "@/lib/dates";
-import { Icon, Picture } from "./shared";
+import { Icon } from "./shared";
 import { Countdown } from "./Countdown";
 
-export function Wedding({
-  l,
-  title,
-  first,
-}: {
-  first: boolean;
-  l: Language;
-  title: string;
-}) {
+export function Wedding({ l, title }: { l: Language; title: string }) {
   const en = l === "en";
   const { venue, arrival, wedding, zone } = i;
   return (
     <section id="wedding">
-      {!first && i.ritual && (
-        <figure className="ritual">
-          <Picture
-            l={l}
-            photo={i.ritual}
-            sizes="(max-width:680px) 100vw,44vw"
-          />
-          <figcaption>{en ? "Talambralu" : "తలంబ్రాలు"}</figcaption>
-        </figure>
-      )}
       <div className="moment">
         <h2 className="label">{title}</h2>
-        <time dateTime={wedding}>
-          {format(wedding, zone, l)}
-          {!first && (
-            <span>
-              {format(wedding, zone, l, { weekday: "long" })} ·{" "}
-              {time(wedding, zone, l)}
-            </span>
-          )}
-        </time>
+        <time dateTime={wedding}>{format(wedding, zone, l)}</time>
         <p>
-          {first
-            ? format(wedding, zone, l, { weekday: "long" }) +
-              " · " +
-              time(wedding, zone, l) +
-              " · "
-            : venue.space && venue.space[l] + ", "}
-          {venue.name[l]}
+          {format(wedding, zone, l, { weekday: "long" })} ·{" "}
+          {time(wedding, zone, l)} · {venue.name[l]}
         </p>
         {arrival && (
           <p className="arrival">
@@ -59,19 +28,8 @@ export function Wedding({
             <Icon name="calendar" />
             {en ? "Save the date" : "క్యాలెండర్‌లో చేర్చండి"}
           </a>
-          {!first && venue.map && (
-            <a
-              className="btn directions"
-              target="_blank"
-              href={venue.map}
-              rel="noreferrer"
-            >
-              <Icon name="pin" />
-              {en ? "Get directions" : "దారి చూడండి"}
-            </a>
-          )}
         </div>
-        {i.show.countdown && <Countdown l={l} letterpress={first} />}
+        {i.show.countdown && <Countdown l={l} />}
       </div>
     </section>
   );

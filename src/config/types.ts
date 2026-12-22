@@ -27,44 +27,31 @@ export type Invitation = {
   bride: Person;
   groom: Person;
   hero: Photo;
-  letter?: Copy[];
   opening: boolean;
-  ritual?: Photo;
   travel?: { arrival: Copy; stay: Copy; hotel?: string };
-  voice?: { src: string; transcript: Copy };
-  coverLine: Copy;
   arrival?: string;
-  celebrationInvite: Copy;
   wedding: string;
   durationMinutes: number;
   zone: string;
   blessing: Copy;
-  invocation?: Copy;
-  invitation: Copy;
   story?: {
-    title: Copy;
-    body: Copy;
     milestones?: Copy[];
     photo: Photo;
-    // Black-and-white copy of the photo, woven over it in the default edition.
+    // Black-and-white copy of the photo, woven over it.
     weave?: string;
   };
   events: Celebration[];
   venue: Place & { photo: Photo; city: Copy; space?: Copy };
   gallery?: Photo[];
-  // The default edition shows the label on a record that turns with the music.
+  // The label is the picture on a record that turns with the music.
   music?: { src: string; label?: string };
-  rsvp?: { limit: number; intro: Copy };
+  rsvp?: { limit: number };
   closing: {
-    heirloomThanks?: Copy;
-    text: Copy;
-    thanks: Copy;
-    signature: Copy;
     photo: Photo;
     contact?: { label: Copy; href: string };
     credit?: string;
   };
-  // Wording used only by the default, photo-led edition.
+  // The wording of the page, in the order it appears.
   first: {
     // The sealed opening. addressee is used when the link carries no guest name.
     envelope: { greeting: Copy; addressee: Copy; open: Copy };

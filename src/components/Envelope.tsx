@@ -1,12 +1,14 @@
 import { useRef } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language } from "@/config/types";
-import { Crest } from "./Heirloom";
 
 // Sent on the tap itself, so that the music may start with it.
 export const envelopeOpened = "envelope-opened";
 
 const ease = "cubic-bezier(0.32, 0.06, 0.18, 1)";
+// Stretches every step of the opening. At 1 it lasts just under three seconds.
+// The song in Controls.tsx rises over the same time.
+const pace = 1.35;
 
 // The photograph is a full-size layer behind the envelope. While opening, it is
 // cropped and scaled into a print that rises out, then grows to fill the screen.
@@ -45,7 +47,12 @@ async function play(home: HTMLElement) {
     easing = ease,
     delay = 0,
   ) =>
-    element.animate(frames, { duration, easing, delay, fill: "both" }).finished;
+    element.animate(frames, {
+      duration: duration * pace,
+      easing,
+      delay: delay * pace,
+      fill: "both",
+    }).finished;
 
   run(find(".greeting"), [{ opacity: 1 }, { opacity: 0 }], 300);
   run(find(".open-hint"), [{ opacity: 1 }, { opacity: 0 }], 200);
@@ -92,7 +99,7 @@ async function play(home: HTMLElement) {
     part.animate(
       [{ opacity: 1 }, { opacity: 0, translate: `0 ${box.height * 0.4}px` }],
       {
-        duration: 520,
+        duration: 520 * pace,
         easing: "ease-in",
         fill: "both",
       },
@@ -106,6 +113,16 @@ async function play(home: HTMLElement) {
     1000,
     ease,
     120,
+  );
+}
+
+// The couple's monogram for A and R, or their initials, pressed into the seal.
+function Seal() {
+  const [bride, groom] = [i.bride.name.en[0], i.groom.name.en[0]];
+  return (
+    <span className="wax" aria-hidden="true">
+      {bride + groom === "AR" ? <span className="cypher" /> : bride + groom}
+    </span>
   );
 }
 
@@ -171,9 +188,12 @@ export function Envelope({
             // An animation that fails or stalls must not keep the page sealed.
             await Promise.race([
               play(home).catch(() => {}),
-              new Promise((done) => setTimeout(done, 4500)),
+              new Promise((done) => setTimeout(done, 6000)),
             ]);
           onOpen();
+          // The shade and the names arrive together, more slowly than usual.
+          home.dataset.opened = "";
+          setTimeout(() => delete home.dataset.opened, 5000);
           for (const animation of home.getAnimations({ subtree: true }))
             if (!(animation instanceof CSSAnimation)) animation.cancel();
           delete home.dataset.flap;
@@ -221,7 +241,7 @@ export function Envelope({
           <Paper d="M0 0H360L198 147Q180 162 162 147Z" light="fold-light" />
           <path className="rule" d="M20 7H340L194 139Q180 151 166 139Z" />
         </svg>
-        <Crest />
+        <Seal />
         <span
           className={guest.length > 26 ? "addressee long" : "addressee"}
           key={guest}

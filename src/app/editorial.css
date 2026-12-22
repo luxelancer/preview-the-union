@@ -1,3 +1,40 @@
+.recipient {
+  margin: 22px 0 0;
+  font: italic 500 28px var(--serif);
+}
+.travel a {
+  margin-top: 24px;
+  border-bottom: 1px solid var(--accent);
+  font-size: 1em;
+  color: var(--accent);
+}
+.travel {
+  margin: 24px 0 0;
+}
+.travel details {
+  border-block-start: 1px solid #b9a489;
+}
+.travel summary {
+  padding: 12px 0;
+  min-height: 46px;
+}
+.travel details p {
+  font-size: 0.97em;
+  margin-bottom: 12px;
+}
+.travel a {
+  display: inline-block;
+  margin: 4px 0 16px;
+}
+.paging small {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 85vw;
+  text-align: center;
+  color: #fff;
+}
 #couple,
 #events,
 #gallery {
@@ -99,10 +136,6 @@
 #events h2 {
   margin-bottom: 12px;
 }
-.event-intro {
-  margin: 0 auto clamp(26px, 3vw, 64px);
-  text-wrap: balance;
-}
 #events ol {
   display: flex;
   justify-content: center;
@@ -184,14 +217,6 @@
   gap: 14px;
   flex-wrap: wrap;
   margin-top: 28px;
-}
-#wedding .btn.directions {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px #faf8f4b0;
-  color: var(--ivory);
-}
-#wedding .btn.directions:hover {
-  background: #ffffff20;
 }
 #wedding .btn {
   background: var(--ivory);
@@ -277,13 +302,6 @@
   text-align: left;
   margin-bottom: 18px;
 }
-#rsvp .reply-note {
-  font: italic 500 26px/1.3 var(--serif);
-  margin: 24px 0;
-}
-#rsvp .reply-note:lang(te) {
-  font: 400 23px/1.45 NTR;
-}
 #rsvp fieldset fieldset > div {
   display: flex;
   gap: 12px;
@@ -306,10 +324,6 @@
   background: var(--accent);
   color: white;
 }
-#rsvp fieldset fieldset label:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
 #rsvp input[type="radio"] {
   accent-color: var(--ivory);
   width: 20px;
@@ -326,6 +340,27 @@
   border-radius: 2px;
   resize: vertical;
   min-height: 48px;
+}
+/* A field in use brightens inside a soft gold halo. The clear outline appears
+   only in high-contrast modes, which drop shadows. */
+#rsvp :is(input, select, textarea) {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  caret-color: var(--accent);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+#rsvp :is(input, select, textarea):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px #c79f6252;
+}
+#rsvp :is(input:not([type="radio"]), select, textarea):focus {
+  background: #fffdf8;
+}
+#rsvp input[type="radio"] {
+  border-radius: 50%;
 }
 #rsvp .demo {
   font-size: 0.91em;
@@ -352,20 +387,6 @@
 .farewell h2 {
   font-size: clamp(42px, 4vw, 84px);
   margin-bottom: 18px;
-}
-.farewell .thanks {
-  margin: 0 auto;
-  max-width: 35ch;
-  text-wrap: balance;
-}
-.farewell .signature {
-  font:
-    400 clamp(42px, 3.8vw, 76px)/1 Italianno,
-    cursive;
-  margin: 30px 0 6px;
-}
-.farewell .signature:lang(te) {
-  font: 400 34px/1.3 NTR;
 }
 footer .colophon {
   display: flex;

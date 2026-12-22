@@ -1,0 +1,32 @@
+.maker {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.maker form {
+  max-width: 510px;
+}
+.maker h1 {
+  font-size: clamp(42px, 6vw, 70px);
+  line-height: 1.1;
+  text-transform: none;
+  margin: 28px 0;
+  color: #692e3c;
+}
+.maker input,
+.maker select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 18px;
+  border: 1px solid #b9a489;
+  background: #fff9f2;
+}
+.maker button.btn {
+  background: #692e3c;
+  margin: 20px auto;
+}
+.maker a {
+  text-decoration: underline;
+}

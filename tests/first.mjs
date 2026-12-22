@@ -157,6 +157,43 @@ try {
         )
       )
         issues.push([l, width, "overflow"]);
+      // Words keep clear of each other, and the photo viewer of the faces.
+      const crowded = await p.evaluate(() => {
+        const text = (element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getBoundingClientRect();
+        };
+        const names = [...document.querySelectorAll(".count small")].map(text);
+        const story = document.querySelector("#story article");
+        const last = Math.max(
+          ...[...story.querySelectorAll("p")]
+            .filter((line) => !line.closest("details"))
+            .map((line) => text(line).bottom),
+        );
+        const button = story.querySelector("summary").getBoundingClientRect();
+        return [
+          names.some((name, n) => n && name.left - names[n - 1].right < 6) &&
+            "countdown names touch",
+          button.top - last < 8 && "story touches its button",
+        ].filter(Boolean);
+      });
+      if (crowded.length) issues.push([l, width, ...crowded]);
+      await p.locator(".album button").first().click();
+      const viewer = await p.evaluate(() => {
+        const box = (element) => element.getBoundingClientRect();
+        const close = box(document.querySelector(".lightbox .dismiss"));
+        const [back, next] = [
+          ...document.querySelectorAll(".paging button svg"),
+        ].map((arrow) => new DOMMatrix(getComputedStyle(arrow).transform).a);
+        return [
+          (close.right < innerWidth - 40 || close.top > 60) && "close button",
+          Math.sign(back) === Math.sign(next) && "arrows",
+        ].filter(Boolean);
+      });
+      if (viewer.length) issues.push([l, width, "viewer", ...viewer]);
+      await p.click(".lightbox .dismiss");
+      await p.evaluate(() => window.scrollTo(0, 0));
       if ([390, 1440, 375].includes(width)) {
         const dir = "docs/screens/first-" + l + "-" + width;
         await p.screenshot({ path: dir + ".jpg", quality: 92 });
@@ -228,10 +265,26 @@ try {
     await p.click(".drawer .dismiss");
     assert.equal(await p.locator("dialog.drawer").isVisible(), false);
     await p.click(".scroll");
-    assert.equal(await p.locator("header.raised").count(), 0);
+    // Only the menu button follows the page, in its own place.
     await p.waitForFunction(
-      () => document.querySelector("header").getBoundingClientRect().bottom < 0,
+      () => document.querySelector(".vinyl").getBoundingClientRect().bottom < 0,
     );
+    assert.ok(
+      await p
+        .locator(".hamburger")
+        .evaluate((el) => el.getBoundingClientRect().top >= 8),
+    );
+    for (const [id, over] of [
+      ["invitation", "paper"],
+      ["wedding", "dark"],
+      ["rsvp", "paper"],
+      ["home", "dark"],
+    ]) {
+      await p
+        .locator("#" + id)
+        .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+      await p.locator(`.hamburger[data-over=${over}]`).waitFor();
+    }
     await p.fill("input[name=name]", "Demo");
     await p.check("[value=true]");
     await p.selectOption("select[name=count]", "2");
@@ -251,7 +304,7 @@ try {
     await moving.setViewportSize({ width, height });
     await moving.goto(url + "/?lang=en", { waitUntil: "networkidle" });
     await moving.click(".envelope");
-    await moving.waitForSelector("#home.inside h1:focus", { timeout: 6000 });
+    await moving.waitForSelector("#home.inside h1:focus", { timeout: 9000 });
     assert.equal(
       await moving
         .locator(".opening-photo")
@@ -319,8 +372,26 @@ try {
   await moving.goto(url + "/?lang=en#venue", { waitUntil: "networkidle" });
   assert.equal(await moving.evaluate(() => scrollY), 0);
   await moving.click(".envelope");
-  await moving.waitForSelector("#home.inside", { timeout: 9000 });
-  await moving.waitForTimeout(1200);
+  // Every frame is noted: the shade over the photograph must never jump.
+  const shade = await moving.evaluate(
+    () =>
+      new Promise((done) => {
+        const home = document.querySelector("#home"),
+          seen = [];
+        const note = () => {
+          if (home.className === "inside")
+            seen.push([
+              performance.now(),
+              Number(getComputedStyle(home, ":after").opacity),
+            ]);
+          if (seen.at(-1)?.[1] === 1) done(seen);
+          else requestAnimationFrame(note);
+        };
+        note();
+      }),
+  );
+  assert.ok(shade[0][1] < 0.05, "the shade starts clear");
+  assert.ok(shade.at(-1)[0] - shade[0][0] > 2000, "and deepens slowly");
   assert.deepEqual(await moving.evaluate(() => [scrollY, location.hash]), [
     0,
     "",
@@ -332,7 +403,7 @@ try {
     Element.prototype.animate = () => ({ finished: new Promise(() => {}) });
   });
   await moving.click(".envelope");
-  await moving.waitForSelector("#home.inside", { timeout: 6000 });
+  await moving.waitForSelector("#home.inside", { timeout: 8000 });
   // So does a page whose scripts are off, or never arrive.
   for (const scripts of [false, true]) {
     const bare = await browser.newContext({ javaScriptEnabled: scripts });

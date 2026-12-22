@@ -1,4 +1,4 @@
-/* The sealed opening of the default edition. Envelope.tsx plays the reveal. */
+/* The sealed opening. Envelope.tsx plays the reveal. */
 .first-edition .opening-photo {
   position: absolute;
   inset: 0;
@@ -20,6 +20,9 @@
 }
 .first-edition #home.sealed:after {
   content: none;
+}
+.first-edition:has(#home.sealed) .utilities {
+  padding-right: 0;
 }
 /* The invitation stays closed, and out of the menu, until the envelope opens. */
 .first-edition #home.sealed ~ *,
@@ -164,16 +167,11 @@
 .open-hint {
   width: fit-content;
   margin: clamp(18px, 2.8svh, 34px) auto 0;
-  padding-bottom: 5px;
   color: #fff8ea;
-  border-bottom: 1px solid #ead3a980;
 }
 .first-edition .open-hint {
   font-size: clamp(13px, 1vw, 17px);
   letter-spacing: 0.16em;
-}
-.envelope-scene:has(.envelope:hover) .open-hint {
-  border-color: #ead3a9;
 }
 @media (hover: hover) {
   .envelope:hover .wax {
@@ -240,8 +238,36 @@ html:lang(te) .envelope .addressee.long {
   .envelope .addressee {
     animation: ink-in 0.7s 0.35s backwards;
   }
-  .first-edition #home.inside:is(:before, :after) {
+  .first-edition #home.inside:before,
+  .first-edition #home.inside:after {
     animation: ink-in 0.7s;
+  }
+  /* Just after the envelope: the shade deepens slowly over the photograph, and
+     the lettering and menu that need it rise as it does. */
+  .first-edition #home.inside[data-opened]:before,
+  .first-edition #home.inside[data-opened]:after {
+    animation: ink-in 2.6s cubic-bezier(0.45, 0, 0.4, 1) backwards;
+  }
+  .first-edition #home.inside[data-opened] .headline h1 > * {
+    animation-delay: 0.75s;
+  }
+  .first-edition #home.inside[data-opened] .headline h1 i {
+    animation-delay: 1s;
+  }
+  .first-edition #home.inside[data-opened] .headline h1 span:last-child {
+    animation-delay: 1.2s;
+  }
+  .first-edition #home.inside[data-opened] .headline .label {
+    animation-delay: 1.6s;
+  }
+  .first-edition #home.inside[data-opened] .headline time {
+    animation-delay: 1.8s;
+  }
+  .first-edition #home.inside[data-opened] .scroll {
+    animation: ink-in 1.2s 2s backwards;
+  }
+  .first-edition:has(#home[data-opened]) .hamburger {
+    animation: ink-in 1.4s 0.7s backwards;
   }
 }
 @keyframes envelope-arrive {
