@@ -90,7 +90,7 @@ export function Invitation({
   const { bride, groom, story, venue, closing, show } = i;
   // Where the photograph fills a tall screen, its sides are trimmed.
   const storySizes =
-    "(max-width:680px) 100vw,(orientation:landscape) max(150vh, 56vw),100vw";
+    "(max-width:680px) and (orientation:portrait) 162vw,(max-width:680px) 100vw,(orientation:landscape) max(150vh, 56vw),130vw";
   const events = i.events.filter((e) => e.enabled !== false);
   const couple = i.first.coupleTitle[l].replaceAll("*", ""),
     ourStory = t("Our story", "మా కథ"),
@@ -123,7 +123,7 @@ export function Invitation({
                 <Picture
                   photo={person.photo}
                   l={l}
-                  sizes="(max-width:900px) 45vw, 26vw"
+                  sizes="(max-width:900px) 50vw, 26vw"
                 />
               </div>
               <figcaption>

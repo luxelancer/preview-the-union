@@ -243,7 +243,7 @@ html:lang(te) .first-edition .event-text p {
   }
   /* How long the photographs rest together, and the way each one leaves. */
   .celebrations li {
-    --rest: 0.75s;
+    --rest: 0.4s;
     --start: calc(var(--lag, 0s) + var(--after, 0s));
     --from: calc(50% + var(--gap) / 2) 0;
   }
@@ -267,14 +267,16 @@ html:lang(te) .first-edition .event-text p {
     animation: part-dot 0.65s var(--settle)
       calc(var(--rest) + 0.8s + var(--start)) backwards;
   }
-  .celebrations ol:has(.entered)::before {
-    animation: part-line-down 1.3s var(--part) calc(1.1s + var(--after, 0s))
-      backwards;
+  /* The line follows the guest from event to event. */
+  .celebrations ol::before {
+    transform: scaleY(var(--drawn, 1));
+    transform-origin: 50% 0;
+    transition: transform 1.1s var(--part) calc(0.5s + var(--after, 0s));
   }
   @media (min-width: 681px) {
     @container celebrations (min-width: 160px) {
       .celebrations li {
-        --rest: 1.25s;
+        --rest: 0.8s;
         --lag: 0.24s;
         --from: 0 calc(50% + var(--gap) / 2);
       }
@@ -293,9 +295,10 @@ html:lang(te) .first-edition .event-text p {
       .celebrations li:nth-child(n + 5) {
         --lag: 0.32s;
       }
-      .celebrations ol:has(.entered)::before {
-        animation: part-line-across 1.3s var(--part)
-          calc(1.6s + var(--after, 0s)) backwards;
+      .celebrations ol::before {
+        transform: scaleX(var(--drawn, 1));
+        transform-origin: 50% 50%;
+        transition-delay: calc(1.1s + var(--after, 0s));
       }
     }
   }
@@ -321,15 +324,5 @@ html:lang(te) .first-edition .event-text p {
 @keyframes part-dot {
   from {
     transform: scale(0);
-  }
-}
-@keyframes part-line-down {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes part-line-across {
-  from {
-    transform: scaleX(0);
   }
 }

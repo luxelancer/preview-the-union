@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { hang } from "../src/lib/album";
+import { hang, pack } from "../src/lib/album";
 import { capitals } from "../src/lib/capitals";
 import { sealInitials } from "../src/lib/initials";
 import { monogram } from "../src/lib/monogram";
@@ -205,6 +205,34 @@ test("the album hangs any number of photographs uncropped", () => {
         assert.ok(Math.abs(box.w / box.h - ratios[i]) < 0.001);
         assert.ok(box.x > -0.01 && box.x + box.w < width + 0.01);
         assert.ok(box.y > -0.01 && box.y + box.h < height + 0.01);
+      });
+    }
+});
+test("an upright phone hangs them larger, still uncropped", () => {
+  const shapes = [1.5, 0.8, 1.5, 1.5, 0.8, 1.5, 1, 0.67, 2, 1.78];
+  for (const n of [1, 2, 3, 6, 8, 13, 20, 40])
+    for (const [width, limit] of [
+      [320, 477],
+      [390, 558],
+      [390, 702],
+      [768, 860],
+    ]) {
+      const ratios = Array.from({ length: n }, (_, i) => shapes[i % 10]);
+      const { boxes, height } = pack(ratios, width, limit, 5);
+      assert.equal(boxes.length, n);
+      assert.ok(height <= limit + 0.01);
+      boxes.forEach((a, i) => {
+        assert.ok(Math.abs(a.w / a.h - ratios[i]) < 0.001);
+        assert.ok(a.x > -0.01 && a.x + a.w < width + 0.01);
+        assert.ok(a.y > -0.01 && a.y + a.h < height + 0.01);
+        for (const b of boxes.slice(i + 1))
+          assert.ok(
+            a.x + a.w <= b.x + 0.01 ||
+              b.x + b.w <= a.x + 0.01 ||
+              a.y + a.h <= b.y + 0.01 ||
+              b.y + b.h <= a.y + 0.01,
+            "photographs overlap",
+          );
       });
     }
 });

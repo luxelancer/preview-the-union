@@ -137,6 +137,34 @@ async function layouts(lang) {
   await page.close();
 }
 
+// On a phone the wall may be half off the screen when a photograph is chosen.
+async function inSight() {
+  const page = await open({ viewport: { width: 390, height: 844 } });
+  await arrived(page);
+  for (const [block, nth] of [
+    ["start", 0],
+    ["end", 5],
+  ]) {
+    await page.locator(".album").evaluate((el, block) => {
+      const { height } = el.getBoundingClientRect();
+      el.scrollIntoView({ behavior: "instant", block });
+      const by = block === "start" ? -(innerHeight - height * 0.55) : 380;
+      scrollBy({ top: by, behavior: "instant" });
+    }, block);
+    const photo = page.locator(".album button").nth(nth);
+    await photo.click();
+    await count(page, nth + 1 + " / 6");
+    const box = await photo.boundingBox();
+    assert.ok(
+      box.y > -2 && box.y + box.height < 846,
+      `photograph ${nth + 1} opens off the screen (${box.y}, ${box.height})`,
+    );
+    await photo.click();
+    await count(page, "6");
+  }
+  await page.close();
+}
+
 async function arrival() {
   const page = await open({ viewport: { width: 1440, height: 900 } });
   await show(page);
@@ -307,6 +335,7 @@ try {
   await Promise.all([
     ...languages.map(layouts),
     arrival(),
+    inSight(),
     keyboard(),
     touch(),
     calm(),

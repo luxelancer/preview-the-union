@@ -1,5 +1,5 @@
 // Checks the text motion: titles, the lines that follow, and that no guest is
-// left waiting for hidden words.
+// left waiting for hidden words. Also that nothing plays before it is reached.
 // Usage: TEST_URL=http://localhost:3000 node tests/text.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -80,7 +80,7 @@ try {
         if (!(await page.locator(title + "[data-waiting]").count())) continue;
         played++;
         await show(page, "#" + id);
-        await page.waitForTimeout(150);
+        await page.waitForSelector(".title-copies", { state: "attached" });
         // Large at first, wholly on the screen, and hidden from screen readers.
         const copies = page.locator(".title-copies");
         assert.equal(await copies.count(), 1, `${id} ${size.width}`);
@@ -144,6 +144,77 @@ try {
     await page.close();
   }
 
+  // At a walking pace nothing starts before the guest has reached it, and
+  // whoever stops half way is not left with hidden words.
+  for (const size of [sizes[0], sizes[2]]) {
+    const page = await open(size);
+    const early = await page.evaluate(async () => {
+      const early = [];
+      // How much of it shows, against its own height or the screen.
+      const share = (el) => {
+        const { top, bottom, height } = el.getBoundingClientRect();
+        const seen = Math.min(bottom, innerHeight) - Math.max(top, 0);
+        return { seen: seen / Math.min(height, innerHeight * 0.75), top };
+      };
+      const changes = new MutationObserver((records) => {
+        for (const { target, attributeName, oldValue } of records) {
+          const title =
+            attributeName === "data-waiting" &&
+            target.matches("h2, .salutation") &&
+            !("waiting" in target.dataset);
+          const photo =
+            attributeName === "class" &&
+            oldValue.includes("motion-ready") &&
+            target.classList.contains("entered");
+          if (!title && !photo) continue;
+          const { seen, top } = share(
+            title ? target.closest("section, footer") : target,
+          );
+          if (seen < 0.55 && top > 0)
+            early.push(
+              `${target.textContent.trim() || target.className} ${seen}`,
+            );
+        }
+      });
+      changes.observe(document.body, {
+        attributes: true,
+        attributeOldValue: true,
+        subtree: true,
+      });
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const from = performance.now();
+      await new Promise((done) => {
+        const step = (now) => {
+          const y = ((now - from) / 1000) * innerHeight * 0.6;
+          scrollTo(0, y);
+          if (y < end) requestAnimationFrame(step);
+          else done();
+        };
+        requestAnimationFrame(step);
+      });
+      return early;
+    });
+    assert.deepEqual(early, [], `${size.width}`);
+    await page.close();
+    const halting = await open(size);
+    for (const part of [0.5, 1, 1.5, 2, 2.5]) {
+      await halting.evaluate((part) => scrollTo(0, innerHeight * part), part);
+      await halting.waitForTimeout(4600);
+      assert.equal(
+        await halting.evaluate(
+          () =>
+            [...document.querySelectorAll("[data-waiting]")].filter((el) => {
+              const { top, bottom } = el.getBoundingClientRect();
+              return top >= 0 && bottom <= innerHeight;
+            }).length,
+        ),
+        0,
+        `${size.width} stopped at ${part}`,
+      );
+    }
+    await halting.close();
+  }
+
   // The line that greets the guest opens with the title.
   const greeted = await open(sizes[0], "&photo=0#to=Ravi");
   assert.ok(
@@ -169,8 +240,7 @@ try {
   await page.locator(".travel button").last().click();
   assert.equal(await page.locator("#venue [data-waiting]").count(), 0);
   await show(page, "#rsvp");
-  await page.waitForTimeout(200);
-  assert.equal(await page.locator(".title-copies").count(), 1);
+  await page.waitForSelector(".title-copies", { state: "attached" });
   await page.evaluate(() => {
     document.documentElement.dataset.theme = "midnight";
   });

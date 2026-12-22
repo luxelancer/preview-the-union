@@ -74,7 +74,36 @@ try {
     await page.close();
   }
 
+  // Its first strips wait until the guest has reached the photograph.
+  const early = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+  });
+  await early.goto(url + "/?cover=0");
+  const enter = (part) =>
+    early.locator(".weave").evaluate(
+      (el, part) =>
+        window.scrollTo({
+          top:
+            scrollY +
+            el.getBoundingClientRect().top -
+            innerHeight +
+            el.offsetHeight * part,
+          behavior: "instant",
+        }),
+      part,
+    );
+  await enter(0.3);
+  await early.waitForSelector(".weave-toggle");
+  await early.waitForTimeout(1200);
+  assert.equal(await moves(early), false, "waits for the guest");
+  await enter(1);
+  await early.waitForTimeout(700);
+  assert.ok(await moves(early), "plays once reached");
+  await early.close();
+
   const page = await open({ viewport: { width: 1440, height: 900 } });
+  // It follows the title of its section.
+  await page.waitForTimeout(1500);
   assert.ok(await moves(page), "plays by itself");
   await page.click(".weave-toggle");
   assert.equal(await moves(page), false, "pause button");
@@ -87,7 +116,8 @@ try {
   assert.equal(await at(page, 4.5), full);
   assert.equal(await moves(page), false, "seeking keeps the pause");
 
-  // Off screen the clock stops, then resumes from the same point.
+  // Off screen the clock stops. A guest who comes back finds the colour
+  // photograph again, and then the weave plays from its start.
   const scroll = (top) =>
     page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), top);
   const place = await page.evaluate(() => scrollY);
@@ -95,6 +125,7 @@ try {
   await scroll(0);
   await page.waitForTimeout(200);
   assert.equal(await moves(page), false, "off screen");
+  assert.equal(await frame(page), base, "starts again in colour");
   await scroll(place);
   await page.waitForTimeout(200);
   assert.ok(await moves(page), "back on screen");

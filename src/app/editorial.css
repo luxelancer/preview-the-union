@@ -244,8 +244,13 @@
   background: #fff5;
   border: 1px solid var(--field-line);
   border-radius: 2px;
-  resize: vertical;
   min-height: 48px;
+}
+#rsvp .reply textarea {
+  resize: none;
+  overflow: hidden;
+  min-height: calc(2lh + 22px);
+  field-sizing: content;
 }
 /* A field in use brightens inside a soft gold halo. The clear outline appears
    only in high-contrast modes, which drop shadows. */

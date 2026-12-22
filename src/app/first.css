@@ -266,9 +266,11 @@ html:lang(te) .jasmine-pair em {
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
+    --photo: calc(100vw / 1.5);
   }
   .first-edition #story .scene {
-    aspect-ratio: 1.25;
+    aspect-ratio: auto;
+    height: var(--photo);
   }
   .first-edition #story article {
     padding: clamp(18px, 4svh, 56px) 7vw;
@@ -500,8 +502,12 @@ html:lang(te) .jasmine-pair em {
   .first-edition #story:has(.weave) {
     grid-template-columns: 1fr;
   }
+  .weave {
+    aspect-ratio: auto;
+    height: var(--photo);
+  }
   .weave-toggle {
-    top: calc(100vw / 1.5 + 8px);
+    top: calc(var(--photo) + 8px);
     bottom: auto;
     right: calc(7vw - 13px);
   }
@@ -841,7 +847,13 @@ html:lang(te) .jasmine-pair em {
 .first-edition #rsvp {
   position: relative;
   isolation: isolate;
-  --jasmine-size: min(26%, 210px);
+  --jasmine-size: min(24vw, 360px);
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
+  .first-edition #rsvp {
+    --jasmine-size: 44vw;
+    padding-top: calc(var(--space) + 9vw);
+  }
 }
 .first-edition #rsvp h2 {
   font-style: normal;
@@ -1042,6 +1054,37 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
   }
   .first-edition #story {
     grid-template-rows: auto 1fr;
+  }
+}
+/* On an upright phone or tablet the photographs run to the edges of the screen
+   and stand taller. */
+@media (max-width: 900px) and (orientation: portrait) {
+  .first-edition #couple {
+    --between: clamp(5px, 1vw, 8px);
+    --width: calc((100vw - var(--between)) / 2);
+    --height: calc(var(--width) * 1.4);
+    padding-inline: 0;
+  }
+  .first-edition #couple figcaption {
+    padding: 0 10px 0 5vw;
+  }
+  .first-edition #couple figure:last-child figcaption {
+    padding: 0 5vw 0 10px;
+  }
+  .first-edition #story {
+    --photo: 84vw;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .first-edition #couple {
+    --height: clamp(
+      var(--width) * 1.45,
+      100svh - var(--rest) - 170px,
+      var(--width) * 1.8
+    );
+  }
+  .first-edition #story {
+    --photo: 108vw;
   }
 }
 @media (max-width: 680px) and (orientation: portrait) {

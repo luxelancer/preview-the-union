@@ -9,6 +9,7 @@ import {
 } from "react";
 import { getImageProps } from "next/image";
 import type { Language } from "@/config/types";
+import { expected, reached } from "@/lib/scenes";
 import { gold, onThemeChange } from "@/lib/theme";
 import { Icon } from "./shared";
 
@@ -118,6 +119,8 @@ export function DiagonalWeave({
       frame = 0,
       wanted = autoPlay && !reduced.matches,
       visible = false,
+      arrived = false,
+      wait = 0,
       held = false,
       loading = false,
       gone = false,
@@ -128,8 +131,15 @@ export function DiagonalWeave({
         paintWeave(ctx, ...images, elapsed / durationMs, edge);
     };
     const tick = (now: number) => {
-      elapsed += now - last;
+      const passed = now - last;
       last = now;
+      // The first strips wait for the title of the section.
+      wait -= passed;
+      if (wait > 0) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      elapsed += passed;
       if (elapsed >= durationMs) {
         if (loop) elapsed %= durationMs;
         else {
@@ -144,7 +154,8 @@ export function DiagonalWeave({
     // Runs only while it is wanted, on screen and not held. The elapsed time is
     // kept, so it resumes from the same frame.
     const sync = () => {
-      const run = images && wanted && visible && !held && !document.hidden;
+      const run =
+        images && wanted && visible && arrived && !held && !document.hidden;
       if (run && !frame) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
@@ -155,6 +166,8 @@ export function DiagonalWeave({
     };
     const want = (on: boolean) => {
       wanted = on;
+      wait = 0;
+      if (on) arrived = true;
       if (on && elapsed >= durationMs) elapsed = 0;
       setPlaying(on);
       sync();
@@ -202,6 +215,7 @@ export function DiagonalWeave({
     const resize = new ResizeObserver(() => {
       const ratio = Math.min(
         devicePixelRatio,
+        2,
         1536 / Math.max(1, stage.clientWidth),
       );
       el.width = Math.round(stage.clientWidth * ratio);
@@ -220,11 +234,35 @@ export function DiagonalWeave({
       { rootMargin: "600px" },
     );
     near.observe(stage);
-    const seen = new IntersectionObserver((entries) => {
-      visible = entries[entries.length - 1].isIntersecting;
+    // Each visit starts with the colour photograph, once the guest has
+    // reached it.
+    const arrive = (delay = 0) => {
+      arrived = true;
+      wait = delay;
       sync();
-    });
-    seen.observe(stage);
+    };
+    const holder = stage.parentElement!;
+    const told = (event: Event) =>
+      arrive((event as CustomEvent<number>).detail);
+    holder.addEventListener(reached, told);
+    const seen = new IntersectionObserver(
+      (entries) => {
+        const { isIntersecting, intersectionRect, boundingClientRect } =
+          entries[entries.length - 1];
+        visible = isIntersecting;
+        if (!visible && arrived) {
+          arrived = false;
+          if (wanted) seek(0);
+        }
+        const enough =
+          intersectionRect.height >=
+          Math.min(boundingClientRect.height * 0.8, window.innerHeight * 0.64);
+        if (visible && !arrived && enough && !expected(holder)) arrive();
+        sync();
+      },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
+    seen.observe(holder);
     const calm = () => {
       if (!reduced.matches) return;
       seek(0);
@@ -241,6 +279,7 @@ export function DiagonalWeave({
       settled();
       near.disconnect();
       seen.disconnect();
+      holder.removeEventListener(reached, told);
       reduced.removeEventListener("change", calm);
       document.removeEventListener("visibilitychange", sync);
       control.current = null;

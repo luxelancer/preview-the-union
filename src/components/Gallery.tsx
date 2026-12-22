@@ -114,8 +114,8 @@ export function Gallery({
               eager={near}
               sizes={
                 large.has(j)
-                  ? "(max-width:680px) 100vw, 65vw"
-                  : "(max-width:680px) 50vw, 32vw"
+                  ? "(max-width:900px) 100vw, 65vw"
+                  : "(max-width:900px) 66vw, 32vw"
               }
             />
           </button>

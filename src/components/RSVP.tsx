@@ -132,7 +132,21 @@ export function RSVP({
             )}
             <label>
               {en ? "Message (optional)" : "సందేశం (ఐచ్ఛికం)"}
-              <textarea name="message" maxLength={500} rows={2} />
+              {/* Grows with the message. */}
+              <textarea
+                name="message"
+                maxLength={500}
+                rows={2}
+                onInput={({ currentTarget: field }) => {
+                  if (CSS.supports("field-sizing", "content")) return;
+                  field.style.height = "";
+                  field.style.height =
+                    field.offsetHeight -
+                    field.clientHeight +
+                    field.scrollHeight +
+                    "px";
+                }}
+              />
             </label>
           </div>
         </fieldset>

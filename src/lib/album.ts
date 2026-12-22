@@ -1,4 +1,4 @@
-import { afterTitle } from "./scenes";
+import { expected, reached } from "./scenes";
 
 // The album hangs as one wall of uncropped photographs. A view of the wall
 // moves in on one of them, across to the next and back again.
@@ -92,6 +92,98 @@ export function hang(ratios: number[], width: number, goal: number, gap = 10) {
   return best!;
 }
 
+// On an upright phone or tablet the rows would be small, so two wide photographs
+// may also stand one above the other beside a third. This fills as much of the
+// height as it can and keeps the photographs close to one size.
+export function pack(
+  ratios: number[],
+  width: number,
+  limit: number,
+  gap: number,
+) {
+  // A row of photographs. The two from `pair` on stand one above the other.
+  const row = (from: number, to: number, pair = -1) => {
+    const columns: number[][] = [];
+    for (let i = from; i < to; i++) columns.push(i === pair ? [i, ++i] : [i]);
+    // How much wider each column gets as the row gets taller.
+    const grows = columns.map(
+      (list) => 1 / sum(list.map((i) => 1 / ratios[i])),
+    );
+    const lost = sum(columns.map((list, c) => (list.length - 1) * grows[c]));
+    const h = (width - gap * (columns.length - 1 - lost)) / sum(grows);
+    const boxes: Box[] = [];
+    let x = 0;
+    columns.forEach((list, c) => {
+      const w = (h - gap * (list.length - 1)) * grows[c];
+      let y = 0;
+      for (const i of list) {
+        boxes.push({ x, y, w, h: w / ratios[i] });
+        y += w / ratios[i] + gap;
+      }
+      x += w + gap;
+    });
+    return { boxes, h };
+  };
+  const n = ratios.length;
+  const rows = ratios.map((_, from) => {
+    const list: { to: number; boxes: Box[]; h: number }[] = [];
+    for (let to = from + 1; to <= Math.min(n, from + 4); to++) {
+      list.push({ to, ...row(from, to) });
+      if (to - from > 2)
+        for (let pair = from; pair < to - 1; pair++)
+          if (ratios[pair] >= 1 && ratios[pair + 1] >= 1)
+            list.push({ to, ...row(from, to, pair) });
+    }
+    return list;
+  });
+  // ways[i] holds the best way to hang the photographs from i on, for each
+  // height in hundredths of the limit.
+  type Way = { cost: number; height: number; boxes?: Box[]; next?: Way };
+  const size = (width * limit) / n;
+  const ways: Way[][] = [];
+  ways[n] = [{ cost: 0, height: -gap }];
+  for (let i = n - 1; i >= 0; i--) {
+    ways[i] = [];
+    for (const { to, boxes, h } of rows[i]) {
+      const uneven = sum(
+        boxes.map((box) => Math.log((box.w * box.h) / size) ** 2),
+      );
+      ways[to].forEach((next) => {
+        const height = h + gap + next.height,
+          cost = uneven + next.cost,
+          at = Math.round((height / limit) * 100);
+        if (height <= limit * 1.12 && !(ways[i][at]?.cost <= cost))
+          ways[i][at] = { cost, height, boxes, next };
+      });
+    }
+  }
+  let best: Way | undefined,
+    least = Infinity;
+  ways[0].forEach((way) => {
+    const cost = way.cost / n + Math.abs(1 - way.height / limit);
+    if (cost < least) [best, least] = [way, cost];
+  });
+  if (best) {
+    // A wall that is a little too tall is made smaller and centred.
+    const fit = Math.min(1, limit / best.height),
+      side = (width * (1 - fit)) / 2;
+    const hung: Box[] = [];
+    let top = 0;
+    for (let way = best; way.next; way = way.next) {
+      for (const { x, y, w, h } of way.boxes!)
+        hung.push({
+          x: side + x * fit,
+          y: (top + y) * fit,
+          w: w * fit,
+          h: h * fit,
+        });
+      top += way.height - way.next.height;
+    }
+    return { boxes: hung, height: best.height * fit };
+  }
+  return hang(ratios, width, limit / 1.12, gap);
+}
+
 // Steps back a little on a long way across, as the eye does.
 function between(a: View, b: View, t: number, width: number): View {
   const near = a.z > 1.01 && b.z > 1.01;
@@ -115,6 +207,8 @@ export class Album {
   private view: View = { x: 0, y: 0, z: 1 };
   private width = 0;
   private height = 0;
+  // How far down the wall a close photograph is centred.
+  private level = 0;
   private frame = 0;
   private phase: "waiting" | "arriving" | "ready" = "ready";
   private dragged = false;
@@ -164,17 +258,29 @@ export class Album {
     const width = (this.width = wall.clientWidth);
     const edge = parseFloat(getComputedStyle(wall).paddingLeft);
     const inner = Math.min(width - 2 * edge, 1800);
-    const phone = width <= 680;
-    const goal = Math.min(
-      phone
-        ? width * (this.ratios.length > 12 ? 1.2 : 1.1)
-        : Math.min(width * (width <= 1024 ? 0.68 : 0.42), 860),
-      // Leaves room for the heading and the caption on a low screen.
-      Math.max(window.innerHeight * 0.74, 230),
-    );
     const gap = Math.min(12, Math.max(5, width * 0.007));
-    const { boxes, height } = hang(this.ratios, inner, goal, gap);
-    this.height = Math.max(height, goal * 0.86);
+    const upright = width <= 900 && window.innerHeight > width;
+    let hung: { boxes: Box[]; height: number }, least: number;
+    if (upright) {
+      // The whole wall still fits on the screen.
+      const limit = Math.min(width * 1.8, window.innerHeight * 0.84);
+      hung = pack(this.ratios, inner, limit, gap);
+      least = Math.min(width * (width <= 680 ? 1.1 : 0.8), limit);
+    } else {
+      const goal = Math.min(
+        width <= 680
+          ? width * (this.ratios.length > 12 ? 1.2 : 1.1)
+          : Math.min(width * (width <= 1024 ? 0.68 : 0.42), 860),
+        // Leaves room for the heading and the caption on a low screen.
+        Math.max(window.innerHeight * 0.74, 230),
+      );
+      hung = hang(this.ratios, inner, goal, gap);
+      least = goal * 0.86;
+    }
+    const { boxes, height } = hung;
+    // A close photograph needs some height even if the wall is low.
+    this.height = Math.max(height, least);
+    this.level = this.height / 2;
     this.boxes = boxes.map((box) => ({
       ...box,
       x: box.x + (width - inner) / 2,
@@ -214,8 +320,23 @@ export class Album {
 
   private target(index: number): View {
     if (index === WHOLE) return { x: this.width / 2, y: this.height / 2, z: 1 };
-    const { x, y, w, h } = this.boxes[index];
-    return { x: x + w / 2, y: y + h / 2, z: this.zooms[index] };
+    const { x, y, w, h } = this.boxes[index],
+      z = this.zooms[index],
+      half = (h * z) / 2;
+    const level = Math.max(half, Math.min(this.height - half, this.level));
+    return {
+      x: x + w / 2,
+      y: y + h / 2 - (level - this.height / 2) / z,
+      z,
+    };
+  }
+  // With the wall partly off the screen, a photograph opens in the part a
+  // guest can see.
+  private aim() {
+    const { top } = this.wall.getBoundingClientRect(),
+      from = Math.max(0, -top),
+      to = Math.min(this.height, window.innerHeight - top);
+    this.level = to > from ? (from + to) / 2 : this.height / 2;
   }
   // Close enough to the first photograph for it to fill the wall.
   private first(): View {
@@ -295,6 +416,7 @@ export class Album {
     if (index === from || this.buttons.length < 2) return;
     if (this.phase !== "ready") this.arrived();
     this.choose(index);
+    this.aim();
     if (this.reduced.matches) return this.rest();
     const start = this.view,
       end = this.target(index),
@@ -350,7 +472,8 @@ export class Album {
             intersectionRect.height >=
             Math.min(boundingClientRect.height, window.innerHeight) * 0.45,
         );
-        if (!enough) return;
+        // Its section says when, so that it follows the title.
+        if (!enough || expected(this.wall)) return;
         this.seen?.disconnect();
         near();
         this.arrive();
@@ -358,6 +481,15 @@ export class Album {
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     this.seen.observe(this.wall);
+    this.wall.addEventListener(
+      reached,
+      (event) => {
+        this.seen?.disconnect();
+        near();
+        this.arrive((event as CustomEvent<number>).detail);
+      },
+      { signal, once: true },
+    );
     // A guest who reaches it with the keyboard needs the whole wall at once.
     this.wall.addEventListener(
       "focusin",
@@ -370,7 +502,8 @@ export class Album {
       { signal },
     );
   }
-  private async arrive() {
+  private async arrive(delay = 0) {
+    const due = performance.now();
     const loaded = [...this.wall.querySelectorAll("img")].map((img) =>
       img.decode().catch(() => {}),
     );
@@ -379,7 +512,9 @@ export class Album {
       Promise.all(loaded),
       new Promise((done) => setTimeout(done, 1500)),
     ]);
-    await afterTitle(this.wall);
+    await new Promise((done) =>
+      setTimeout(done, due + delay - performance.now()),
+    );
     if (this.phase !== "waiting" || this.listeners.signal.aborted) return;
     this.phase = "arriving";
     const start = this.first(),

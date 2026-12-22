@@ -15,6 +15,11 @@ html:lang(te) .first-edition #gallery h2 {
   gap: clamp(5px, 0.7vw, 12px);
   padding-inline: var(--edge);
 }
+@media (max-width: 900px) and (orientation: portrait) {
+  .album {
+    padding-inline: 0;
+  }
+}
 /* Until the script has placed them, the photographs line up by themselves. */
 .album button {
   position: relative;

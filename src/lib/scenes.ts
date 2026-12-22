@@ -14,9 +14,15 @@ interface Title {
   delay?: number;
 }
 interface Cue {
+  // What has to be in view first.
   stage: Element;
-  // The time from the start of the title.
+  // The time from the start of the title, or of the cue that it follows.
   lead: number;
+  follows?: Cue;
+  // When it began, by the clock of its scene.
+  began?: number;
+  // Starts as it comes into view, for what only fades in.
+  soft?: boolean;
   // Hidden until its turn.
   parts: HTMLElement[];
   // A photograph whose own movement is in the stylesheet.
@@ -26,18 +32,39 @@ interface Cue {
 interface Scene {
   section: HTMLElement;
   title?: Title;
-  // When the title began. Endless until then, and zero if it was passed over.
-  began: number;
+  began: boolean;
+  // The clock starts with the title, and runs faster for a guest in a hurry.
+  // It is far ahead if the title was passed over.
+  clock: number;
+  rate: number;
+  // The moment the clock was last set, and the start of what is playing now.
+  mark: number;
+  from: { time: number; y: number };
   cues: Cue[];
-  playing: { stage: Element; movements: Animation[]; hurried?: boolean }[];
+  playing: { stage: Element; words: Animation[]; photos: Animation[] }[];
+  // Undoes what the scene has set on the page.
+  rest?: () => void;
 }
 
 // By now the title is close to its place, and words beside it can follow.
-const settled = 1200;
+const settled = 1000;
 // A title in the next section waits this long.
-const turn = 900;
+const turn = 800;
 // Words right under it wait until it has all but stopped.
-const still = 1650;
+const still = 1350;
+
+// The clock of a scene whose title was passed over: nothing waits for it.
+const over = 1e6;
+// A guest who has not moved for this long has stopped.
+const stop = 650;
+
+// Tells a photograph that runs its own movement that the guest has reached it.
+// The detail is the time it still has to wait.
+export const reached = "reached";
+function tell(element: Element, delay = 0) {
+  element.dispatchEvent(new CustomEvent(reached, { detail: delay }));
+  return [];
+}
 
 function box(element: Element) {
   return element.getBoundingClientRect();
@@ -87,6 +114,15 @@ function neighbour(
     : { behind: photo, delay: delay + opening };
 }
 
+const unplayed = () => ({
+  began: false,
+  clock: 0,
+  rate: 1,
+  mark: 0,
+  from: { time: 0, y: 0 },
+  playing: [],
+});
+
 function plan(page: Element): Scene[] {
   const all = (selector: string, within: Element = page) => [
     ...within.querySelectorAll<HTMLElement>(selector),
@@ -101,14 +137,18 @@ function plan(page: Element): Scene[] {
       return {
         section,
         title: shown,
-        began: shown ? Infinity : 0,
-        cues: cues.filter(({ parts, photo }) => parts.length || photo),
-        playing: [],
+        ...unplayed(),
+        began: !shown,
+        clock: shown ? 0 : over,
+        cues: cues.filter(({ parts, photo, play }) =>
+          Boolean(parts.length || photo || play),
+        ),
       };
     });
   const fade = (parts: HTMLElement[], lead = settled): Cue[] =>
     parts.map((part) => ({
       stage: part,
+      soft: true,
       lead,
       parts: [part],
       play: (delay) => [fadeIn(part, delay)],
@@ -123,7 +163,7 @@ function plan(page: Element): Scene[] {
         title: { parts, stage: section, room: () => inside(section, 0.8) },
         cues: all(".jasmine-pair", section).map((pair) => ({
           stage: pair,
-          lead: 950,
+          lead: 700,
           photo: pair,
           parts: all("h3, p", pair),
           play: (delay) =>
@@ -131,7 +171,7 @@ function plan(page: Element): Scene[] {
               slideOut(all("h3, p", column), {
                 behind: knot,
                 column,
-                delay: delay + 550,
+                delay: delay + 300,
                 step: 70,
               }),
             ),
@@ -144,27 +184,30 @@ function plan(page: Element): Scene[] {
         stage: section,
         room: () => inside(section, 0.86),
       },
-      cues: all("figure", section).map((figure) => {
+      cues: all("figure", section).flatMap((figure) => {
         const photo = all(".portrait", figure)[0];
         const words = all("figcaption > *", figure);
-        return {
-          stage: photo,
-          lead: 750,
-          photo,
-          parts: words,
-          play: (delay) =>
-            slideOut(words, {
-              behind: photo,
-              column: words[0]?.parentElement,
-              delay: delay + 1150,
-            }),
-        };
+        const portrait: Cue = { stage: photo, lead: 500, photo, parts: [] };
+        const column = words[0]?.parentElement;
+        return [
+          portrait,
+          {
+            stage: column ?? photo,
+            follows: portrait,
+            lead: 1100,
+            parts: words,
+            play: (delay: number) =>
+              slideOut(words, { behind: photo, column, delay }),
+          },
+        ];
       }),
     })),
     ...scene("story", (section) => {
       const article = all("article", section)[0];
       const words = all(".words > :not(details), .words summary", article);
-      const photo = section.firstElementChild;
+      const photo = section.firstElementChild!;
+      // Beside the words, the photograph waits for their title to settle.
+      const beside = box(photo).right <= box(article).left + 1;
       return {
         title: {
           parts: all("h2", article),
@@ -172,6 +215,12 @@ function plan(page: Element): Scene[] {
           room: () => inside(article, 1),
         },
         cues: [
+          {
+            stage: photo,
+            lead: beside ? settled : 0,
+            parts: [],
+            play: (delay) => tell(photo, delay),
+          },
           {
             stage: article,
             lead: settled,
@@ -203,12 +252,19 @@ function plan(page: Element): Scene[] {
           const words = all(".event-text > *", event);
           return {
             stage: event,
-            lead: 750,
+            lead: 800,
             photo: event,
             parts: [],
             // The words leave the timeline once their photograph has moved off
             // it, so they follow the pace set in the stylesheet.
             play: (delay: number) => {
+              // The line reaches as far as the last event that has come.
+              const list = event.parentElement!,
+                place = [...list.children].indexOf(event);
+              list.style.setProperty(
+                "--drawn",
+                String(place / Math.max(1, list.children.length - 1)),
+              );
               const style = getComputedStyle(event);
               // The build may write a time in either unit.
               const time = (name: string) => {
@@ -229,7 +285,12 @@ function plan(page: Element): Scene[] {
         }),
         ...fade(all(".celebration-actions", section)),
       ],
-    })),
+    })).map((scene) => {
+      const list = scene.section.querySelector("ol");
+      list?.style.setProperty("--drawn", "0");
+      scene.rest = () => list?.style.removeProperty("--drawn");
+      return scene;
+    }),
     ...scene("wedding", (section) => {
       const column = all(".announcement", section)[0];
       const words = all(":scope > :not(h2)", column);
@@ -241,7 +302,7 @@ function plan(page: Element): Scene[] {
         },
         cues: [
           {
-            stage: column,
+            stage: section,
             lead: settled,
             parts: words,
             play: (delay) =>
@@ -287,7 +348,15 @@ function plan(page: Element): Scene[] {
         stage: section,
         room: () => inside(section, 0.82),
       },
-      cues: fade(all(".album", section), albumLead),
+      cues: all(".album", section).map((album) => ({
+        stage: album,
+        lead: 850,
+        parts: [album],
+        play: (delay) => {
+          tell(album, delay);
+          return [fadeIn(album, delay)];
+        },
+      })),
     })),
     ...scene("rsvp", (section) => {
       const form = section.querySelector("form");
@@ -299,9 +368,9 @@ function plan(page: Element): Scene[] {
           room: () => inside(section, 0.8),
         },
         cues: [
-          ...fade(all("form", section), 1000),
+          ...fade(all("form", section), 850),
           {
-            stage: words[0],
+            stage: section,
             lead: settled + 200,
             parts: words,
             play: (delay) => slideOut(words, { behind: form, delay }),
@@ -321,7 +390,7 @@ function plan(page: Element): Scene[] {
         },
         cues: [
           {
-            stage: words[0],
+            stage: parts[0].parentElement!,
             lead: still,
             parts: words,
             play: (delay) =>
@@ -335,57 +404,113 @@ function plan(page: Element): Scene[] {
   ];
 }
 
-const albumLead = 1000;
 let scenes: Scene[] = [];
 
-// Resolves when the title of a section has made way for what follows it.
-export function afterTitle(element: Element, lead = albumLead) {
-  const scene = scenes.find(({ section }) => section.contains(element));
-  const wait = scene ? scene.began + lead - performance.now() : 0;
-  return new Promise<void>((done) =>
-    setTimeout(done, Number.isFinite(wait) ? Math.max(0, wait) : 0),
-  );
+// Whether an element will still be told that the guest has reached it.
+export function expected(element: Element) {
+  return scenes.some(({ cues }) => cues.some(({ stage }) => stage === element));
 }
 
-// Half of it, or this part of the screen when it is taller than that.
-function inView(element: Element, part = 0.4) {
+const time = (scene: Scene) =>
+  scene.clock + (performance.now() - scene.mark) * scene.rate;
+
+// How much of it shows, against its own height and against the screen.
+function shown(element: Element) {
   const { top, bottom, height } = box(element);
   const seen = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
-  return seen > 0 && seen >= Math.min(height / 2, window.innerHeight * part);
+  return (own: number, screen: number) =>
+    seen > 0 && seen >= Math.min(height * own, window.innerHeight * screen);
+}
+// The guest has reached it when nearly all of it shows, or when it fills most
+// of the screen. Half of it is enough for a guest who has stopped there.
+function arrived(element: Element, stopped: boolean, soft = false) {
+  const enough = shown(element);
+  return soft
+    ? enough(0.45, 0.35)
+    : enough(0.8, 0.6) || (stopped && enough(0.5, 0.42));
+}
+
+const whole = (part: Element) => shown(part)(1, 1);
+// A guest who has stopped with some of these words in view is waiting for them,
+// and for the photograph that they follow.
+const waitedOn = (cue: Cue, cues: Cue[]) =>
+  cue.parts.some(whole) ||
+  cues.some(({ follows, parts }) => follows === cue && parts.some(whole));
+
+// Runs all that a scene plays at another speed, so that it stays in step.
+function pace(scene: Scene, rate: number) {
+  if (rate === scene.rate) return;
+  scene.clock = time(scene);
+  scene.mark = performance.now();
+  scene.rate = rate;
+  for (const { words, photos } of scene.playing)
+    for (const movement of [...words, ...photos])
+      if (movement.playState === "running") movement.updatePlaybackRate(rate);
+}
+const runs = ({ playing }: Scene) =>
+  playing.some(({ words, photos }) =>
+    [...words, ...photos].some(({ playState }) => playState === "running"),
+  );
+function start(scene: Scene) {
+  if (runs(scene)) return;
+  scene.playing = [];
+  pace(scene, 1);
+  scene.from = { time: performance.now(), y: window.scrollY };
 }
 
 function playTitle(scene: Scene, { parts, stage, room, most, delay }: Title) {
   parts.forEach((part) => delete part.dataset.waiting);
-  scene.began = 0;
+  scene.began = true;
   // A guest who comes from below finds the title already in place.
-  if (box(parts[0]).top < 0) return;
-  scene.began = performance.now() + (delay ?? 0);
+  if (box(parts[0]).top < 0) {
+    scene.clock = over;
+    return;
+  }
+  start(scene);
+  scene.clock = -(delay ?? 0);
+  scene.mark = performance.now();
   const { left, width, top, bottom } = room();
   // It opens in the part of its room that the guest can see.
   const from = Math.max(0, top),
     to = Math.min(window.innerHeight, bottom);
   scene.playing.push({
     stage,
-    movements: drawBack(parts, new DOMRect(left, from, width, to - from), {
+    words: drawBack(parts, new DOMRect(left, from, width, to - from), {
       most,
       delay,
     }),
+    photos: [],
   });
 }
 
-function playCue(scene: Scene, { stage, lead, parts, photo, play }: Cue) {
-  const delay = Math.max(0, scene.began + lead - performance.now());
+function playCue(scene: Scene, cue: Cue) {
+  const { stage, lead, follows, parts, photo, play } = cue;
+  start(scene);
+  const now = time(scene);
+  const due = follows ? (follows.began ?? 0) + lead : lead;
+  const delay = Math.max(0, due - now);
+  cue.began = now + delay;
   parts.forEach((part) => delete part.dataset.waiting);
-  const movements = play?.(delay) ?? [];
+  const words = play?.(delay) ?? [];
+  const photos: Animation[] = [];
   if (photo) {
     // The line between photographs is drawn by the box around them.
-    for (const holder of [photo, photo.closest<HTMLElement>("figure, ol")])
-      if (holder && !holder.style.getPropertyValue("--after"))
-        holder.style.setProperty("--after", delay + "ms");
+    const holders = [photo, photo.closest<HTMLElement>("figure, ol")];
+    for (const holder of holders)
+      holder?.style.setProperty("--after", delay + "ms");
     photo.classList.remove("motion-ready");
     photo.classList.add("entered");
+    const known = new Set(scene.playing.flatMap(({ photos }) => photos));
+    for (const holder of holders)
+      for (const movement of holder?.getAnimations({ subtree: true }) ?? [])
+        if (!known.has(movement) && !words.includes(movement)) {
+          known.add(movement);
+          photos.push(movement);
+        }
   }
-  scene.playing.push({ stage, movements });
+  for (const movement of [...words, ...photos])
+    if (scene.rate !== 1) movement.updatePlaybackRate(scene.rate);
+  scene.playing.push({ stage, words, photos });
 }
 
 /* Plays each section once, as the guest reaches it. All of it is plain, visible
@@ -403,68 +528,109 @@ export function playScenes(page: Element) {
     }
   }
 
-  function opening({ title, began }: Scene) {
-    const age = performance.now() - began;
-    return !!title && age >= 0 && age < turn && inView(title.stage);
+  // Where the page has been in the last tenth of a second.
+  let trail: { time: number; y: number }[] = [];
+  let moved = -Infinity;
+  // In screens a second.
+  function speed(now: number) {
+    const y = window.scrollY;
+    if (trail.length && trail[trail.length - 1].y !== y) moved = now;
+    trail = [
+      ...trail.filter((point) => now - point.time < 100),
+      { time: now, y },
+    ];
+    return (Math.abs(y - trail[0].y) / 100 / window.innerHeight) * 1000;
   }
+  const opening = (scene: Scene) =>
+    scene.title &&
+    scene.began &&
+    time(scene) < turn &&
+    arrived(scene.title.stage, true);
+
   let frame = 0;
   function look() {
     frame = 0;
+    const now = performance.now();
+    // While the page flies past, nothing starts. It waits for where the guest
+    // lands.
+    const flying = speed(now) > 1.3,
+      stopped = now - moved > stop;
+    let waits = !stopped;
     for (const scene of scenes) {
-      const { title, cues } = scene;
-      if (title && scene.began === Infinity) {
+      const { title } = scene;
+      if (title && !scene.began) {
         const passed = box(title.parts[0]).bottom < 0;
-        if (passed || inView(title.stage, 0.5)) {
+        if (passed) playTitle(scene, title);
+        else if (
+          !flying &&
+          (arrived(title.stage, stopped) ||
+            (stopped && title.parts.every(whole)))
+        ) {
           // Where two sections share the screen, their titles take turns.
-          if (!passed && scenes.some(opening)) ask();
+          if (scenes.some(opening)) waits = true;
           else playTitle(scene, title);
         }
       }
-      if (scene.began < Infinity || cues.some(({ lead }) => !lead)) {
-        const ready = cues.filter(
-          ({ stage, lead }) =>
-            (scene.began < Infinity || !lead) && inView(stage),
-        );
+      if (!flying) {
+        const ready = scene.cues.filter((cue, _, cues) => {
+          const { stage, lead, follows, soft } = cue;
+          return (
+            (scene.began || !lead) &&
+            (!follows || follows.began !== undefined) &&
+            (arrived(stage, stopped, soft) || (stopped && waitedOn(cue, cues)))
+          );
+        });
         // The two portraits part from one line, so they start together.
         const pair = ready.some(({ photo }) => photo?.matches(".portrait"));
-        scene.cues = cues.filter((cue) => {
+        scene.cues = scene.cues.filter((cue) => {
           if (!ready.includes(cue) && !(pair && cue.photo)) return true;
           playCue(scene, cue);
+          // The words that belong to it may be in view already.
+          waits = true;
           return false;
         });
       }
-      // A guest who is already moving on gets the rest more quickly.
-      for (const part of scene.playing)
-        if (
-          !part.hurried &&
-          box(part.stage).bottom < window.innerHeight * 0.55
-        ) {
-          part.hurried = true;
-          part.movements.forEach((movement) =>
-            movement.updatePlaybackRate(2.5),
-          );
-        }
+      keepUp(scene, now);
     }
-    if (scenes.every(({ began, cues }) => began < Infinity && !cues.length))
-      window.removeEventListener("scroll", ask);
+    if (scenes.every((scene) => !scene.cues.length && scene.began))
+      waits = !stopped;
+    if (waits) ask();
+  }
+  // A guest who keeps moving, or has almost left, gets the rest more quickly.
+  function keepUp(scene: Scene, now: number) {
+    if (!runs(scene)) return;
+    const { from, playing } = scene;
+    const past = Math.max(600, now - from.time) / 1000;
+    const away = Math.abs(window.scrollY - from.y) / window.innerHeight / past;
+    const leaving = playing.some(
+      ({ stage, words, photos }) =>
+        box(stage).bottom < window.innerHeight * 0.45 &&
+        [...words, ...photos].some(({ playState }) => playState === "running"),
+    );
+    const rate = leaving ? 2.2 : Math.min(2.2, 1 + (away - 0.3) * 1.5);
+    if (rate > scene.rate + 0.05) pace(scene, rate);
   }
   function ask() {
     frame ||= requestAnimationFrame(look);
   }
 
-  // Brings what is moving, and all that waits in the given sections, to rest.
+  // Brings the moving words, and all that waits in the given sections, to rest.
   function settle(shown: Scene[] = []) {
     for (const { playing } of scenes)
-      for (const { movements } of playing)
-        for (const movement of movements) movement.finish();
+      for (const { words } of playing)
+        for (const movement of words) movement.finish();
     for (const scene of shown) {
-      if (scene.began === Infinity) scene.began = 0;
+      if (!scene.began) scene.clock = over;
+      scene.began = true;
       scene.title?.parts.forEach((part) => delete part.dataset.waiting);
-      for (const { parts, photo } of scene.cues) {
+      const { cues } = scene;
+      scene.cues = [];
+      for (const { stage, parts, photo } of cues) {
         parts.forEach((part) => delete part.dataset.waiting);
         photo?.classList.remove("motion-ready");
+        tell(stage);
       }
-      scene.cues = [];
+      scene.rest?.();
     }
   }
   // A guest who uses a link or a field needs all of its section at once.
@@ -488,12 +654,7 @@ export function playScenes(page: Element) {
     const headline = page.querySelector<HTMLElement>(".headline");
     if (!headline) return;
     const parts = [...headline.querySelectorAll<HTMLElement>("h1, .label")];
-    const scene: Scene = {
-      section: headline,
-      began: Infinity,
-      cues: [],
-      playing: [],
-    };
+    const scene: Scene = { section: headline, cues: [], ...unplayed() };
     scenes.push(scene);
     playTitle(scene, {
       parts,

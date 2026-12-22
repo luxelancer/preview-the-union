@@ -4,7 +4,7 @@
 
 const draw = "cubic-bezier(0.72, 0, 0.1, 1)";
 const slide = "cubic-bezier(0.3, 0.62, 0.12, 1)";
-const titleTime = 1900;
+const titleTime = 1600;
 // Keeps the ends of letters and the outlines of buttons clear of a cut.
 const spare = 6;
 const open = -999;
@@ -227,7 +227,7 @@ export function slideOut(
   };
   // One still cut on the column is far lighter than one on each moving line.
   if (column) column.style.clipPath = cut(column.getBoundingClientRect());
-  const duration = Math.min(2000, 1300 + Math.abs(travel) * 1.1);
+  const duration = Math.min(1700, 1150 + Math.abs(travel) * 0.9);
   const movements = parts.map((part, j) => {
     // The line that goes furthest leaves first, so that none overtakes another.
     const turn = side === "down" ? parts.length - 1 - j : j;
@@ -253,7 +253,7 @@ export function fadeIn(part: HTMLElement, delay: number) {
   return part.animate(
     { opacity: [0, 1] },
     {
-      duration: 1100,
+      duration: 900,
       delay,
       easing: "cubic-bezier(0.3, 0, 0.5, 1)",
       fill: "backwards",
