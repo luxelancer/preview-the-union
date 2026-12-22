@@ -77,7 +77,7 @@ export function Invitation({
   look: Theme;
   hero?: Photo;
   // The album photographs, width against height.
-  shapes: number[];
+  shapes?: number[];
   cover: boolean;
 }) {
   const guest = useGuest();

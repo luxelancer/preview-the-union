@@ -9,15 +9,18 @@ import type { Photo, Language } from "@/config/types";
 import { Album, WHOLE } from "@/lib/album";
 import { Icon, Picture } from "./shared";
 
+const unknown: number[] = [];
+
 // The whole album at once. The view moves in on the photograph a guest chooses.
 export function Gallery({
   photos,
-  shapes,
+  shapes = unknown,
   l,
 }: {
   photos: Photo[];
-  // The width of each photograph against its height.
-  shapes: number[];
+  // The width of each photograph against its height. A shape that is missing
+  // here is read from the photograph once it has loaded.
+  shapes?: number[];
   l: Language;
 }) {
   const wall = useRef<HTMLDivElement>(null),
@@ -36,21 +39,25 @@ export function Gallery({
     );
 
   useLayoutEffect(() => {
-    const made = new Album(wall.current!, shapes, {
-      change: (next) => {
-        setIndex((now) => ({ index: next, last: now.index }));
-        if (next !== WHOLE) enlarge(next - 1, next, next + 1);
+    const made = new Album(
+      wall.current!,
+      photos.map((_, j) => shapes[j] ?? 1.5),
+      {
+        change: (next) => {
+          setIndex((now) => ({ index: next, last: now.index }));
+          if (next !== WHOLE) enlarge(next - 1, next, next + 1);
+        },
+        near: () => setNear(true),
+        arrive: setArrived,
       },
-      near: () => setNear(true),
-      arrive: setArrived,
-    });
+    );
     album.current = made;
     return () => {
       made.destroy();
       album.current = null;
       setIndex({ index: WHOLE });
     };
-  }, [shapes]);
+  }, [photos, shapes]);
 
   const en = l === "en",
     n = photos.length;
@@ -93,7 +100,7 @@ export function Gallery({
         {photos.map((photo, j) => (
           <button
             key={j}
-            style={{ "--shape": shapes[j] } as CSSProperties}
+            style={{ "--shape": shapes[j] ?? 1.5 } as CSSProperties}
             data-quiet={(index !== WHOLE && index !== j) || undefined}
             aria-expanded={n > 1 ? index === j : undefined}
             tabIndex={index === WHOLE || index === j ? 0 : -1}
