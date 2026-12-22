@@ -1,0 +1,354 @@
+/* The colours and materials of each theme. Only these values change with a
+   theme: every other stylesheet reads them. `data-theme` is set on <html>.
+   An image named here is downloaded only when its theme is in use. */
+
+/* Olive & Ivory: cotton paper on deep green, burgundy wax. */
+:root {
+  --accent: #393d31;
+  --accent-deep: #292e21;
+  --on-accent: #fffaf1;
+  --gold: #dfbb80;
+
+  /* Paper and lettering. */
+  --ink: #171717;
+  --text: #251d18;
+  --soft: #585649;
+  --paper: #faf8f4;
+  --ground: #fcf5eb;
+  --sheet: #faf5ed;
+  --line: #d5d2cc;
+  --hairline: #17171725;
+  --rule: #b9a489;
+  --divider: #ae915b;
+  --botanical: #57592f;
+  --botanical-soft: #5b593d;
+  --knot-dark: #8d632d;
+  --knot-light: #bd8c3d;
+  /* How the painted leaves take the colour of the paper. */
+  --leaf-blend: normal;
+  --leaf-filter: none;
+
+  /* Reply form. */
+  --field: #fffdf8;
+  --field-line: #857a68;
+  --halo: #c79f6252;
+
+  /* Photographs. The other themes also set --shade, the tone that darkens the
+     opening photograph and the page behind a dialog. */
+  --hero: #292914;
+  --glass: #1f1c118c;
+  --glass-deep: #1f1c11b3;
+  --farewell: #f7e6d4;
+  --dusk: 250 233 214;
+
+  /* The sealed envelope. */
+  --seal:
+    radial-gradient(ellipse at 50% 42%, #fff2d61f, transparent 62%),
+    linear-gradient(#0000000f, #00000030), #393d31;
+  --seal-blend: normal;
+  --seal-text: #fffdf6;
+  --seal-accent: #ead3a9;
+  --seal-hint: #fff8ea;
+  --envelope-flap: #fdf7ec;
+  --envelope-fold: #faf2e4;
+  --envelope-left: #f3e8d5;
+  --envelope-right: #efe2cc;
+  --lining: #d9c4a0;
+  --flap-back: #e6d4b4;
+  --pen: #39281d;
+  --cast: #0f110a66;
+  --crease: #4b341c44;
+  --grain: 1;
+  --grain-blend: multiply;
+  --wax: url("/images/wax-olive.webp");
+
+  /* The wedding date. */
+  --date: #393d31;
+  --date-blend: normal;
+  --date-leaves: url("/images/paper.webp") center/cover;
+  --date-text: #fffaf1;
+  --date-label: #fffaf1;
+  --date-accent: #f1dfbd;
+  --metal: #ead3a9;
+  --metal-lit: #debe86;
+  --metal-hover: none;
+  --metal-text: #302e20;
+  --metal-edge: inset 0 0 0 1px #f5e2bf, 0 3px 8px #15140638;
+  --card: linear-gradient(#fffaf0, #eee6d7 50%, #fffaf0 50%, #f5eedf);
+  --card-text: #36392e;
+  --card-press: 0 1px #fff;
+  --card-edge:
+    0 1px 0 #cfc5af, 0 3px 0 #afa58f, 0 5px 6px #171a1466, 0 12px 18px #12140c38;
+  --card-split: #372c2080;
+  --card-split-light: #fff8;
+
+  /* The letter in “Our story”. */
+  --letter: linear-gradient(145deg, #e5d9c5, #d5c1a3);
+  --letter-pocket: linear-gradient(90deg, #e9dac2, #d6c3a6 50%, #efdfc6);
+  --letter-flap: linear-gradient(#f3e6d2, #e7d6bb);
+  --letter-paper: #fffaf1;
+}
+
+/* Burgundy & Champagne: wine paper and gold wax on satin, then deep velvet. */
+[data-theme="burgundy"] {
+  --accent: #6d1a2b;
+  --accent-deep: #4f0e1d;
+  --on-accent: #fdf1dd;
+  --gold: #e3c088;
+
+  --ink: #2b1216;
+  --text: #33141a;
+  --soft: #6b4a45;
+  --paper: #fbf5ec;
+  --ground: #faf1e3;
+  --sheet: #faf1e3;
+  --line: #dcc6ab;
+  --hairline: #6d1a2b2e;
+  --rule: #c9a878;
+  --divider: #b98a4c;
+  --botanical: #7a2434;
+  --botanical-soft: #7a2434;
+  --knot-dark: #94632c;
+  --knot-light: #cf9f5a;
+  --leaf-blend: luminosity;
+
+  --field: #fffaf2;
+  --field-line: #947565;
+  --halo: #cf9f5a5c;
+
+  --shade: 38 5 13;
+  --hero: #2a0a11;
+  --glass: #3a0c17a8;
+  --glass-deep: #3a0c17cc;
+  --farewell: #f6e2cd;
+  --dusk: 250 230 211;
+
+  --seal:
+    radial-gradient(ellipse at 50% 46%, #fff6e4b0, transparent 60%),
+    linear-gradient(transparent 60%, #7a4a2a2e),
+    url("/images/satin.webp") center/cover, #e6d0ac;
+  --seal-blend: normal, normal, soft-light, normal;
+  --seal-text: #4a0f1d;
+  --seal-accent: #7a2434;
+  --seal-hint: #4a0f1d;
+  --envelope-flap: #6d1a2b;
+  --envelope-fold: #651727;
+  --envelope-left: #561020;
+  --envelope-right: #4f0e1d;
+  --lining: #e2c795;
+  --flap-back: #e2c795;
+  --pen: #f3dcb2;
+  --cast: #4a200f66;
+  --crease: #1c020880;
+  --grain: 0.95;
+  --grain-blend: soft-light;
+  --wax: url("/images/wax-burgundy.webp");
+
+  --date:
+    radial-gradient(ellipse 75% 60% at 50% 34%, #a8344a70, transparent 70%),
+    radial-gradient(ellipse at 50% 45%, transparent 45%, #14000699),
+    url("/images/velvet.webp") 0 0/420px, #560f20;
+  --date-blend: normal, normal, soft-light, normal;
+  --date-leaves: none;
+  --date-text: #fbeed8;
+  --date-label: #ecd2a4;
+  --date-accent: #ecd2a4;
+  --metal: linear-gradient(102deg, #c69a5e, #f3deb2 34%, #d3ab6f 62%, #ecd09a);
+  --metal-hover: brightness(1.07);
+  --metal-text: #430b18;
+  --metal-edge:
+    inset 0 1px #fff3d6b0, inset 0 -1px #7d552480, 0 5px 14px #14000680;
+  --card: linear-gradient(#74202f, #53101e 50%, #6a1a2a 50%, #460b18);
+  --card-text: #f5dfb6;
+  --card-press: none;
+  --card-edge:
+    inset 0 0 0 1px #dcb77c99, inset 0 1px 1px #ffd9c44d, 0 10px 22px #14000699;
+  --card-split: #1c0208cc;
+  --card-split-light: #d2788040;
+
+  --letter: linear-gradient(145deg, #6d1a2b, #4f0e1d);
+  --letter-pocket: linear-gradient(90deg, #6d1a2b, #560f1f 50%, #6d1a2b);
+  --letter-flap: linear-gradient(#7d2737, #611525);
+  --letter-paper: #fdf6ea;
+}
+
+/* Editorial Sand: linen stock on stone, blind lines, black wax. */
+[data-theme="sand"] {
+  --accent: #26211d;
+  --accent-deep: #0f0d0b;
+  --on-accent: #f6efe4;
+  --gold: #cdb799;
+
+  --ink: #1b1815;
+  --text: #211d19;
+  --soft: #5c5247;
+  --paper: #f5f0e8;
+  --ground: #f1eae0;
+  --sheet: #f1eae0;
+  --line: #cfc3b3;
+  --hairline: #211d1929;
+  --rule: #b5a591;
+  --divider: #8d7c66;
+  --botanical: #5f5243;
+  --botanical-soft: #5f5243;
+  --knot-dark: #5c4e3e;
+  --knot-light: #9a866b;
+  --leaf-blend: luminosity;
+
+  --field: #fdfaf5;
+  --field-line: #85796a;
+  --halo: #8d7c6640;
+
+  --shade: 27 21 15;
+  --hero: #1f1a15;
+  --glass: #24201cb0;
+  --glass-deep: #24201cd0;
+  --farewell: #f0e2d2;
+  --dusk: 245 231 215;
+
+  --seal:
+    radial-gradient(ellipse at 38% 22%, #fff8ec8c, transparent 58%),
+    linear-gradient(150deg, transparent 45%, #4a3a2830),
+    url("/images/stone.webp") 0 0/480px, #c9bca8;
+  --seal-blend: normal, normal, soft-light, normal;
+  --seal-text: #211d19;
+  --seal-accent: #473c31;
+  --seal-hint: #211d19;
+  --envelope-flap: #efe7da;
+  --envelope-fold: #eae1d2;
+  --envelope-left: #e0d5c4;
+  --envelope-right: #d9cdbb;
+  --lining: #2a2622;
+  --flap-back: #2a2622;
+  --pen: #231f1b;
+  --cast: #3f322366;
+  --crease: #4a3b2b52;
+  --grain: 0.62;
+  --wax: url("/images/wax-sand.webp");
+
+  --date:
+    radial-gradient(ellipse at 34% 18%, #fff8ec99, transparent 60%),
+    linear-gradient(155deg, transparent 45%, #4a3a282b),
+    url("/images/stone.webp") 0 0/480px, #cfc3b0;
+  --date-blend: normal, normal, soft-light, normal;
+  --date-leaves: none;
+  --date-text: #1f1b17;
+  --date-label: #443a30;
+  --date-accent: #443a30;
+  --metal: #1f1b18;
+  --metal-lit: #3a332d;
+  --metal-text: #f3ebde;
+  --metal-edge: 0 6px 14px #3a2c1c40;
+  --card: linear-gradient(#35302b, #1e1b18 50%, #2c2824 50%, #171412);
+  --card-text: #f1e8da;
+  --card-press: none;
+  --card-edge: inset 0 1px #ffffff2b, 0 1px 1px #0005, 0 12px 22px #3a2c1c59;
+  --card-split: #000c;
+  --card-split-light: #ffffff21;
+
+  --letter: linear-gradient(145deg, #d9cdbc, #c4b6a2);
+  --letter-pocket: linear-gradient(90deg, #ded3c3, #cabda9 50%, #e3d9ca);
+  --letter-flap: linear-gradient(#e9e0d3, #d9cdbc);
+  --letter-paper: #f8f3eb;
+}
+
+/* Midnight & Pearl: pearl paper edged in navy on silk, antique gold. */
+[data-theme="midnight"] {
+  --accent: #1c2a4c;
+  --accent-deep: #101a32;
+  --on-accent: #f7f3ec;
+  --gold: #cfae74;
+
+  --ink: #141b2e;
+  --text: #17203a;
+  --soft: #505a72;
+  --paper: #f7f6f5;
+  --ground: #f4f2f0;
+  --sheet: #f4f2f0;
+  --line: #ccccd2;
+  --hairline: #1c2a4c2b;
+  --rule: #b7a583;
+  --divider: #b08c55;
+  --botanical: #7a5d30;
+  --botanical-soft: #465273;
+  --knot-dark: #86663a;
+  --knot-light: #c6a263;
+  --leaf-blend: luminosity;
+  --leaf-filter: grayscale(1);
+
+  --field: #fff;
+  --field-line: #7a8093;
+  --halo: #cfae7457;
+
+  --shade: 6 13 34;
+  --hero: #0b1429;
+  --glass: #0c1428a8;
+  --glass-deep: #0c1428cc;
+  --farewell: #f3e4d8;
+  --dusk: 248 233 220;
+
+  --seal:
+    radial-gradient(ellipse at 50% 40%, #5f7bb045, transparent 60%),
+    radial-gradient(ellipse at 50% 45%, transparent 45%, #02050fa6),
+    url("/images/satin.webp") center/cover, #16233f;
+  --seal-blend: normal, normal, soft-light, normal;
+  --seal-text: #f4f1ec;
+  --seal-accent: #d9bd8a;
+  --seal-hint: #f4f1ec;
+  --envelope-flap: #f6f4f1;
+  --envelope-fold: #f0eeec;
+  --envelope-left: #e7e5e5;
+  --envelope-right: #dedde0;
+  --lining: #1a2747;
+  --flap-back: #1a2747;
+  --pen: #17223e;
+  --cast: #01030b99;
+  --crease: #1d274047;
+  --grain: 0.55;
+  --wax: url("/images/wax-midnight.webp");
+
+  --date:
+    radial-gradient(ellipse 80% 60% at 50% 32%, #4a669e59, transparent 70%),
+    radial-gradient(ellipse at 50% 45%, transparent 45%, #02050fb3),
+    url("/images/satin.webp") center/cover, #131f3b;
+  --date-blend: normal, normal, soft-light, normal;
+  --date-leaves: none;
+  --date-text: #f5f2ee;
+  --date-label: #d9bd8a;
+  --date-accent: #d9d5d2;
+  --metal: linear-gradient(102deg, #a98550, #dcc08c 36%, #b8945c 64%, #d0b078);
+  --metal-hover: brightness(1.07);
+  --metal-text: #101a32;
+  --metal-edge: inset 0 1px #fff0cf80, 0 5px 14px #02050f99;
+  --card:
+    linear-gradient(115deg, #f3e4e433, #dfe9f566 40%, #f4ead64d 70%, #dde4f333),
+    linear-gradient(#fbfaf8, #dfdfe4 50%, #f8f6f4 50%, #e8e7ea);
+  --card-text: #17223f;
+  --card-press: 0 1px #fff;
+  --card-edge:
+    inset 0 0 0 1px #ffffffb0, 0 0 0 1px #b8945c66, 0 10px 24px #02050fa6;
+  --card-split: #24304f8c;
+  --card-split-light: #fff;
+
+  --letter: linear-gradient(145deg, #24345b, #14203d);
+  --letter-pocket: linear-gradient(90deg, #22325a, #182545 50%, #263761);
+  --letter-flap: linear-gradient(#2f4270, #203054);
+  --letter-paper: #fbfaf8;
+}
+
+/* The date itself is set in champagne foil. */
+[data-theme="burgundy"] #wedding .moment > time {
+  color: transparent;
+  background: linear-gradient(
+    100deg,
+    #f0d8ab,
+    #fff3dc 40%,
+    #efd5a6 72%,
+    #f9e9c9
+  );
+  background-clip: text;
+}
+/* The small headings around it. */
+#wedding :is(h2.label, .count .label) {
+  color: var(--date-label);
+}

@@ -8,13 +8,13 @@ html:has(.first-edition) {
 /* The controls rest on the photograph itself: no bar, and smoked glass behind
    the languages so they read over bright leaves and dark paper alike. */
 .first-edition .language {
-  background: #1f1c118c;
+  background: var(--glass);
   color: #fffdf6;
   box-shadow: inset 0 0 0 1px #fff8e63d;
   backdrop-filter: blur(10px) saturate(1.2);
 }
 .first-edition .language:hover {
-  background: #1f1c11b3;
+  background: var(--glass-deep);
 }
 .first-edition .language [aria-current="false"] {
   color: #f1ebdccc;
@@ -28,7 +28,7 @@ html:has(.first-edition) {
   z-index: -1;
   inset: 0 0 auto;
   height: 140px;
-  background: linear-gradient(#14110a80, transparent);
+  background: linear-gradient(rgb(var(--shade, 20 17 10) / 50.2%), transparent);
 }
 @media (min-width: 681px) and (max-width: 980px) and (orientation: portrait) {
   .first-edition header {
@@ -66,8 +66,8 @@ html:lang(te) .first-edition .original-welcome {
   min-height: 100dvh;
   scroll-margin-top: env(safe-area-inset-top);
   padding: clamp(42px, 8svh, 120px) 5vw;
-  background: #fcf5eb;
-  color: #251d18;
+  background: var(--ground);
+  color: var(--text);
 }
 .first-edition :is(#invitation, #rsvp, .drawer nav)::before,
 .first-edition :is(#invitation, .drawer nav)::after {
@@ -115,7 +115,7 @@ html:lang(te) .first-edition .original-welcome {
 }
 .jasmine-pair em {
   display: block;
-  color: #57592f;
+  color: var(--botanical);
   font: italic 500 1.13em/1.2 var(--serif);
   margin: 0.32em auto 0.42em;
 }
@@ -335,9 +335,98 @@ html:lang(te) .jasmine-pair em {
 /* A still record needs another sign that the music is on. */
 @media (prefers-reduced-motion: reduce) {
   .first-edition .music.vinyl[data-playing="true"] {
-    outline: 2px solid #b98f4e;
+    outline: 2px solid var(--gold);
     outline-offset: 2px;
   }
+}
+/* The theme button wears the colours in use. Its panel hangs below it. */
+.theme-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px #fff8e63d;
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.swatch {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px #0000001f,
+    0 0 0 1.5px #ecd9b4;
+}
+.theme-panel {
+  display: none;
+  position: absolute;
+  inset: var(--y) auto auto clamp(12px, var(--x) - 128px, 100vw - 268px);
+  width: 256px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 14px;
+  color: #fffaf1;
+  background: var(--glass-deep);
+  box-shadow:
+    inset 0 0 0 1px #fff8e633,
+    0 14px 34px #0000004d;
+  backdrop-filter: blur(18px) saturate(1.2);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease,
+    overlay 0.28s allow-discrete,
+    display 0.28s allow-discrete;
+}
+.theme-panel:popover-open {
+  display: grid;
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .theme-panel:popover-open {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.theme-panel button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 16px;
+}
+.theme-panel [aria-pressed="true"] {
+  background: #fff8e621;
+}
+@media (hover: hover) {
+  .theme-panel button:hover {
+    background: #fff8e617;
+  }
+}
+/* One theme melts into the next. The page and the open panel fade by name: some
+   browsers enlarge the page after fading the whole screen at once. */
+:root[data-changing] {
+  view-transition-name: none;
+}
+[data-changing] body {
+  view-transition-name: page;
+}
+[data-changing] .theme-panel:popover-open {
+  view-transition-name: theme-panel;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.7s;
+  animation-timing-function: ease-in-out;
 }
 /* The menu opens as a circle. The dialog behind the paper is its gold rim;
    reveal.ts moves both. */
@@ -345,7 +434,7 @@ html:lang(te) .jasmine-pair em {
   height: 100%;
   max-height: none;
   overflow: hidden;
-  background: #faf5ed;
+  background: var(--sheet);
 }
 .drawer-sheet {
   height: 100%;
@@ -450,7 +539,7 @@ html:lang(te) .jasmine-pair em {
 .first-edition :is(#story summary, .celebration-venue .btn, #wedding .btn) {
   min-height: 50px;
   padding: 10px 22px;
-  color: #fffaf1;
+  color: var(--on-accent);
   background: var(--accent);
   box-shadow: 0 3px 7px #3927111c;
   filter: none;
@@ -473,7 +562,7 @@ html:lang(te) .jasmine-pair em {
 .story-envelope {
   position: absolute;
   inset: 0;
-  background: linear-gradient(145deg, #e5d9c5, #d5c1a3);
+  background: var(--letter);
   padding: clamp(12px, 3vw, 54px) 6% 0;
   transform: translateY(101%);
   transition: transform 0.42s ease-in;
@@ -485,7 +574,8 @@ html:lang(te) .jasmine-pair em {
 .story-sheet {
   position: relative;
   height: 100%;
-  background: #fffaf1 url(/images/paper.webp) center/cover;
+  background: var(--letter-paper) url(/images/paper.webp) center/cover;
+  background-blend-mode: var(--leaf-blend);
   box-shadow:
     0 2px 18px #60492336,
     inset 0 1px #fff;
@@ -504,14 +594,14 @@ html:lang(te) .jasmine-pair em {
   inset: auto 0 0;
   height: 19%;
   z-index: 1;
-  background: linear-gradient(90deg, #e9dac2, #d6c3a6 50%, #efdfc6);
+  background: var(--letter-pocket);
   clip-path: polygon(0 0, 50% 76%, 100% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
 .story-envelope:after {
   height: 7%;
   clip-path: polygon(0 100%, 50% 0, 100% 100%);
-  background: linear-gradient(#f3e6d2, #e7d6bb);
+  background: var(--letter-flap);
 }
 .story-sheet button {
   position: absolute;
@@ -523,6 +613,13 @@ html:lang(te) .jasmine-pair em {
   display: grid;
   place-items: center;
   color: var(--accent);
+}
+/* On the left of a wide page, clear of the menu button that follows it. */
+@media (min-width: 981px) {
+  .story-sheet button {
+    right: auto;
+    left: 3px;
+  }
 }
 .letter-copy {
   height: 100%;
@@ -585,18 +682,17 @@ html:lang(te) .jasmine-pair em {
   }
 }
 .first-edition #wedding .btn {
-  color: #302e20;
-  background: #ead3a9;
-  box-shadow:
-    inset 0 0 0 1px #f5e2bf,
-    0 3px 8px #15140638;
+  color: var(--metal-text);
+  background: var(--metal);
+  box-shadow: var(--metal-edge);
 }
 @media (hover: hover) {
   .first-edition :is(#story summary, .celebration-venue .btn):hover {
-    background: #292e21;
+    background: var(--accent-deep);
   }
   .first-edition #wedding .btn:hover {
-    background: #debe86;
+    filter: var(--metal-hover);
+    background-color: var(--metal-lit);
   }
 }
 .first-edition
@@ -637,6 +733,7 @@ html:lang(te) .jasmine-pair em {
 .first-edition #wedding .count {
   --card-width: min(18vw, 15svh, 148px);
   --card-height: calc(var(--card-width) * 1.1);
+  --card-radius: calc(var(--card-width) * 0.055);
   max-width: calc(var(--card-width) * 5);
 }
 /* The cards shrink on a phone held sideways, but their names cannot. */
@@ -653,34 +750,30 @@ html:lang(te) .jasmine-pair em {
   border: 0;
 }
 .first-edition #wedding .press-card {
-  --paper-face: linear-gradient(#fffaf0, #eee6d7 50%, #fffaf0 50%, #f5eedf);
   position: relative;
   width: var(--card-width);
   height: var(--card-height);
   margin: auto;
-  border-radius: calc(var(--card-width) * 0.055);
-  color: #36392e;
-  background: var(--paper-face);
+  border-radius: var(--card-radius);
+  color: var(--card-text);
+  background: var(--card);
   font-size: calc(var(--card-width) * 0.61);
   line-height: var(--card-height);
   letter-spacing: -0.045em;
-  text-shadow: 0 1px #fff;
-  box-shadow:
-    0 1px 0 #cfc5af,
-    0 3px 0 #afa58f,
-    0 5px 6px #171a1466,
-    0 12px 18px #12140c38;
+  text-shadow: var(--card-press);
+  box-shadow: var(--card-edge);
 }
 .first-edition #wedding .press-card[data-length="3"] {
   font-size: calc(var(--card-width) * 0.43);
 }
+/* The crease lies over the turning halves and stops inside the card's edges. */
 .press-card::after {
   content: "";
   position: absolute;
-  inset: 50% 0 auto;
+  inset: 50% 1px auto;
   height: 1px;
-  background: #372c2080;
-  box-shadow: 0 1px #fff8;
+  background: var(--card-split);
+  box-shadow: 0 1px var(--card-split-light);
 }
 .press-turn {
   display: none;
@@ -690,51 +783,75 @@ html:lang(te) .jasmine-pair em {
     display: block;
     position: absolute;
     inset: 0;
+    /* A half grows wider as it swings forward. Keep it within the card. */
+    overflow: hidden;
     border-radius: inherit;
     font-style: normal;
     perspective: calc(var(--card-width) * 4);
     animation: press-clear 560ms step-end forwards;
   }
+  /* The halves overlap by a pixel. Otherwise a second line shows beside the
+     crease on screens where the middle falls between two pixels. */
   .press-turn i {
     position: absolute;
-    inset: 50% 0 0;
+    inset: calc(50% - 1px) 0 0;
     overflow: hidden;
     border-bottom-left-radius: inherit;
     border-bottom-right-radius: inherit;
     font-style: normal;
-    transform-origin: top;
+    transform-origin: 50% 1px;
+    /* Drawn alike, so that the halves of a number stay in line. */
+    will-change: transform;
   }
   .press-turn i::before {
     content: attr(data-number);
     position: absolute;
-    inset: -100% 0 0;
-    background: var(--paper-face);
+    inset: auto 0 0;
+    height: var(--card-height);
+    border-radius: var(--card-radius);
+    background: var(--card);
+    box-shadow: var(--card-edge);
   }
   .press-turn .press-front {
-    inset: 0 0 50%;
+    inset: 0 0 calc(50% - 1px);
     border-radius: inherit;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
-    transform-origin: bottom;
+    transform-origin: 50% calc(100% - 1px);
     animation: press-fall 240ms cubic-bezier(0.44, 0, 0.8, 0.52) forwards;
   }
   .press-turn .press-front::before {
-    inset: 0 0 -100%;
+    inset: 0 0 auto;
   }
   .press-turn .press-back {
     animation: press-land 320ms 240ms both;
   }
 }
+/* Each half fades while it stands on edge, where it would look like a line. */
 @keyframes press-fall {
+  55% {
+    opacity: 1;
+  }
+  90%,
+  to {
+    opacity: 0;
+  }
   to {
     transform: rotateX(-90deg);
-    filter: brightness(0.74);
+    filter: brightness(0.8);
   }
 }
 @keyframes press-land {
   from {
     transform: rotateX(90deg);
-    filter: brightness(0.78);
+    filter: brightness(0.84);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0;
+  }
+  34% {
+    opacity: 1;
   }
   68%,
   to {
@@ -802,12 +919,22 @@ html:lang(te) .jasmine-pair em {
   .first-edition .headline {
     width: 100%;
     font-size: clamp(72px, 10.5vw, 118px);
-    text-shadow: 0 1px 10px #19150450;
+    text-shadow: 0 1px 10px rgb(var(--shade, 25 21 4) / 31.4%);
   }
   .first-edition #home:after {
     background:
-      linear-gradient(180deg, transparent 40%, #15130598 80%, #151305de),
-      linear-gradient(55deg, #11100280 12%, #17110438 43%, transparent 60%);
+      linear-gradient(
+        180deg,
+        transparent 40%,
+        rgb(var(--shade, 21 19 5) / 59.6%) 80%,
+        rgb(var(--shade, 21 19 5) / 87.1%)
+      ),
+      linear-gradient(
+        55deg,
+        rgb(var(--shade, 17 16 2) / 50.2%) 12%,
+        rgb(var(--shade, 23 17 4) / 22%) 43%,
+        transparent 60%
+      );
   }
 }
 
@@ -851,7 +978,7 @@ html:lang(te) .jasmine-pair em {
   padding: 0;
 }
 .first-edition #couple .label {
-  color: #5b593d;
+  color: var(--botanical-soft);
   font-size: clamp(13px, 0.85vw, 15px);
 }
 .first-edition #couple h3 {
@@ -868,7 +995,7 @@ html:lang(te) .jasmine-pair em {
   content: "";
   display: block;
   width: clamp(38px, 5vw, 78px);
-  border-top: 1px solid #ae915b;
+  border-top: 1px solid var(--divider);
   margin-top: clamp(18px, 2vw, 34px);
 }
 .first-edition #couple figure:last-child figcaption:after {
@@ -925,11 +1052,16 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
       linear-gradient(
         180deg,
         transparent 34%,
-        #15130510 48%,
-        #15130598 80%,
-        #151305de
+        rgb(var(--shade, 21 19 5) / 6.3%) 48%,
+        rgb(var(--shade, 21 19 5) / 59.6%) 80%,
+        rgb(var(--shade, 21 19 5) / 87.1%)
       ),
-      linear-gradient(55deg, #11100299 12%, #17110440 43%, transparent 60%);
+      linear-gradient(
+        55deg,
+        rgb(var(--shade, 17 16 2) / 60%) 12%,
+        rgb(var(--shade, 23 17 4) / 25.1%) 43%,
+        transparent 60%
+      );
   }
   .first-edition .headline time {
     gap: 0.85em;
@@ -952,11 +1084,15 @@ html:lang(te) .first-edition #couple figcaption p:last-child {
   .first-edition .farewell > div {
     padding: 12vw 4vw;
     width: 52%;
-    color: #211710;
+    color: var(--text);
   }
   .first-edition .farewell:after {
     display: block;
-    background: linear-gradient(90deg, transparent 20%, #fae9d6ce 73%);
+    background: linear-gradient(
+      90deg,
+      transparent 20%,
+      rgb(var(--dusk) / 80.8%) 73%
+    );
   }
   /* Narrow lines keep the words on the sky, clear of the couple. */
   .first-edition .farewell h2 {
@@ -1005,7 +1141,7 @@ html:lang(te) .first-edition #story .letter-copy p {
 }
 .first-edition #wedding .arrival {
   margin: 14px auto 0;
-  color: #f1dfbd;
+  color: var(--date-accent);
 }
 .first-edition .travel summary {
   display: flex;
@@ -1074,6 +1210,7 @@ html:lang(te) .first-edition #story .letter-copy p {
   background: url("/images/paper.webp") left top / 310% auto no-repeat;
   mask-image: radial-gradient(ellipse at 0 0, black 26%, transparent 73%);
   mix-blend-mode: multiply;
+  filter: var(--leaf-filter);
   opacity: 0.78;
 }
 .first-edition :is(#story, #venue) article::before {
@@ -1095,7 +1232,7 @@ html:lang(te) .first-edition #story .letter-copy p {
   }
 }
 .first-edition .travel details:last-of-type {
-  border-block-end: 1px solid #b9a489;
+  border-block-end: 1px solid var(--rule);
 }
 .first-edition .travel details a {
   display: inline-flex;

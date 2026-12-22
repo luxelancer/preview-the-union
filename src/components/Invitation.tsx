@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import { invitation as i } from "@/config/demo";
-import type { Language } from "@/config/types";
+import type { Language, Theme } from "@/config/types";
+import { changeTheme } from "@/lib/theme";
 import { format, time } from "@/lib/dates";
 import { Picture, Icon } from "./shared";
 import { Controls } from "./Controls";
@@ -45,9 +46,9 @@ function FamilyPair({ l }: { l: Language }) {
       >
         <defs>
           <linearGradient id="knot-gold" x2="1" y2=".55">
-            <stop stopColor="#8d632d" />
-            <stop offset=".46" stopColor="#bd8c3d" />
-            <stop offset="1" stopColor="#916122" />
+            <stop style={{ stopColor: "var(--knot-dark)" }} />
+            <stop offset=".46" style={{ stopColor: "var(--knot-light)" }} />
+            <stop offset="1" style={{ stopColor: "var(--knot-dark)" }} />
           </linearGradient>
         </defs>
         <g stroke="url(#knot-gold)" strokeWidth="1.3" strokeLinecap="round">
@@ -67,14 +68,17 @@ function FamilyPair({ l }: { l: Language }) {
 
 export function Invitation({
   initial,
+  look,
   cover,
 }: {
   initial: Language;
+  look: Theme;
   cover: boolean;
 }) {
   const guest = useGuest();
   useInvitationMotion();
   const [l, setLanguage] = useState(initial),
+    [theme, setTheme] = useState(look),
     [reading, setReading] = useState(false);
   const en = l === "en",
     t = (english: string, telugu: string) => (en ? english : telugu);
@@ -324,11 +328,25 @@ export function Invitation({
     document.cookie =
       "union-lang=" + next + "; Max-Age=31536000; Path=/; SameSite=Lax";
   }
+  function switchTheme(next: Theme) {
+    changeTheme(next, () => setTheme(next));
+    const url = new URL(location.href);
+    url.searchParams.set("theme", next);
+    history.replaceState(null, "", url);
+    document.cookie =
+      "union-theme=" + next + "; Max-Age=31536000; Path=/; SameSite=Lax";
+  }
   return (
-    <div className={"first-edition " + i.accent}>
-      <Controls l={l} switchLanguage={switchLanguage} menu={menu} />
+    <div className="first-edition">
+      <Controls
+        l={l}
+        switchLanguage={switchLanguage}
+        theme={theme}
+        switchTheme={switchTheme}
+        menu={menu}
+      />
       <main>
-        <Opening l={l} cover={cover} guest={guest} />
+        <Opening l={l} cover={cover} guest={guest} theme={theme} />
         <section className="paper" id="invitation">
           <div className="fold">
             <h2>{i.blessing[l]}</h2>

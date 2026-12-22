@@ -113,15 +113,9 @@
       animation: mark-stop 0.5s var(--silk);
     }
     .first-edition #events li.entered:not(:last-child):after {
-      content: "";
-      position: absolute;
-      top: 18px;
-      left: calc(-6vw - 1px);
-      width: 1px;
-      height: calc(100% + 30px);
-      background: var(--accent);
-      transform-origin: top;
-      animation: trace-height 0.8s ease-in-out;
+      background: linear-gradient(var(--accent), var(--accent)) no-repeat
+        var(--line);
+      animation: trace-line 0.8s ease-in-out;
     }
   }
   @media (min-width: 681px) {
@@ -246,9 +240,9 @@
     opacity: 0.3;
   }
 }
-@keyframes trace-height {
+@keyframes trace-line {
   from {
-    transform: scaleY(0);
+    background-size: 100% 0;
   }
 }
 @keyframes trace-width {

@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { invitation as i } from "@/config/demo";
-import type { Language } from "@/config/types";
+import type { Language, Theme } from "@/config/types";
+import { EnvelopePaper } from "./EnvelopePaper";
+import { Seal } from "./Seal";
 
 // Sent on the tap itself, so that the music may start with it.
 export const envelopeOpened = "envelope-opened";
@@ -16,11 +18,15 @@ async function play(home: HTMLElement) {
   const find = (name: string) => home.querySelector<HTMLElement>(name)!;
   const envelope = find(".envelope"),
     print = find(".opening-photo"),
-    flap = find(".flap");
+    // Only one of the two shapes is on show.
+    flap = [...home.querySelectorAll(".flap")].find(
+      (part) => part.getClientRects().length,
+    )!;
   const page = home.getBoundingClientRect(),
     box = envelope.getBoundingClientRect();
   const width = box.width * 0.82,
-    height = box.height * 1.2;
+    // Behind a tall envelope a slightly shorter print keeps the faces large.
+    height = box.height * (box.height > box.width ? 1.05 : 1.2);
   const scale = Math.max(width / page.width, height / page.height);
   // Keep the faces in the crop: upper part of a tall page, right of a wide one.
   const wide = page.width > page.height;
@@ -95,7 +101,9 @@ async function play(home: HTMLElement) {
     ],
     820,
   );
-  for (const part of envelope.querySelectorAll(":scope > :not(.wax)"))
+  for (const part of envelope.querySelectorAll(
+    ".envelope-paper svg, .addressee",
+  ))
     part.animate(
       [{ opacity: 1 }, { opacity: 0, translate: `0 ${box.height * 0.4}px` }],
       {
@@ -116,39 +124,15 @@ async function play(home: HTMLElement) {
   );
 }
 
-// The couple's monogram for A and R, or their initials, pressed into the seal.
-function Seal() {
-  const [bride, groom] = [i.bride.name.en[0], i.groom.name.en[0]];
-  return (
-    <span className="wax" aria-hidden="true">
-      {bride + groom === "AR" ? <span className="cypher" /> : bride + groom}
-    </span>
-  );
-}
-
-const sheet = {
-  viewBox: "0 0 360 270",
-  preserveAspectRatio: "none",
-  "aria-hidden": true,
-} as const;
-// One panel of paper: its colour, the fall of light, then the grain.
-function Paper({ d, light }: { d: string; light?: string }) {
-  return (
-    <>
-      <path d={d} />
-      {light && <path d={d} fill={`url(#${light})`} />}
-      <path className="grain" d={d} fill="url(#grain)" />
-    </>
-  );
-}
-
 export function Envelope({
   l,
   guest,
+  theme,
   onOpen,
 }: {
   l: Language;
   guest: string;
+  theme: Theme;
   onOpen: () => void;
 }) {
   const busy = useRef(false);
@@ -158,6 +142,7 @@ export function Envelope({
     // button submits this form, which loads the opened invitation instead.
     <form className="envelope-scene" suppressHydrationWarning>
       <input type="hidden" name="lang" value={l} />
+      {i.show.themes && <input type="hidden" name="theme" value={theme} />}
       <script
         dangerouslySetInnerHTML={{
           // Keeps the guest's name when tapped before the page is ready.
@@ -200,47 +185,8 @@ export function Envelope({
           delete home.dataset.print;
         }}
       >
-        <svg className="lining" {...sheet}>
-          <Paper d="M0 0H360V270H0Z" />
-        </svg>
-        <svg className="pocket" {...sheet}>
-          <defs>
-            <pattern
-              id="grain"
-              width="220"
-              height="220"
-              patternUnits="userSpaceOnUse"
-            >
-              <image href="/images/paper-grain.webp" width="220" height="220" />
-            </pattern>
-            <linearGradient id="fold-light" x2="0" y2="1">
-              <stop stopColor="#fff" stopOpacity=".5" />
-              <stop offset=".45" stopColor="#fff" stopOpacity="0" />
-              <stop offset="1" stopColor="#7a5a34" stopOpacity=".13" />
-            </linearGradient>
-            <linearGradient id="side-light">
-              <stop stopColor="#fff" stopOpacity=".28" />
-              <stop offset=".5" stopColor="#6b4c2a" stopOpacity=".12" />
-              <stop offset="1" stopColor="#6b4c2a" stopOpacity=".02" />
-            </linearGradient>
-          </defs>
-          <g className="side">
-            <Paper d="M0 0 180 156V270H0Z" light="side-light" />
-          </g>
-          <g className="side right">
-            <Paper d="M360 0 180 156V270H360Z" light="side-light" />
-          </g>
-          <g className="fold">
-            <Paper
-              d="M0 270 164 131Q180 119 196 131L360 270Z"
-              light="fold-light"
-            />
-          </g>
-        </svg>
-        <svg className="flap" {...sheet} viewBox="0 0 360 162">
-          <Paper d="M0 0H360L198 147Q180 162 162 147Z" light="fold-light" />
-          <path className="rule" d="M20 7H340L194 139Q180 151 166 139Z" />
-        </svg>
+        <EnvelopePaper shape="wide" theme={theme} />
+        <EnvelopePaper shape="tall" theme={theme} />
         <Seal />
         <span
           className={guest.length > 26 ? "addressee long" : "addressee"}

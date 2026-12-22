@@ -1,3 +1,5 @@
+import { gold } from "@/lib/theme";
+
 // Opens the menu as a circle growing from its button, with a gold rim on the
 // edge, and closes it by playing the same movement backwards.
 const ease = "cubic-bezier(0.62, 0.04, 0.28, 1)";
@@ -27,7 +29,7 @@ function build(dialog: HTMLDialogElement) {
   return [
     grow(sheet, 0),
     // The dialog turns gold while it moves, and shows only beyond the paper.
-    grow(dialog, rim, "#dfbb80"),
+    grow(dialog, rim, gold()),
     dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: time,
       easing: "ease-out",

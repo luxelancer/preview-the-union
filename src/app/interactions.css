@@ -2,7 +2,7 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 dialog::backdrop {
-  background: #1816088c;
+  background: rgb(var(--shade, 24 22 8) / 54.9%);
 }
 dialog.drawer {
   margin-left: auto;
@@ -18,7 +18,7 @@ dialog.drawer {
 }
 .drawer nav a {
   display: block;
-  border-bottom: 1px solid #17171725;
+  border-bottom: 1px solid var(--hairline);
   padding: 12px 0;
   font: 400 28px/1.25 var(--serif);
   transition: padding 0.2s;
@@ -48,7 +48,7 @@ dialog.lightbox[open] {
   justify-content: center;
 }
 dialog.lightbox {
-  background: #131310f5;
+  background: rgb(var(--shade, 19 19 16) / 96.1%);
   color: #fff;
 }
 .lightbox .viewer {

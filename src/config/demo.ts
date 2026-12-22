@@ -34,7 +34,7 @@ export const invitation: Invitation = {
   slug: "ananya-rishi",
   mode: "demo",
   language: "en",
-  accent: "olive",
+  theme: "olive",
   opening: true,
   travel: {
     arrival: t(
@@ -152,11 +152,7 @@ export const invitation: Invitation = {
   gallery: [
     image("portrait", "Ananya and Rishi, forehead to forehead", "ఒకరి చెంత ఒకరు"),
     image("hands", "The couple holding hands", "చేయి చేయి కలిపిన జంట"),
-    image(
-      "steps",
-      "Laughter on the steps",
-      "మెట్లపై కబుర్లు చెప్పుకుంటున్న జంట",
-    ),
+    image("steps", "Laughter on the steps", "మెట్లపై కబుర్లు చెప్పుకుంటున్న జంట"),
     image("arcade", "A walk across the courtyard", "ప్రాంగణంలో కలిసి నడుస్తూ"),
     image("glance", "Ananya looking back at Rishi", "రిషి వైపు తిరిగి చూస్తున్న అనన్య"),
     image("veranda", "Coffee on the veranda", "వరండాలో ఇద్దరూ కాఫీ తాగుతూ"),
@@ -212,6 +208,7 @@ export const invitation: Invitation = {
     music: true,
     rsvp: true,
     sampleLabel: true,
+    themes: true,
   },
   seo: {
     title: t("Ananya & Rishi · The Union", "అనన్య & రిషి · ది యూనియన్"),

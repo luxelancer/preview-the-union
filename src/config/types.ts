@@ -1,5 +1,7 @@
 export type Language = "en" | "te";
 export type Copy = Record<Language, string>;
+// Add a theme here, in themes.ts, themes.css and stationery.tsx.
+export type Theme = "olive" | "burgundy" | "sand" | "midnight";
 export type Photo = {
   src: string;
   alt: Copy;
@@ -23,7 +25,8 @@ export type Invitation = {
   slug: string;
   mode: "demo" | "production";
   language: Language;
-  accent: "olive" | "wine";
+  // The colours and materials of the whole invitation.
+  theme: Theme;
   bride: Person;
   groom: Person;
   hero: Photo;
@@ -76,6 +79,8 @@ export type Invitation = {
     music: boolean;
     rsvp: boolean;
     sampleLabel: boolean;
+    // A button for trying every theme, and links that name one. For a demo only.
+    themes: boolean;
   };
   seo: {
     title: Copy;

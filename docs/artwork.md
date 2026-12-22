@@ -11,3 +11,7 @@ A black-and-white copy of `story.webp`, converted with Sharp and given slightly 
 ## public/images/record-label.webp
 
 A square black-and-white crop of `portrait.webp`, 256 px, for the label of the music record. Replace it with a close crop of the couple's faces, centred, and keep `music.label` pointing to it.
+
+## Theme materials
+
+`wax-olive.webp`, `wax-burgundy.webp`, `wax-sand.webp` and `wax-midnight.webp` are the seals, 480 px, without letters. The couple's initials, in Cormorant Garamond, are drawn over them by `src/lib/relief.ts`. `emboss.webp` is the burgundy envelope's paper and `linen.webp` the sand envelope's. `satin.webp`, `velvet.webp` and `stone.webp` lie behind the envelope and the wedding date. All are generated from layered noise and lit from the upper left, not photographed.

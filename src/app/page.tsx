@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { invitation as i } from "@/config/demo";
 import { validate } from "@/lib/check";
+import { language, theme } from "@/lib/preferences";
 import { Invitation } from "@/components/Invitation";
 validate(i);
-async function language() {
-  const preferred = (await headers()).get("x-union-language");
-  return preferred === "en" || preferred === "te" ? preferred : i.language;
-}
 export async function generateMetadata(): Promise<Metadata> {
   const l = await language(),
     s = i.seo;
@@ -37,10 +33,11 @@ export default async function Page({
 }: {
   searchParams: Promise<{ cover?: string }>;
 }) {
-  const [l, p] = await Promise.all([language(), searchParams]);
+  const [l, look, p] = await Promise.all([language(), theme(), searchParams]);
   return (
     <Invitation
       initial={l}
+      look={look}
       cover={p.cover === undefined ? i.opening : p.cover === "1"}
     />
   );

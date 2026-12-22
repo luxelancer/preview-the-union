@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { invitation as i } from "@/config/demo";
-import type { Language } from "@/config/types";
+import type { Language, Theme } from "@/config/types";
 import { format } from "@/lib/dates";
 import { flushSync } from "react-dom";
 import { Picture, Icon } from "./shared";
@@ -10,8 +10,10 @@ export function Opening({
   l,
   cover,
   guest,
+  theme,
 }: {
   guest: string;
+  theme: Theme;
   l: Language;
   cover: boolean;
 }) {
@@ -34,6 +36,7 @@ export function Opening({
         <Envelope
           l={l}
           guest={guest}
+          theme={theme}
           onOpen={() => {
             // Rest on the opening photograph, even when the address names a
             // section, as it does after using the menu and reloading.

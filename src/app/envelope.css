@@ -6,17 +6,22 @@
   transform-origin: 0 0;
 }
 .first-edition #home.sealed {
-  --envelope: min(92vw, 78svh, 760px);
-  --envelope-shape: 4 / 3;
+  /* Wide on a laptop, as large as the names and the hint leave room for. */
+  --envelope: min(84vw, (75svh - 90px - var(--taller, 0px)) * 1.6, 1240px);
+  --envelope-height: calc(var(--envelope) / 1.6);
   display: grid;
   place-items: center;
   min-height: 100vh;
   min-height: 100dvh;
   padding: 60px 4vw 28px;
-  background:
-    radial-gradient(ellipse at 50% 42%, #fff2d61f, transparent 62%),
-    linear-gradient(#0000000f, #00000030), var(--accent);
+  color: var(--seal-text);
+  background: var(--seal);
+  background-blend-mode: var(--seal-blend);
   text-align: center;
+}
+/* Telugu lines stand taller, so the envelope leaves them more room. */
+html:lang(te) #home.sealed {
+  --taller: 14px;
 }
 .first-edition #home.sealed:after {
   content: none;
@@ -36,8 +41,12 @@
 .sealed[data-print] .opening-photo {
   visibility: visible;
 }
+.greeting {
+  width: fit-content;
+  margin: auto;
+}
 .greeting .label {
-  color: #ead3a9;
+  color: var(--seal-accent);
   font-size: clamp(13px, 1vw, 17px);
 }
 .greeting h1 {
@@ -57,16 +66,23 @@
   position: relative;
   display: block;
   width: var(--envelope);
-  aspect-ratio: var(--envelope-shape);
+  height: var(--envelope-height);
   margin: auto;
-  color: #39281d;
+  color: var(--pen);
 }
 .first-edition .envelope:active {
   transform: none;
 }
 .envelope:focus-visible {
-  outline: 2px solid #ead3a9;
+  outline: 2px solid var(--seal-accent);
   outline-offset: 10px;
+}
+/* Each shape has its own drawing. */
+.envelope-paper {
+  display: contents;
+}
+.envelope-paper.tall {
+  display: none;
 }
 .envelope svg {
   position: absolute;
@@ -77,38 +93,47 @@
   overflow: visible;
 }
 .envelope .grain {
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--grain-blend);
+  opacity: var(--grain);
+}
+.envelope .linen {
+  mix-blend-mode: soft-light;
 }
 .envelope .lining {
   z-index: -3;
-  fill: #d9c4a0;
-  filter: drop-shadow(0 18px 22px #0f110a66);
+  fill: var(--lining);
+  filter: drop-shadow(0 18px 22px var(--cast));
 }
 .envelope .side {
-  fill: #f3e8d5;
+  fill: var(--envelope-left);
 }
 .envelope .side.right {
-  fill: #efe2cc;
+  fill: var(--envelope-right);
 }
 .envelope .fold {
-  fill: #faf2e4;
-  filter: drop-shadow(0 -1px 2px #4b341c40);
+  fill: var(--envelope-fold);
+  filter: drop-shadow(0 -1px 2px var(--crease));
 }
 .envelope .flap {
-  height: 60%;
   z-index: 2;
-  fill: #fdf7ec;
-  filter: drop-shadow(0 3px 4px #4b341c47);
+  fill: var(--envelope-flap);
+  filter: drop-shadow(0 3px 4px var(--crease));
   transform-origin: 50% 0;
 }
 .sealed[data-flap] .flap {
   z-index: -3;
-  fill: #e6d4b4;
+}
+/* Once the flap is up, its lining shows instead of its face. */
+.flap .back,
+.sealed[data-flap] .flap .front {
+  display: none;
+}
+.sealed[data-flap] .flap .back {
+  display: inline;
+  fill: var(--flap-back);
 }
 .envelope .rule {
   fill: none;
-  stroke: #b8965a;
-  stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 .envelope .pocket {
@@ -118,56 +143,30 @@
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: 56%;
-  display: grid;
-  place-items: center;
-  width: 21%;
+  top: 57%;
+  width: var(--seal-size, 17%);
   aspect-ratio: 1;
-  margin: -10.5% 0 0 -10.5%;
-  border-radius: 48% 53% 49% 46%;
-  color: #f8ddb4;
-  font: 400 calc(var(--envelope) * 0.075) / 1 var(--serif);
-  background: radial-gradient(
-    ellipse at 42% 25%,
-    #9f4742,
-    #822a31 49%,
-    #601d28 75%,
-    #ac6351 91%
-  );
-  box-shadow:
-    0 3px 6px #2c0d1080,
-    inset 0 1px 2px #f0a58a80;
+  translate: -50% -50%;
+  background:
+    var(--letters, none) center/contain no-repeat,
+    var(--wax) center/contain no-repeat;
+  filter: drop-shadow(0 1px 1px #0006) drop-shadow(0 5px 6px #0000005c);
   transition: scale 0.3s;
-}
-.envelope .wax:after {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  border: 1px solid #440f1599;
-  box-shadow:
-    inset 1px 2px 2px #430b0f99,
-    0 1px 1px #ffc69099;
-}
-.envelope .cypher {
-  width: 66%;
-  height: 66%;
-  background: url("/cypher.svg") center/contain no-repeat;
 }
 .envelope .addressee {
   position: absolute;
   z-index: 3;
-  inset: 70% 12% 4%;
+  inset: 71% 14% 5%;
   display: grid;
   place-content: center;
-  font: italic 500 calc(var(--envelope) * 0.068) / 1.08 var(--serif);
+  font: italic 500 calc(var(--envelope) * 0.05) / 1.08 var(--serif);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .open-hint {
   width: fit-content;
   margin: clamp(18px, 2.8svh, 34px) auto 0;
-  color: #fff8ea;
+  color: var(--seal-hint);
 }
 .first-edition .open-hint {
   font-size: clamp(13px, 1vw, 17px);
@@ -179,28 +178,67 @@
   }
 }
 .envelope .addressee.long {
-  font-size: calc(var(--envelope) * 0.054);
+  font-size: calc(var(--envelope) * 0.042);
 }
 html:lang(te) .envelope .addressee {
   font-style: normal;
   font-weight: 400;
-  font-size: calc(var(--envelope) * 0.056);
+  font-size: calc(var(--envelope) * 0.044);
   line-height: 1.4;
 }
 html:lang(te) .envelope .addressee.long {
-  font-size: calc(var(--envelope) * 0.046);
+  font-size: calc(var(--envelope) * 0.036);
 }
-@media (max-width: 680px) and (orientation: portrait), (max-width: 519px) {
+/* Tall on an upright phone or tablet. It takes the height that is left, within
+   the shapes its drawing suits. */
+@media (max-aspect-ratio: 4/5), (max-width: 519px) and (min-height: 521px) {
   .first-edition #home.sealed {
-    --envelope: min(94vw, 62svh);
-    --envelope-shape: 1 / 0.92;
-    padding: calc(76px + env(safe-area-inset-top)) 3vw 20px;
+    --room: calc(88svh - 150px - var(--taller, 0px) - env(safe-area-inset-top));
+    --envelope: min(94vw, var(--room) / 1.15);
+    --envelope-height: min(var(--room), var(--envelope) * 1.4);
+    padding: calc(clamp(66px, 9svh, 84px) + env(safe-area-inset-top)) 3vw
+      clamp(10px, 2svh, 24px);
+  }
+  .greeting h1 {
+    margin-bottom: clamp(14px, 3svh, 32px);
+  }
+  .open-hint {
+    margin-top: clamp(12px, 2.6svh, 28px);
+  }
+  .envelope-paper.wide {
+    display: none;
+  }
+  .envelope-paper.tall {
+    display: contents;
+  }
+  .envelope .wax {
+    --seal-size: 27%;
+    top: 46%;
+  }
+  .envelope .addressee {
+    inset: 63% 11% 5%;
+    font-size: calc(var(--envelope) * 0.08);
+  }
+  .envelope .addressee.long {
+    font-size: calc(var(--envelope) * 0.066);
+  }
+  html:lang(te) .envelope .addressee {
+    font-size: calc(var(--envelope) * 0.066);
+  }
+  html:lang(te) .envelope .addressee.long {
+    font-size: calc(var(--envelope) * 0.054);
+  }
+}
+@media (max-aspect-ratio: 4/5) and (min-width: 520px) {
+  .first-edition #home.sealed {
+    --room: calc(88svh - 195px - var(--taller, 0px) * 1.6);
+    --envelope: min(86vw, var(--room) / 1.28, 860px);
   }
 }
 /* Beside each other when a phone is held sideways. */
 @media (max-height: 520px) and (orientation: landscape) {
   .first-edition #home.sealed {
-    --envelope: min(44vw, 84svh);
+    --envelope: min(52vw, 87vw - 246px, (100svh - 80px) * 1.6);
     padding: 64px 4vw 16px;
   }
   .envelope-scene {
@@ -208,14 +246,21 @@ html:lang(te) .envelope .addressee.long {
     grid-template-columns: auto auto;
     grid-template-rows: 1fr 1fr;
     align-items: center;
-    gap: 0 6vw;
+    gap: 0 5vw;
   }
   .greeting {
     align-self: end;
+    margin-block: 0;
   }
   .greeting h1 {
     margin: 4px 0 0;
-    font-size: min(6vw, 40px);
+    font-size: min(5.4vw, 40px);
+  }
+  .greeting .label:lang(en) {
+    letter-spacing: 0.1em;
+  }
+  .envelope .addressee {
+    font-size: calc(var(--envelope) * 0.06);
   }
   .envelope {
     grid-area: 1 / 2 / 3 / 3;

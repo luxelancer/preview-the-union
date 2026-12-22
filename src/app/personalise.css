@@ -12,7 +12,7 @@
   line-height: 1.1;
   text-transform: none;
   margin: 28px 0;
-  color: #692e3c;
+  color: var(--accent);
 }
 .maker input,
 .maker select {
@@ -20,11 +20,11 @@
   width: 100%;
   padding: 12px;
   margin: 8px 0 18px;
-  border: 1px solid #b9a489;
-  background: #fff9f2;
+  border: 1px solid var(--rule);
+  background: var(--field);
 }
 .maker button.btn {
-  background: #692e3c;
+  background: var(--accent);
   margin: 20px auto;
 }
 .maker a {

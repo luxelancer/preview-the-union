@@ -1,6 +1,6 @@
 import type { Viewport } from "next";
-import { headers } from "next/headers";
-import { invitation as i } from "@/config/demo";
+import { language, theme } from "@/lib/preferences";
+import { themes } from "@/config/themes";
 import "@fontsource/cormorant-garamond/latin-400.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/bodoni-moda/latin-400.css";
@@ -12,18 +12,17 @@ import "./globals.css";
 import "./first.css";
 import "./envelope.css";
 import "./motion.css";
-export const viewport: Viewport = {
-  viewportFit: "cover",
-  themeColor: "#f5f3ee",
-};
+export async function generateViewport(): Promise<Viewport> {
+  return { viewportFit: "cover", themeColor: themes[await theme()].bar };
+}
 export default async function Root({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const l = (await headers()).get("x-union-language");
+  const [l, look] = await Promise.all([language(), theme()]);
   return (
-    <html lang={l === "te" || l === "en" ? l : i.language}>
+    <html lang={l} data-theme={look}>
       <body>{children}</body>
     </html>
   );

@@ -1,23 +1,13 @@
+@import "./themes.css";
 @import "./personalise.css";
 @import "./editorial.css";
 @import "./interactions.css";
 :root {
-  --ink: #171717;
-  --ivory: #f5f3ee;
-  --paper: #faf8f4;
-  --line: #d5d2cc;
-  --olive: #393d31;
   --serif: "Cormorant Garamond", NTR, serif;
   --display: "Bodoni Moda", NTR, serif;
   --sans: "Jost Variable", NTR, sans-serif;
   --edge: clamp(24px, 4.5vw, 112px);
   --space: clamp(56px, 6vw, 136px);
-}
-.olive {
-  --accent: var(--olive);
-}
-.wine {
-  --accent: #6e2534;
 }
 * {
   box-sizing: border-box;
@@ -137,7 +127,7 @@ svg {
   flex: none;
 }
 .paper {
-  background: #fcf5eb;
+  background: var(--ground);
 }
 .photo {
   object-fit: cover;
@@ -261,8 +251,11 @@ header > * {
 .hamburger[data-over="paper"] {
   color: var(--ink);
 }
+.hamburger[data-over="date"] {
+  color: var(--date-text);
+}
 .hamburger[data-over="paper"] svg {
-  filter: drop-shadow(0 0 3px #fff8ebb3);
+  filter: drop-shadow(0 0 3px var(--ground));
 }
 /* A fine dark edge keeps the lines clear on pale silk and at a photo's rim. */
 .hamburger[data-over="photo"] svg {
@@ -293,7 +286,7 @@ header > * {
   display: flex;
   align-items: center;
   padding: clamp(108px, 8.5vw, 192px) 0 clamp(100px, 7.6vw, 160px) 8vw;
-  background: #292914;
+  background: var(--hero);
   color: #fffdf6;
   text-align: left;
   overflow: hidden;
@@ -307,8 +300,8 @@ header > * {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #100f0748, transparent 56%),
-    linear-gradient(180deg, #16120930, transparent 24%);
+    linear-gradient(90deg, rgb(var(--shade, 16 15 7) / 28.2%), transparent 56%),
+    linear-gradient(180deg, rgb(var(--shade, 22 18 9) / 18.8%), transparent 24%);
 }
 .headline {
   font-size: clamp(62px, min(7vw, 13svh), 174px);
@@ -424,7 +417,11 @@ html:lang(te) .headline .label {
     font-size: 7.9vw;
   }
   #home:after {
-    background: linear-gradient(90deg, #15130688, transparent 62%);
+    background: linear-gradient(
+      90deg,
+      rgb(var(--shade, 21 19 6) / 53.3%),
+      transparent 62%
+    );
   }
 }
 @media (max-width: 680px) {
@@ -475,16 +472,21 @@ html:lang(te) .headline .label {
       linear-gradient(
         180deg,
         transparent 26%,
-        #15130528 42%,
-        #151305b8 79%,
-        #151305dc
+        rgb(var(--shade, 21 19 5) / 15.7%) 42%,
+        rgb(var(--shade, 21 19 5) / 72.2%) 79%,
+        rgb(var(--shade, 21 19 5) / 86.3%)
       ),
-      linear-gradient(55deg, #111002ab 12%, #17110455 43%, transparent 60%);
+      linear-gradient(
+        55deg,
+        rgb(var(--shade, 17 16 2) / 67.1%) 12%,
+        rgb(var(--shade, 23 17 4) / 33.3%) 43%,
+        transparent 60%
+      );
   }
   .headline {
     font-size: clamp(48px, 13.8vw, 78px);
     width: 100%;
-    text-shadow: 0 1px 10px #19150450;
+    text-shadow: 0 1px 10px rgb(var(--shade, 25 21 4) / 31.4%);
   }
   .headline .label {
     font-size: clamp(11px, 2.95vw, 15px);
@@ -540,7 +542,11 @@ html:lang(te) .headline .label {
     align-items: center;
   }
   #home:after {
-    background: linear-gradient(90deg, #15130599, transparent 60%);
+    background: linear-gradient(
+      90deg,
+      rgb(var(--shade, 21 19 5) / 60%),
+      transparent 60%
+    );
   }
   #home .photo {
     object-position: 52% 24%;

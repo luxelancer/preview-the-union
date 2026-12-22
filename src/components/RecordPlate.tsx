@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { gold, onThemeChange } from "@/lib/theme";
 
 const turn = 2 * Math.PI;
 const period = 7000; // One revolution, in milliseconds.
@@ -82,7 +83,7 @@ const label = (size: number, print: ImageBitmap) =>
     g.fillStyle = "#f7ead4";
     g.fillRect(-52, -52, 104, 104);
     g.restore();
-    g.strokeStyle = "#dfbb80";
+    g.strokeStyle = gold();
     g.lineWidth = 1.6;
     disc(g, 52);
     g.stroke();
@@ -114,7 +115,8 @@ export function RecordPlate({
       frame = 0,
       wanted = false,
       visible = true,
-      gone = false;
+      gone = false,
+      spindle = gold();
 
     const draw = () => {
       if (!still) return;
@@ -128,7 +130,7 @@ export function RecordPlate({
         g.drawImage(turning, -half, -half);
         g.setTransform(1, 0, 0, 1, half, half);
       } else g.translate(half, half);
-      g.fillStyle = "#c79f62";
+      g.fillStyle = spindle;
       g.beginPath();
       g.arc(0, 0, half * 0.04, 0, turn);
       g.fill();
@@ -172,6 +174,10 @@ export function RecordPlate({
     };
     const box = new ResizeObserver(resize);
     box.observe(el);
+    const settled = onThemeChange(() => {
+      spindle = gold();
+      resize();
+    });
     const seen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
@@ -192,6 +198,7 @@ export function RecordPlate({
       gone = true;
       cancelAnimationFrame(frame);
       box.disconnect();
+      settled();
       seen.disconnect();
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);

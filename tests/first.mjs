@@ -47,6 +47,11 @@ try {
           envelope.top < box(".utilities").bottom &&
             envelope.right > box(".utilities").left &&
             "envelope under controls",
+          // Tall on upright screens, wide on the others.
+          envelope.height > envelope.width !== innerHeight > innerWidth &&
+            "envelope shape",
+          Math.max(envelope.width / innerWidth, envelope.height / innerHeight) <
+            0.42 && "envelope small",
           name.scrollHeight > name.clientHeight + 1 && "name spills",
         ].filter(Boolean);
       });
@@ -64,8 +69,8 @@ try {
       issues.push([l, "sealed", v.id, v.nodes.map((n) => n.target)]);
     for (const hidden of ["#invitation", "#rsvp", "#keepsake", ".hamburger"])
       assert.equal(await p.locator(hidden).isVisible(), false, hidden);
-    // Language, music, envelope: nothing else can be reached by keyboard.
-    for (let press = 0; press < 3; press++) await p.keyboard.press("Tab");
+    // Language, theme, music, envelope: nothing else can be reached by keyboard.
+    for (let press = 0; press < 4; press++) await p.keyboard.press("Tab");
     assert.ok(await p.locator(".envelope:focus").count());
     await p.keyboard.press("Enter");
     await p.waitForSelector("#home.inside h1:focus");
@@ -120,6 +125,34 @@ try {
         );
       if (Math.abs(fold - height) > 1)
         issues.push([l, width, "opening height", fold, height]);
+      // The timeline runs from the first dot to the last and no further.
+      const rails = await p.locator("#events li").evaluateAll((items) =>
+        items.map((item) => {
+          const dot = getComputedStyle(item, "::before"),
+            rail = getComputedStyle(item, "::after");
+          const top = item.getBoundingClientRect().top;
+          return {
+            dot: top + parseFloat(dot.top),
+            size: parseFloat(dot.height),
+            from: top + parseFloat(rail.top),
+            to:
+              rail.content === "none"
+                ? null
+                : top + parseFloat(rail.top) + parseFloat(rail.height),
+          };
+        }),
+      );
+      rails.forEach((rail, j) => {
+        const next = rails[j + 1];
+        if (width > 680 || !next ? rail.to !== null : !rail.to)
+          issues.push([l, width, "timeline", j]);
+        else if (
+          rail.to &&
+          (Math.abs(rail.from - rail.dot - rail.size) > 1 ||
+            Math.abs(rail.to - next.dot) > 1)
+        )
+          issues.push([l, width, "timeline gap", j, rail, next.dot]);
+      });
       const couple = p.locator("#couple");
       const [left, right] = await couple
         .locator(".portrait")
@@ -276,7 +309,7 @@ try {
     );
     for (const [id, over] of [
       ["invitation", "paper"],
-      ["wedding", "dark"],
+      ["wedding", "date"],
       ["rsvp", "paper"],
       ["home", "dark"],
     ]) {

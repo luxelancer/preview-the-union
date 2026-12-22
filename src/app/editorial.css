@@ -12,7 +12,7 @@
   margin: 24px 0 0;
 }
 .travel details {
-  border-block-start: 1px solid #b9a489;
+  border-block-start: 1px solid var(--rule);
 }
 .travel summary {
   padding: 12px 0;
@@ -173,19 +173,20 @@
 }
 .address {
   font-size: 0.9em;
-  color: #585649;
+  color: var(--soft);
   text-wrap: balance;
 }
 #wedding {
-  background: var(--accent);
-  color: #fffaf1;
+  background: var(--date);
+  background-blend-mode: var(--date-blend);
+  color: var(--date-text);
   padding: var(--space) var(--edge);
   position: relative;
   isolation: isolate;
 }
 #wedding:before {
   content: "";
-  background: url("/images/paper.webp") center/cover;
+  background: var(--date-leaves);
   position: absolute;
   inset: 0;
   mix-blend-mode: multiply;
@@ -218,12 +219,8 @@
   flex-wrap: wrap;
   margin-top: 28px;
 }
-#wedding .btn {
-  background: var(--ivory);
-  color: var(--accent);
-}
 #wedding .btn:focus-visible {
-  outline-color: white;
+  outline-color: var(--date-text);
 }
 .count {
   display: flex;
@@ -313,7 +310,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #928571;
+  border: 1px solid var(--field-line);
   gap: 12px;
   min-height: 54px;
   padding: 10px;
@@ -336,7 +333,7 @@
   width: 100%;
   padding: 10px;
   background: #fff5;
-  border: 1px solid #857a68;
+  border: 1px solid var(--field-line);
   border-radius: 2px;
   resize: vertical;
   min-height: 48px;
@@ -354,10 +351,10 @@
 }
 #rsvp :is(input, select, textarea):focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px #c79f6252;
+  box-shadow: 0 0 0 4px var(--halo);
 }
 #rsvp :is(input:not([type="radio"]), select, textarea):focus {
-  background: #fffdf8;
+  background: var(--field);
 }
 #rsvp input[type="radio"] {
   border-radius: 50%;
@@ -372,7 +369,7 @@
 .farewell {
   isolation: isolate;
   padding: 7vw 5vw 7vw 50%;
-  background: #f7e6d4;
+  background: var(--farewell);
 }
 .farewell .photo {
   z-index: -2;
@@ -382,7 +379,11 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, transparent 32%, #fae9d680 72%);
+  background: linear-gradient(
+    90deg,
+    transparent 32%,
+    rgb(var(--dusk) / 50.2%) 72%
+  );
 }
 .farewell h2 {
   font-size: clamp(42px, 4vw, 84px);
@@ -477,9 +478,8 @@ footer a:hover,
   #events ol {
     display: block;
     text-align: left;
-    border-left: 1px solid var(--line);
     margin-left: 5px;
-    padding-left: 6vw;
+    padding-left: calc(6vw + 1px);
   }
   #events li {
     display: flex;
@@ -497,6 +497,16 @@ footer a:hover,
     height: 9px;
     border-radius: 100%;
     background: var(--accent);
+  }
+  /* From this dot to the next, so that nothing runs past the first or last. */
+  #events li:not(:last-child):after {
+    content: "";
+    position: absolute;
+    top: 23px;
+    left: calc(-6vw - 1px);
+    width: 1px;
+    height: calc(100% + 21px);
+    background: var(--line);
   }
   .event-image {
     width: 30%;

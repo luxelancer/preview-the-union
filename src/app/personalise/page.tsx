@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { invitation as i } from "@/config/demo";
+import { themeNames, themes } from "@/config/themes";
 export default function Personalise() {
   const [url, set] = useState(""),
     [status, note] = useState("");
@@ -16,6 +17,8 @@ export default function Personalise() {
           const data = new FormData(e.currentTarget);
           const link = new URL("/", location.origin);
           link.searchParams.set("lang", String(data.get("language")));
+          if (i.show.themes)
+            link.searchParams.set("theme", String(data.get("theme")));
           link.hash =
             "to=" + encodeURIComponent(String(data.get("guest")).trim());
           set(link.href);
@@ -42,6 +45,18 @@ export default function Personalise() {
             <option value="te">తెలుగు</option>
           </select>
         </label>
+        {i.show.themes && (
+          <label>
+            Theme
+            <select name="theme" defaultValue={i.theme}>
+              {themeNames.map((name) => (
+                <option key={name} value={name}>
+                  {themes[name].name.en}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <p>
           The name is visible to anyone with the link. Use a greeting the family
           is comfortable sharing.

@@ -137,7 +137,7 @@ try {
   const thumbnail = p.locator(".album button").first();
   await thumbnail.click();
   await p.keyboard.press("ArrowRight");
-  assert.match(await p.locator(".paging").innerText(), /2 \/ 3/);
+  assert.match(await p.locator(".paging").innerText(), /2 \/ 6/);
   await p.locator(".lightbox").evaluate((el) => {
     for (const [type, x] of [
       ["touchstart", 200],
@@ -154,7 +154,7 @@ try {
     }
   });
   await p.waitForFunction(() =>
-    document.querySelector(".paging")?.textContent.includes("3 / 3"),
+    document.querySelector(".paging")?.textContent.includes("3 / 6"),
   );
   await p.keyboard.press("Escape");
   assert.equal(await p.locator(".lightbox").isVisible(), false);

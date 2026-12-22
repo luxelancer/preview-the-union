@@ -9,6 +9,7 @@ import {
 } from "react";
 import { getImageProps } from "next/image";
 import type { Language } from "@/config/types";
+import { gold, onThemeChange } from "@/lib/theme";
 import { Icon } from "./shared";
 
 export type WeaveHandle = {
@@ -26,6 +27,7 @@ function paintWeave(
   base: ImageBitmap,
   overlay: ImageBitmap,
   t: number,
+  edge: string,
 ) {
   const smooth = (x: number) => {
     x = Math.max(0, Math.min(1, x));
@@ -42,7 +44,7 @@ function paintWeave(
   cover(base, 0, 0);
   ctx.translate(240, 160);
   ctx.rotate(-0.52);
-  ctx.fillStyle = "#dfbb80";
+  ctx.fillStyle = edge;
   for (let i = -5; i <= 5; i++) {
     const enter = smooth((t - 0.022 * (i + 5)) / 0.37);
     const exit = smooth((t - 0.65 - 0.014 * (5 - i)) / 0.21);
@@ -118,10 +120,12 @@ export function DiagonalWeave({
       visible = false,
       held = false,
       loading = false,
-      gone = false;
+      gone = false,
+      edge = gold();
 
     const draw = () => {
-      if (images && el.width) paintWeave(ctx, ...images, elapsed / durationMs);
+      if (images && el.width)
+        paintWeave(ctx, ...images, elapsed / durationMs, edge);
     };
     const tick = (now: number) => {
       elapsed += now - last;
@@ -196,12 +200,19 @@ export function DiagonalWeave({
       sync();
     };
     const resize = new ResizeObserver(() => {
-      const ratio = Math.min(devicePixelRatio, 1536 / Math.max(1, stage.clientWidth));
+      const ratio = Math.min(
+        devicePixelRatio,
+        1536 / Math.max(1, stage.clientWidth),
+      );
       el.width = Math.round(stage.clientWidth * ratio);
       el.height = Math.round(stage.clientHeight * ratio);
       draw();
     });
     resize.observe(stage);
+    const settled = onThemeChange(() => {
+      edge = gold();
+      draw();
+    });
     const near = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !loading) start();
@@ -227,6 +238,7 @@ export function DiagonalWeave({
       images = undefined;
       cancelAnimationFrame(frame);
       resize.disconnect();
+      settled();
       near.disconnect();
       seen.disconnect();
       reduced.removeEventListener("change", calm);

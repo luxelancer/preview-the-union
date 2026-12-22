@@ -1,3 +1,7 @@
+import sharp from "sharp";
+import { capitals } from "../src/lib/capitals";
+import { sealInitials } from "../src/lib/initials";
+import { raisedInitials } from "../src/lib/relief";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -117,4 +121,35 @@ test("demo API refuses storage, live API requires a matching persistence receipt
   persisted = true;
   assert.equal((await accept(request(), live)).status, 204);
   assert.equal(mock.mock.calls.length, 2);
+});
+
+test("raises any two initials from the wax", async () => {
+  const { bride, groom } = i;
+  const names = [bride.name.en, groom.name.en];
+  try {
+    bride.name.en = " élodie";
+    groom.name.en = "Waqar";
+    assert.equal(sealInitials(), "EW");
+    bride.name.en = "అనన్య";
+    assert.equal(sealInitials(), null);
+  } finally {
+    [bride.name.en, groom.name.en] = names;
+  }
+  assert.equal(Object.keys(capitals).length, 26);
+  // Letters of every width stay inside the ring around them.
+  for (const pair of ["WM", "IJ", "QQ"]) {
+    const { data, info } = await sharp(await raisedInitials(pair[0], pair[1]))
+      .extractChannel("alpha")
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let reach = 0;
+    data.forEach((alpha, k) => {
+      if (alpha > 90)
+        reach = Math.max(
+          reach,
+          Math.hypot((k % info.width) - 240, Math.floor(k / info.width) - 240),
+        );
+    });
+    assert.ok(reach > 70 && reach < 156, pair + " reaches " + reach);
+  }
 });

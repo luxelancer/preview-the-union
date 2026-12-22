@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { Language } from "@/config/types";
+import type { Language, Theme } from "@/config/types";
 import { invitation as i } from "@/config/demo";
 import { Icon } from "./shared";
 import { RecordPlate } from "./RecordPlate";
+import { ThemePicker } from "./ThemePicker";
 import { closeMenu, openMenu } from "./reveal";
 import { envelopeOpened } from "./Envelope";
 
@@ -104,7 +105,8 @@ function Music({
 }
 // What the menu button may cross besides paper.
 const backdrops = {
-  dark: "#home, #wedding",
+  dark: "#home",
+  date: "#wedding",
   photo: ".weave, #venue .scene, .portrait, .album button, .event-image",
 };
 // Tells the button what is behind it, so that its lines stay clear.
@@ -127,7 +129,9 @@ function followPage(button: HTMLButtonElement) {
       ? "photo"
       : crosses(backdrops.dark)
         ? "dark"
-        : "paper";
+        : crosses(backdrops.date)
+          ? "date"
+          : "paper";
   };
   const queue = () => {
     frame ||= requestAnimationFrame(look);
@@ -150,10 +154,14 @@ function followPage(button: HTMLButtonElement) {
 export function Controls({
   l,
   switchLanguage,
+  theme,
+  switchTheme,
   menu,
 }: {
   l: Language;
   switchLanguage: () => void;
+  theme: Theme;
+  switchTheme: (theme: Theme) => void;
   menu: [string, string][];
 }) {
   const nav = useRef<HTMLDialogElement>(null);
@@ -204,6 +212,9 @@ export function Controls({
           <span id="switch-description" hidden>
             {en ? "Switch to Telugu" : "ఆంగ్లంలో చూడండి"}
           </span>
+          {i.show.themes && (
+            <ThemePicker l={l} theme={theme} choose={switchTheme} />
+          )}
           {i.show.music && i.music && (
             <Music src={i.music.src} label={i.music.label} l={l} />
           )}
