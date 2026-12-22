@@ -1,0 +1,120 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { invitation as i } from "../src/config/demo";
+import { validate } from "../src/lib/check";
+import { remaining, format, time, calendar } from "../src/lib/dates";
+import { accept, validReply } from "../src/lib/responses";
+test("local date, time and countdown across the wedding boundary", () => {
+  assert.equal(format(i.wedding, i.zone, "en"), "16 February 2027");
+  assert.equal(time(i.wedding, i.zone, "en"), "8:45 AM");
+  assert.equal(time(i.wedding, i.zone, "te"), "ఉదయం 8:45");
+  const ms = Date.parse(i.wedding);
+  assert.deepEqual(remaining(i.wedding, i.zone, ms - 90061000), [1, 1, 1, 1]);
+  assert.equal(remaining(i.wedding, i.zone, ms), "today");
+  assert.equal(
+    remaining(i.wedding, i.zone, Date.parse("2027-02-16T18:29:59Z")),
+    "today",
+  );
+  assert.equal(
+    remaining(i.wedding, i.zone, Date.parse("2027-02-16T18:30:00Z")),
+    "past",
+  );
+});
+test("calendar produces folded UTF-8 lines and UTC start/end", () => {
+  for (const l of ["en", "te"] as const) {
+    const body = calendar(i, l);
+    assert.match(body, /DTSTART:20270216T031500Z/);
+    assert.match(body, /DTEND:20270216T051500Z/);
+    assert.ok(body.replaceAll("\r\n ", "").includes(i.venue.name[l]));
+    assert.ok(
+      body.split("\r\n").every((line) => Buffer.byteLength(line) <= 75),
+    );
+  }
+});
+test("both full and minimal configurations are valid", () => {
+  validate(i);
+  const other = {
+    ...i,
+    events: [],
+    gallery: undefined,
+    music: undefined,
+    story: undefined,
+    rsvp: undefined,
+    mode: "production" as const,
+  };
+  validate(other);
+  assert.throws(() => validate({ ...i, wedding: "2027-02-16T08:45:00" }));
+  assert.throws(() => validate({ ...i, zone: "invalid" }));
+  assert.throws(() => validate({ ...i, arrival: "2027-02-16T09:00:00+05:30" }));
+  assert.match(calendar(i, "en"), /Please be seated by 8:15 AM/);
+  assert.match(calendar(i, "en"), /Main Lawns/);
+  assert.throws(() =>
+    validate({ ...i, venue: { ...i.venue, map: "javascript:void(0)" } }),
+  );
+});
+test("local files are present", () => {
+  JSON.stringify(i, (key, v) => {
+    if (key === "src") assert.ok(existsSync("public" + v), v);
+    return v;
+  });
+});
+const data = {
+  name: " Guest ",
+  message: "",
+  choice: true,
+  count: 2,
+  requestId: "ab75c326-e1ce-4a45-a92b-a9a838550ec6",
+};
+test("rejects invalid counts, empty names and long messages", () => {
+  assert.equal(validReply(data, 6)?.name, "Guest");
+  for (const fields of [
+    { name: " " },
+    { count: 7 },
+    { count: 1.5 },
+    { count: -1 },
+    { choice: false },
+    { message: "a".repeat(501) },
+  ]) {
+    assert.equal(validReply({ ...data, ...fields }, 6), null);
+  }
+});
+test("demo API refuses storage, live API requires a matching persistence receipt", async (t) => {
+  const body = JSON.stringify({ ...data, invitationId: "another" });
+  const request = (origin = "https://invite.example") =>
+    new Request("https://invite.example/api/rsvp", {
+      method: "POST",
+      headers: {
+        Origin: origin,
+        "content-type": "application/json",
+        "content-length": String(body.length),
+      },
+      body,
+    });
+  assert.equal((await accept(request(), i)).status, 404);
+  const live = { ...i, mode: "production" as const };
+  const old = { ...process.env };
+  t.after(() => {
+    process.env = old;
+  });
+  process.env.SITE_URL = "https://invite.example";
+  process.env.RSVP_ENDPOINT = "https://storage.example";
+  process.env.RSVP_SECRET = "test-only";
+  assert.equal(
+    (await accept(request("https://other.example"), live)).status,
+    403,
+  );
+  let persisted = false;
+  const mock = t.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: string, options: RequestInit) => {
+      assert.equal(JSON.parse(String(options.body)).invitationId, i.id);
+      return Response.json({ persisted, requestId: data.requestId });
+    },
+  );
+  assert.equal((await accept(request(), live)).status, 502);
+  persisted = true;
+  assert.equal((await accept(request(), live)).status, 204);
+  assert.equal(mock.mock.calls.length, 2);
+});

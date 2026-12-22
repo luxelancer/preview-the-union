@@ -1,0 +1,262 @@
+.first-edition {
+  --silk: cubic-bezier(0.2, 0.76, 0.22, 1);
+}
+.orbit {
+  display: block;
+  width: clamp(82px, 8vw, 124px);
+  margin: 0 auto 16px;
+  fill: currentColor;
+}
+.orbit-ring {
+  font: 500 10px var(--sans);
+  letter-spacing: 1.2px;
+  transform-origin: 60px 60px;
+}
+.orbit-initials {
+  font: italic 500 35px var(--serif);
+  letter-spacing: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .first-edition {
+    --unveil: cubic-bezier(0.32, 0.06, 0.18, 1);
+  }
+  /* Match the opening frames while waiting, without hiding links or controls. */
+  .first-edition #home.inside .headline.motion-ready > *,
+  .first-edition #home.inside .headline.motion-ready h1 > * {
+    animation: none;
+    opacity: 0;
+  }
+  .first-edition #invitation h2.motion-ready,
+  .first-edition .jasmine-pair.motion-ready > div,
+  .first-edition #couple figcaption.motion-ready {
+    opacity: 0.24;
+  }
+  .first-edition .motion-ready .gold-knot,
+  .first-edition #couple .portrait.motion-ready .photo,
+  .first-edition #events .motion-ready .event-image,
+  .first-edition #venue .scene.motion-ready .photo {
+    opacity: 0;
+  }
+  .first-edition #home .photo {
+    animation: silk-zoom 2.8s ease-out;
+  }
+  .first-edition #home.inside .headline h1 {
+    animation: none;
+  }
+  .first-edition .headline h1 > * {
+    animation: silk-rise 1.15s var(--unveil) 0.12s backwards;
+  }
+  .first-edition .headline h1 i {
+    animation-delay: 0.38s;
+  }
+  .first-edition .headline h1 span:last-child {
+    animation-delay: 0.56s;
+  }
+  .first-edition #home.inside .headline .label {
+    animation-delay: 0.9s;
+  }
+  .first-edition #home.inside .headline time {
+    animation-delay: 1.05s;
+  }
+
+  .first-edition #invitation h2.entered {
+    animation: ink-sweep 1.8s ease-in-out backwards;
+  }
+  .first-edition .entered .gold-knot {
+    animation: knot-open 1.3s var(--unveil) 0.28s backwards;
+  }
+  .first-edition .jasmine-pair.entered h3,
+  .first-edition .jasmine-pair.entered p {
+    animation: paper-rise 1s var(--unveil) 0.42s backwards;
+  }
+  .first-edition .jasmine-pair.entered p {
+    animation-delay: 0.56s;
+  }
+
+  /* Replace the shared scroll zoom and portrait mask in this edition. */
+  .first-edition #couple .portrait,
+  .first-edition #venue .scene .photo {
+    animation: none;
+  }
+  .first-edition #couple figure:last-child {
+    --lag: 120ms;
+  }
+  .first-edition #couple .portrait.entered .photo,
+  .first-edition #venue .scene.entered .photo {
+    animation:
+      curtain-down 1.25s var(--unveil) var(--lag, 0s) backwards,
+      curtain-settle 1.85s var(--unveil) var(--lag, 0s) backwards;
+  }
+  .first-edition #venue .scene.entered .photo {
+    animation-name: curtain-across, curtain-settle;
+  }
+  .first-edition #couple figcaption.entered > * {
+    animation: paper-rise 1s var(--unveil) var(--lag, 0s) backwards;
+  }
+  .first-edition #couple figcaption.entered:after {
+    transform-origin: left;
+    animation: trace-width 0.7s var(--silk) 0.52s backwards;
+  }
+  .first-edition #couple figure:last-child figcaption:after {
+    transform-origin: right;
+  }
+
+  .first-edition #events li.entered .event-image {
+    animation: curtain-down 1s var(--unveil) var(--lag, 0s) backwards;
+  }
+  .first-edition #events li.entered h3 {
+    animation: paper-rise 0.8s var(--unveil) var(--lag, 0s) backwards;
+  }
+  @media (max-width: 680px) {
+    .first-edition #events li.entered:before {
+      animation: mark-stop 0.5s var(--silk);
+    }
+    .first-edition #events li.entered:not(:last-child):after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: calc(-6vw - 1px);
+      width: 1px;
+      height: calc(100% + 30px);
+      background: var(--accent);
+      transform-origin: top;
+      animation: trace-height 0.8s ease-in-out;
+    }
+  }
+  @media (min-width: 681px) {
+    .first-edition #events li:nth-child(2) {
+      --lag: 0.16s;
+    }
+    .first-edition #events li:nth-child(3) {
+      --lag: 0.32s;
+    }
+    .first-edition #events li:nth-child(4) {
+      --lag: 0.48s;
+    }
+    .first-edition #events li.entered > div:last-child {
+      position: relative;
+    }
+    .first-edition #events li.entered > div:last-child:before,
+    .first-edition #events li.entered:not(:last-child) > div:last-child:after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -13px;
+      background: var(--accent);
+    }
+    .first-edition #events li.entered > div:last-child:before {
+      width: 6px;
+      height: 6px;
+      margin: -2.5px 0 0 -3px;
+      border-radius: 50%;
+      animation: mark-stop 0.45s var(--silk) var(--lag, 0s) backwards;
+    }
+    .first-edition #events li.entered:not(:last-child) > div:last-child:after {
+      width: calc(100% + clamp(16px, 2vw, 44px));
+      height: 1px;
+      opacity: 0.45;
+      transform-origin: left;
+      animation: trace-width 0.38s var(--silk) var(--lag, 0s) backwards;
+    }
+  }
+  /* The tablet layout wraps the celebrations into pairs. */
+  @media (min-width: 681px) and (max-width: 980px) {
+    .first-edition #events li:nth-child(even) > div:last-child:after {
+      display: none;
+    }
+    .first-edition #events li:nth-child(odd) {
+      --lag: 0s;
+    }
+    .first-edition #events li:nth-child(even) {
+      --lag: 0.16s;
+    }
+  }
+  .orbit-ring {
+    animation: signature-turn 36s linear infinite;
+  }
+}
+@keyframes paper-rise {
+  from {
+    opacity: 0.24;
+    transform: translateY(16px);
+  }
+}
+@keyframes silk-zoom {
+  from {
+    scale: 1.035;
+  }
+}
+@keyframes silk-rise {
+  from {
+    transform: translateY(105%);
+    clip-path: inset(-40% -20% 100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    clip-path: inset(-40% -20% -40%);
+    opacity: 1;
+  }
+}
+@keyframes ink-sweep {
+  from {
+    mask-image: linear-gradient(90deg, black 40%, #0004 60%);
+    mask-size: 300% 100%;
+    mask-position: 100% 0;
+  }
+  to {
+    mask-image: linear-gradient(90deg, black 40%, #0004 60%);
+    mask-size: 300% 100%;
+    mask-position: 0 0;
+  }
+}
+@keyframes knot-open {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes curtain-down {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes curtain-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes curtain-settle {
+  from {
+    scale: 1.06;
+  }
+}
+@keyframes mark-stop {
+  from {
+    transform: scale(0.35);
+    opacity: 0.3;
+  }
+}
+@keyframes trace-height {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes trace-width {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes signature-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

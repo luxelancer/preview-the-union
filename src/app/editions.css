@@ -1,0 +1,449 @@
+.heirloom {
+  --accent: #702d3e;
+}
+.sunset {
+  --accent: #543729;
+}
+.postcard {
+  --accent: #233f36;
+}
+body #home.edition {
+  margin: 0;
+  min-height: 100svh;
+  padding: 100px 5vw 66px;
+  display: grid;
+  isolation: isolate;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+body #home.edition:after {
+  content: none;
+}
+.edition .vows {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.edition .vows h1 {
+  font: 400 clamp(70px, 7.2vw, 155px)/0.96 var(--serif);
+  letter-spacing: -0.048em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  margin: 28px auto;
+}
+.edition .vows h1 i {
+  font: italic 500 0.72em/1 var(--serif);
+  display: inline;
+}
+.edition .request {
+  font: italic 500 clamp(23px, 2vw, 42px)/1.2 var(--serif);
+  max-width: 28ch;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+.edition .when {
+  margin: 32px auto 0;
+}
+.edition .when time {
+  display: block;
+  font: 500 clamp(15px, 1.22vw, 24px)/1.45 var(--sans);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.edition .when time span {
+  margin: 0 0.3em;
+}
+.edition .when a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  justify-content: center;
+}
+.edition .when svg {
+  width: 17px;
+}
+.edition-links {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.edition-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 10px;
+  font: 500 clamp(12px, 0.95vw, 18px)/1.35 var(--sans);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  border-bottom: 1px solid;
+}
+.edition-links svg {
+  width: 18px;
+  transition: transform 0.2s;
+}
+.edition-links a:hover svg {
+  transform: translateY(3px);
+}
+.edition .when a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.heirloom header:not(.raised),
+.sunset header:not(.raised) {
+  color: var(--accent);
+  background: none;
+}
+.heirloom .utilities :is(.language, .music) {
+  background: #ede3d7;
+}
+.heirloom #home.edition {
+  background: #fbf4e9 url("/images/paper.webp") center/100% 100%;
+  color: var(--accent);
+  grid-template-columns: 26% 1fr 26%;
+  column-gap: 3%;
+  padding-inline: 4vw;
+}
+.heirloom .arch {
+  position: relative;
+  aspect-ratio: 0.69;
+  border-radius: 50% 50% 0 0 /36% 36% 0 0;
+  overflow: hidden;
+  outline: 1px solid #87524785;
+  outline-offset: 8px;
+}
+.heirloom .arch:last-child img {
+  transform: scaleX(-1);
+}
+.heirloom .vows .sprig {
+  margin: 0 auto 24px;
+}
+.heirloom .vows h1 i {
+  display: block;
+  font-size: 0.55em;
+  margin: 0.14em 0 0.04em;
+}
+.heirloom .vows .label {
+  font-size: clamp(11px, 0.91vw, 18px);
+}
+.heirloom .vows .when {
+  margin-top: 24px;
+}
+.heirloom .vows .edition-links {
+  margin-top: 12px;
+}
+.sunset #home.edition {
+  background: #e9b891;
+  color: #351a10;
+  grid-template-columns: 44% 56%;
+}
+.sunset #home.edition > .photo {
+  object-position: 28% 50%;
+  z-index: -2;
+}
+.sunset #home.edition:before {
+  content: "";
+  inset: 0;
+  position: absolute;
+  background: linear-gradient(90deg, transparent 32%, #ffe7c39c 73%, #f7dbb391);
+  z-index: -1;
+}
+.sunset .vows {
+  grid-column: 2;
+}
+.sunset .vows h1 {
+  font-size: clamp(85px, 10.8vw, 220px);
+  text-align: left;
+  width: fit-content;
+  margin-block: 40px;
+}
+.sunset .vows h1 i {
+  display: inline-block;
+  font-size: 0.49em;
+}
+.sunset .vows h1 {
+  max-width: 3.9em;
+}
+.sunset .vows .request {
+  font:
+    400 clamp(38px, 3.7vw, 72px)/1 Italianno,
+    NTR,
+    cursive;
+}
+.sunset .vows .when {
+  margin-top: 22px;
+}
+.sunset .vows .edition-links {
+  margin-top: 16px;
+}
+.sunset .farewell .photo {
+  object-position: 35% 60%;
+}
+.postcard #home.edition {
+  background: #233f36;
+  color: #fff7e7;
+  grid-template-columns: 50% 46%;
+  gap: 4%;
+  padding-inline: 7vw;
+}
+.postcard #home.edition:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/images/paper.webp") center/cover;
+  mix-blend-mode: multiply;
+  z-index: -1;
+}
+.postcard header:not(.raised) {
+  background: transparent;
+  color: #fff7e7;
+}
+.keepsakes {
+  position: relative;
+  width: 95%;
+  margin: auto;
+}
+.print,
+.snapshot {
+  position: relative;
+  aspect-ratio: 1.08;
+  background: #fff9ef;
+  border: 1.15vw solid #fff9ef;
+  transform: rotate(-6deg);
+  box-shadow: 0 10px 24px #14221d45;
+}
+.snapshot {
+  position: absolute;
+  width: 47%;
+  bottom: -11%;
+  right: -7%;
+  transform: rotate(9deg);
+  aspect-ratio: 1.23;
+  border-width: 0.7vw;
+}
+.postmark {
+  position: absolute;
+  top: -9%;
+  right: -4%;
+  transform: rotate(14deg);
+  border: 1px solid;
+  outline: 1px solid;
+  outline-offset: -6px;
+  border-radius: 50%;
+  width: clamp(92px, 9.4vw, 172px);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: clamp(9px, 0.77vw, 15px);
+  background: #703128;
+  color: #faeada;
+}
+.postmark i {
+  font: 400 3em/1 var(--serif);
+}
+.postcard .vows h1 {
+  font:
+    400 clamp(86px, 10vw, 190px)/0.84 Italianno,
+    NTR,
+    cursive;
+  letter-spacing: -0.01em;
+  margin: 40px auto 26px;
+}
+.postcard .vows h1 i {
+  font-size: 0.46em;
+}
+.postcard .vows .request {
+  font: 400 clamp(18px, 1.45vw, 27px)/1.5 var(--sans);
+  max-width: 34ch;
+}
+.postcard .edition-links a:first-child {
+  background: #fff7e7;
+  color: var(--accent);
+  padding-inline: 20px;
+}
+html:lang(te) .edition .vows h1 {
+  font: 400 6.2vw/1.2 NTR;
+  max-width: none;
+}
+html:lang(te) .edition .vows .request {
+  font: 400 clamp(21px, 1.9vw, 36px)/1.45 NTR;
+}
+html:lang(te) .edition :is(.edition-links a, .when time, .postmark) {
+  letter-spacing: 0;
+  font: 400 19px/1.4 var(--sans);
+}
+html:lang(te) .edition .keepsakes .postmark {
+  font-size: clamp(12px, 1.14vw, 16px);
+  line-height: 1.15;
+  min-width: 86px;
+  white-space: nowrap;
+}
+html:lang(te) .postmark i {
+  font-size: 2.1em;
+}
+@media (max-width: 980px) {
+  .edition-links {
+    gap: 14px;
+  }
+  .edition-links a {
+    letter-spacing: 0.06em;
+  }
+  .heirloom #home.edition {
+    grid-template-columns: 23% 1fr 23%;
+  }
+  .edition .when time {
+    letter-spacing: 0.06em;
+  }
+  .postcard .vows h1 {
+    font-size: 10vw;
+  }
+  .sunset .vows h1 {
+    font-size: 11vw;
+  }
+}
+@media (max-width: 680px) {
+  body #home.edition {
+    padding: 82px 6vw 32px;
+  }
+  .edition .vows h1,
+  html:lang(te) .edition .vows h1 {
+    font-size: 13vw;
+    margin: 16px auto;
+  }
+  html:lang(te) .edition .vows h1 {
+    font-size: 11vw;
+  }
+  .edition .vows .request {
+    font-size: 21px;
+  }
+  .edition .vows .when {
+    margin-top: 19px;
+  }
+  .edition .vows .edition-links {
+    margin-top: 8px;
+    gap: 20px;
+  }
+  .edition .vows .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+  }
+  .heirloom #home.edition {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 7vw;
+    padding-inline: 7vw;
+    align-content: center;
+  }
+  .heirloom .arch {
+    width: min(100%, 24svh);
+    justify-self: end;
+    aspect-ratio: 0.78;
+    outline-offset: 4px;
+  }
+  .heirloom .arch:last-child {
+    grid-area: 1/2;
+    justify-self: start;
+  }
+  .heirloom .vows {
+    grid-column: span 2;
+  }
+  .heirloom .vows h1 i {
+    display: inline;
+    font-size: 0.72em;
+  }
+  .heirloom .vows .sprig {
+    display: none;
+  }
+  .sunset #home.edition {
+    grid-template-columns: 1fr;
+    align-items: end;
+    padding: 0 0 36px;
+    background: #382317;
+    color: #fff8eb;
+  }
+  .sunset header:not(.raised) {
+    color: white;
+  }
+  .sunset #home.edition > .photo {
+    height: 100% !important;
+    object-position: 17% center;
+  }
+  .sunset #home.edition:before {
+    background: linear-gradient(
+      #13090277,
+      transparent 18%,
+      transparent 32%,
+      #1b0d0394 52%,
+      #1b0d03ee 100%
+    );
+  }
+  .sunset header:not(.raised) .wordmark {
+    color: white;
+    text-shadow: 0 1px 5px #211300;
+  }
+  .sunset .vows {
+    grid-column: 1;
+    padding: 41svh 4vw 0;
+  }
+  .sunset .vows h1 {
+    max-width: none;
+    font-size: 14vw;
+  }
+  .sunset .vows .request {
+    font-size: 32px;
+  }
+  .postcard #home.edition {
+    grid-template-columns: 1fr;
+    gap: 50px;
+    align-content: center;
+    padding-top: 110px;
+  }
+  .keepsakes {
+    width: min(76%, 37svh);
+  }
+  .print {
+    border-width: 8px;
+    aspect-ratio: 1.22;
+  }
+  .snapshot {
+    border-width: 5px;
+  }
+  .postmark {
+    width: 76px;
+    right: -13%;
+    font-size: 8px;
+  }
+  .postcard .vows h1 {
+    font-size: 17vw;
+    margin: 24px 0 12px;
+  }
+  .postcard .vows .request {
+    font-size: 16px;
+  }
+  .postcard .vows .edition-links {
+    margin-top: 18px;
+  }
+  .postcard .edition-links a:first-child {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .edition .vows {
+    animation: arrive 0.65s ease-out;
+  }
+  .postcard .snapshot {
+    animation: lay 0.8s ease-out;
+  }
+  @keyframes lay {
+    from {
+      transform: translate(10%, 10%) rotate(16deg);
+      opacity: 0;
+    }
+  }
+}

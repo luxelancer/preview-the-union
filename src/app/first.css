@@ -1,0 +1,765 @@
+.first-edition header {
+  justify-content: flex-end;
+}
+.first-edition .headline time:before {
+  content: "";
+  width: 2.15em;
+  border-top: 1px solid;
+}
+.first-edition .original-welcome {
+  margin: 18px auto 0;
+  font-size: clamp(12px, 1.06vw, 22px);
+  letter-spacing: 0.22em;
+}
+html:lang(te) .first-edition .original-welcome {
+  font: 400 clamp(18px, 1.6vw, 26px)/1.45 NTR;
+  letter-spacing: 0;
+}
+.first-edition #invitation {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 64px);
+  min-height: calc(100dvh - 64px - env(safe-area-inset-top));
+  scroll-margin-top: env(safe-area-inset-top);
+  padding: clamp(42px, 8svh, 120px) 5vw;
+  background: #fcf5eb;
+  color: #251d18;
+}
+.first-edition #invitation::before,
+.first-edition #invitation::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(32vw, 49svh);
+  aspect-ratio: 1;
+  background: url("/images/sculpted-jasmine.webp") center/contain no-repeat;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.first-edition #invitation::before {
+  top: 0;
+  left: 0;
+}
+.first-edition #invitation::after {
+  bottom: 0;
+  right: 0;
+  transform: rotate(180deg);
+}
+.first-edition .fold {
+  width: min(100%, 1440px);
+  min-width: 0;
+}
+.first-edition #invitation h2 {
+  max-width: 75%;
+  margin: auto;
+  font-size: clamp(44px, 5vw, 92px);
+}
+.jasmine-pair {
+  display: grid;
+  grid-template-columns: 1fr 19% 1fr;
+  align-items: center;
+  width: 91%;
+  margin: clamp(42px, 9svh, 130px) auto 0;
+}
+.jasmine-pair h3 {
+  text-transform: uppercase;
+  font: 400 clamp(34px, 5vw, 92px)/1.15 var(--display);
+  letter-spacing: -0.045em;
+}
+.jasmine-pair p {
+  font: 400 clamp(22px, 2.05vw, 38px)/1.23 var(--serif);
+}
+.jasmine-pair em {
+  display: block;
+  color: #57592f;
+  font: italic 500 1.13em/1.2 var(--serif);
+  margin: 0.32em auto 0.42em;
+}
+.gold-knot {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: auto;
+}
+html:lang(te) .first-edition #invitation h2 {
+  font-size: clamp(27px, 3.7vw, 65px);
+}
+html:lang(te) .jasmine-pair p,
+html:lang(te) .jasmine-pair em {
+  font: 400 clamp(21px, 1.9vw, 35px)/1.35 NTR;
+}
+html:lang(te) .jasmine-pair h3 {
+  margin-bottom: 8px;
+}
+html:lang(te) .jasmine-pair em {
+  margin: 0;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .first-edition #invitation {
+    padding: clamp(48px, 10svh, 120px) 4vw;
+  }
+  .first-edition #invitation::before,
+  .first-edition #invitation::after {
+    width: min(49vw, 25svh);
+  }
+  .first-edition #invitation h2 {
+    font-size: clamp(36px, 9.7vw, 55px);
+    max-width: 86%;
+    text-wrap: balance;
+  }
+  .first-edition .original-welcome {
+    margin-top: 12px;
+  }
+  .jasmine-pair {
+    grid-template-columns: 1fr;
+    margin-top: clamp(25px, 5svh, 55px);
+  }
+  .jasmine-pair h3 {
+    font-size: clamp(36px, 10.8vw, 56px);
+  }
+  .jasmine-pair p {
+    font-size: clamp(21px, 5.5vw, 28px);
+  }
+  .jasmine-pair em {
+    margin: 0.16em auto 0.24em;
+  }
+  .gold-knot {
+    width: clamp(82px, 13svh, 132px);
+    margin: 1.3svh auto;
+  }
+  html:lang(te) .first-edition #invitation h2 {
+    font-size: clamp(24px, 6.8vw, 36px);
+  }
+}
+@media (max-height: 650px) {
+  .first-edition #invitation {
+    padding-block: 30px;
+  }
+  .jasmine-pair {
+    margin-top: 18px;
+  }
+  .first-edition .original-welcome {
+    margin-top: 8px;
+  }
+  .gold-knot {
+    max-width: 90px;
+    margin-block: 4px;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .first-edition #invitation::before,
+  .first-edition #invitation::after {
+    width: 32vw;
+  }
+  .first-edition #invitation h2 {
+    font-size: 32px;
+  }
+  .jasmine-pair p {
+    font-size: 20px;
+  }
+  .gold-knot {
+    width: 72px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .first-edition #invitation {
+    padding: 12px 3vw;
+  }
+  .first-edition #invitation h2 {
+    font-size: 35px;
+  }
+  .jasmine-pair h3 {
+    font-size: 32px;
+  }
+  .jasmine-pair p {
+    font-size: 19px;
+  }
+  .jasmine-pair em {
+    margin: 0.1em auto 0.2em;
+  }
+  html:lang(te) .first-edition #invitation h2 {
+    font-size: 22px;
+  }
+  html:lang(te) .jasmine-pair p,
+  html:lang(te) .jasmine-pair em {
+    font-size: 17px;
+  }
+}
+.first-edition #story {
+  scroll-margin-top: env(safe-area-inset-top);
+}
+.first-edition #story article {
+  position: relative;
+  align-self: stretch;
+  align-content: center;
+  max-width: none;
+  overflow: clip;
+}
+.first-edition .story-grid {
+  min-height: min(37vw, 780px);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: 3fr 2fr;
+  gap: clamp(4px, 0.45vw, 10px);
+}
+.first-edition .story-grid .scene {
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.first-edition .story-grid .scene:first-child {
+  grid-column: 1 / -1;
+}
+.first-edition .story-grid .scene:first-child img {
+  object-position: 50% 15%;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
+  .first-edition #story {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+  .first-edition .story-grid {
+    min-height: min(86vw, 570px);
+  }
+  .first-edition #story article {
+    padding: clamp(18px, 4svh, 56px) 7vw;
+  }
+  .first-edition #story h3 {
+    font-size: clamp(28px, 8vw, 52px);
+    margin: 12px 0;
+  }
+}
+@media (max-height: 480px), (max-width: 680px) and (max-height: 720px) {
+  .first-edition #story article {
+    padding: 12px 5vw;
+  }
+  .first-edition #story h3 {
+    font-size: clamp(24px, 7vw, 28px);
+    margin: 6px 0;
+  }
+  .first-edition #story article p:lang(te) {
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  .first-edition #story summary {
+    margin-top: 0;
+  }
+}
+.first-edition #events h2 {
+  margin-bottom: clamp(28px, 3vw, 70px);
+}
+.first-edition #events:has(.celebration-venue) h2 {
+  margin-bottom: 12px;
+}
+.celebration-venue {
+  margin-bottom: clamp(32px, 3vw, 56px);
+}
+.celebration-venue p {
+  font: 400 clamp(24px, 2.4vw, 44px)/1.3 var(--display);
+  letter-spacing: -0.035em;
+  margin-bottom: 18px;
+}
+.celebration-venue p:lang(te) {
+  letter-spacing: normal;
+}
+.first-edition .event-space {
+  margin-top: 8px;
+}
+.first-edition :is(#story summary, .celebration-venue .btn, #wedding .btn) {
+  min-height: 50px;
+  padding: 10px 22px;
+  color: #fffaf1;
+  background: var(--accent);
+  box-shadow: 0 3px 7px #3927111c;
+  filter: none;
+  transition:
+    background-color 180ms,
+    transform 150ms,
+    box-shadow 180ms;
+}
+.first-edition #story .story-letter summary svg {
+  transform: none;
+}
+.story-letter::details-content {
+  position: absolute;
+  inset: 0;
+  transition: content-visibility 0.44s allow-discrete;
+}
+.story-letter:not([open])::details-content {
+  pointer-events: none;
+}
+.story-envelope {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #e5d9c5, #d5c1a3);
+  padding: clamp(12px, 3vw, 54px) 6% 0;
+  transform: translateY(101%);
+  transition: transform 0.42s ease-in;
+}
+.story-letter[open] .story-envelope {
+  transform: translateY(0);
+  transition: transform 0.62s var(--silk);
+}
+.story-sheet {
+  position: relative;
+  height: 100%;
+  background: #fffaf1 url(/images/paper.webp) center/cover;
+  box-shadow:
+    0 2px 18px #60492336,
+    inset 0 1px #fff;
+  padding: 0 8% clamp(40px, 5vw, 90px);
+  transform: translateY(38%);
+  transition: transform 0.32s ease-in;
+}
+.story-letter[open] .story-sheet {
+  transform: translateY(0);
+  transition: transform 0.7s 0.14s var(--silk);
+}
+.story-envelope:before,
+.story-envelope:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 19%;
+  z-index: 1;
+  background: linear-gradient(90deg, #e9dac2, #d6c3a6 50%, #efdfc6);
+  clip-path: polygon(0 0, 50% 76%, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.story-envelope:after {
+  height: 7%;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  background: linear-gradient(#f3e6d2, #e7d6bb);
+}
+.story-sheet button {
+  position: absolute;
+  z-index: 1;
+  right: 3px;
+  top: 3px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.letter-copy {
+  height: 100%;
+  overflow: auto;
+  align-content: center;
+  padding: 32px 0 14px;
+  text-align: center;
+}
+.letter-copy h4 {
+  margin: 0;
+  color: var(--accent);
+}
+.first-edition #story .letter-copy p {
+  font: 400 clamp(20px, 1.7vw, 34px)/1.3 var(--serif);
+  margin: 14px auto 0;
+}
+.story-signature {
+  color: var(--accent);
+  font: 400 clamp(34px, 3vw, 60px)/1 Italianno;
+  margin-top: 18px;
+}
+.story-signature:lang(te) {
+  font: 400 25px/1.4 NTR;
+}
+@media (max-width: 980px) {
+  .story-sheet {
+    padding: 0 6% 12%;
+  }
+  .letter-copy {
+    padding: 18px 0 6px;
+  }
+  .first-edition #story .letter-copy p {
+    font-size: 18px;
+    margin-top: 10px;
+  }
+  .story-signature {
+    margin-top: 10px;
+    font-size: 30px;
+  }
+}
+@media (max-width: 360px), (max-height: 480px) and (max-width: 980px) {
+  .first-edition #story article {
+    padding-block: 32px;
+  }
+  .first-edition #story article:lang(te) {
+    padding-block: 46px;
+  }
+}
+@starting-style {
+  .story-letter[open] .story-envelope {
+    transform: translateY(101%);
+  }
+  .story-letter[open] .story-sheet {
+    transform: translateY(38%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-letter::details-content {
+    transition: none;
+  }
+}
+.first-edition #wedding .btn {
+  color: #302e20;
+  background: #ead3a9;
+  box-shadow:
+    inset 0 0 0 1px #f5e2bf,
+    0 3px 8px #15140638;
+}
+@media (hover: hover) {
+  .first-edition :is(#story summary, .celebration-venue .btn):hover {
+    background: #292e21;
+  }
+  .first-edition #wedding .btn:hover {
+    background: #debe86;
+  }
+}
+.first-edition
+  :is(#story summary, .celebration-venue .btn, #wedding .btn):active {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+@media (max-width: 680px) {
+  .first-edition :is(#story summary, .celebration-venue .btn) {
+    width: 100%;
+  }
+  .first-edition
+    :is(#story summary, .celebration-venue .btn, #wedding .btn):lang(en) {
+    font-size: 13px;
+    letter-spacing: 0.11em;
+  }
+}
+.first-edition #wedding {
+  display: grid;
+  align-items: center;
+  min-height: calc(100vh - 64px);
+  min-height: calc(100dvh - 64px - env(safe-area-inset-top));
+  scroll-margin-top: env(safe-area-inset-top);
+  padding-block: min(var(--space), 7svh);
+}
+.first-edition #wedding .moment > time {
+  margin: 22px auto 28px;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .first-edition #wedding {
+    padding-block: 12px;
+  }
+  .first-edition #wedding .moment > time {
+    margin: 4px auto;
+    font-size: 9svh;
+  }
+  .first-edition #wedding .actions,
+  .first-edition #wedding .count {
+    margin-top: 12px;
+  }
+  .first-edition #wedding .count small {
+    margin-top: 2px;
+  }
+}
+.first-edition #wedding .count {
+  --card-width: min(18vw, 15svh, 148px);
+  --card-height: calc(var(--card-width) * 1.1);
+  max-width: calc(var(--card-width) * 5);
+}
+.first-edition #wedding .count div {
+  border: 0;
+}
+.first-edition #wedding .press-card {
+  --paper-face: linear-gradient(#fffaf0, #eee6d7 50%, #fffaf0 50%, #f5eedf);
+  position: relative;
+  width: var(--card-width);
+  height: var(--card-height);
+  margin: auto;
+  border-radius: calc(var(--card-width) * 0.055);
+  color: #36392e;
+  background: var(--paper-face);
+  font-size: calc(var(--card-width) * 0.61);
+  line-height: var(--card-height);
+  letter-spacing: -0.045em;
+  text-shadow: 0 1px #fff;
+  box-shadow:
+    0 1px 0 #cfc5af,
+    0 3px 0 #afa58f,
+    0 5px 6px #171a1466,
+    0 12px 18px #12140c38;
+}
+.first-edition #wedding .press-card[data-length="3"] {
+  font-size: calc(var(--card-width) * 0.43);
+}
+.press-card::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: #372c2080;
+  box-shadow: 0 1px #fff8;
+}
+.press-turn {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .press-turn {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    font-style: normal;
+    perspective: calc(var(--card-width) * 4);
+    animation: press-clear 560ms step-end forwards;
+  }
+  .press-turn i {
+    position: absolute;
+    inset: 50% 0 0;
+    overflow: hidden;
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+    font-style: normal;
+    transform-origin: top;
+  }
+  .press-turn i::before {
+    content: attr(data-number);
+    position: absolute;
+    inset: -100% 0 0;
+    background: var(--paper-face);
+  }
+  .press-turn .press-front {
+    inset: 0 0 50%;
+    border-radius: inherit;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    transform-origin: bottom;
+    animation: press-fall 240ms cubic-bezier(0.44, 0, 0.8, 0.52) forwards;
+  }
+  .press-turn .press-front::before {
+    inset: 0 0 -100%;
+  }
+  .press-turn .press-back {
+    animation: press-land 320ms 240ms both;
+  }
+}
+@keyframes press-fall {
+  to {
+    transform: rotateX(-90deg);
+    filter: brightness(0.74);
+  }
+}
+@keyframes press-land {
+  from {
+    transform: rotateX(90deg);
+    filter: brightness(0.78);
+  }
+  68%,
+  to {
+    transform: rotateX(0);
+    filter: brightness(1);
+  }
+  82% {
+    transform: rotateX(3deg);
+  }
+}
+@keyframes press-clear {
+  to {
+    visibility: hidden;
+  }
+}
+.first-edition #rsvp h2 {
+  font-style: normal;
+  font-weight: 400;
+}
+.first-edition #rsvp legend {
+  text-align: left;
+}
+.first-edition #rsvp fieldset fieldset label {
+  border: none;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+}
+.first-edition #rsvp fieldset fieldset > div {
+  column-gap: clamp(20px, 2.5vw, 42px);
+  row-gap: 0;
+}
+.first-edition #rsvp input[type="radio"] {
+  accent-color: var(--accent);
+}
+.first-edition #home.inside {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+/* On phones the wordmark and controls sit above the photo. */
+@media (max-width: 680px) and (orientation: portrait), (max-width: 519px) {
+  .first-edition #home.inside {
+    min-height: calc(100vh - 64px - env(safe-area-inset-top));
+    min-height: calc(100dvh - 64px - env(safe-area-inset-top));
+  }
+}
+@media (min-width: 981px) {
+  .first-edition #home.inside {
+    padding-block: min(9vw, 16svh) min(8vw, 15svh);
+  }
+  .first-edition #events {
+    padding-inline: 6vw;
+  }
+}
+
+.first-edition #couple {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 4vw, 76px) clamp(8px, 1vw, 16px);
+  padding: clamp(50px, 6vw, 104px) 5%;
+  align-items: start;
+}
+.first-edition #couple h2 {
+  grid-area: 1 / 1 / 2 / -1;
+  margin: 0;
+  font: 400 clamp(34px, 4.6vw, 86px)/1.12 var(--display);
+  letter-spacing: -0.055em;
+}
+.first-edition #couple h2 em {
+  font: italic 500 1.1em/1 var(--serif);
+}
+.first-edition #couple figure {
+  margin: 0;
+  display: grid;
+  text-align: left;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.first-edition #couple figure:last-child {
+  text-align: right;
+}
+.first-edition #couple .portrait {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+.first-edition #couple figure:last-child .photo {
+  transform: scaleX(-1);
+}
+.first-edition #couple figcaption {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.first-edition #couple .label {
+  color: #5b593d;
+  font-size: clamp(10px, 0.85vw, 15px);
+}
+.first-edition #couple h3 {
+  margin: 0.28em 0 0.42em;
+  font: 400 clamp(28px, 3.4vw, 64px)/1.15 var(--display);
+  letter-spacing: -0.045em;
+}
+.first-edition #couple figcaption p:last-child {
+  font: italic 500 clamp(20px, 1.95vw, 36px)/1.22 var(--serif);
+  text-wrap: balance;
+  min-height: 3lh;
+}
+.first-edition #couple figcaption:after {
+  content: "";
+  display: block;
+  width: clamp(38px, 5vw, 78px);
+  border-top: 1px solid #ae915b;
+  margin-top: clamp(18px, 2vw, 34px);
+}
+.first-edition #couple figure:last-child figcaption:after {
+  margin-left: auto;
+}
+html:lang(te) .first-edition #couple .label {
+  font-size: clamp(17px, 1.3vw, 24px);
+}
+html:lang(te) .first-edition #couple figcaption p:last-child {
+  font: 400 clamp(18px, 1.6vw, 29px)/1.44 NTR;
+}
+@media (max-width: 900px) {
+  .first-edition #couple figure {
+    align-self: stretch;
+    align-items: stretch;
+    grid-template-rows: auto 1fr;
+  }
+  .first-edition #couple figcaption {
+    display: flex;
+    flex-direction: column;
+  }
+  .first-edition #couple figcaption p:last-child {
+    min-height: 0;
+    flex: 1;
+  }
+}
+@media (min-width: 901px) {
+  .first-edition #couple figure {
+    grid-template-columns: minmax(0, 1fr) 56%;
+    gap: min(3vw, 60px);
+  }
+  .first-edition #couple figure:first-of-type figcaption {
+    grid-area: 1 / 1;
+  }
+  .first-edition #couple figure:last-child {
+    grid-template-columns: 56% minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .first-edition #home.inside {
+    padding-block: 42vw 86px;
+  }
+  .first-edition .headline {
+    font-size: clamp(44px, 13.8vw, 78px);
+  }
+  html:lang(te) .first-edition #home.inside {
+    padding-top: 34vw;
+  }
+  .first-edition .original-welcome:lang(en) {
+    font-size: clamp(11px, 2.95vw, 15px);
+  }
+  .first-edition #home:after {
+    background:
+      linear-gradient(
+        180deg,
+        transparent 34%,
+        #15130510 48%,
+        #15130598 80%,
+        #151305de
+      ),
+      linear-gradient(55deg, #11100299 12%, #17110440 43%, transparent 60%);
+  }
+  .first-edition .headline time {
+    gap: 0.85em;
+  }
+  .first-edition .original-welcome {
+    letter-spacing: 0.2em;
+  }
+  .first-edition .farewell {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 84vw;
+  }
+  .first-edition .farewell img.photo {
+    position: absolute !important;
+    height: 100% !important;
+    object-position: 35% center;
+  }
+  .first-edition .farewell > div {
+    padding: 12vw 4vw;
+    width: 61%;
+    color: #211710;
+  }
+  .first-edition .farewell:after {
+    display: block;
+    background: linear-gradient(90deg, transparent 20%, #fae9d6ce 73%);
+  }
+  .first-edition .farewell h2 {
+    font-size: clamp(26px, 7.6vw, 48px);
+  }
+  .first-edition .farewell .label {
+    letter-spacing: 0.15em;
+  }
+}

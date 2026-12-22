@@ -1,0 +1,552 @@
+#couple,
+#events,
+#gallery {
+  max-width: 1920px;
+  margin: auto;
+  padding: var(--space) 6vw;
+}
+#couple {
+  display: grid;
+  grid-template-columns: 1fr 0.88fr 1fr;
+  align-items: center;
+}
+#couple h2,
+.farewell h2,
+#events h3,
+#story h3 {
+  font-style: italic;
+  font-weight: 500;
+}
+#couple h2 {
+  grid-area: 1/2;
+  text-wrap: balance;
+  font-size: clamp(40px, 4.2vw, 84px);
+  margin-bottom: 14%;
+}
+#couple figure:last-child {
+  margin-top: 4vw;
+}
+.portrait,
+.scene,
+.event-image,
+.album button,
+.farewell,
+.viewer {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.portrait {
+  aspect-ratio: 4/4.4;
+}
+#couple figcaption {
+  padding: 24px 4% 0;
+}
+#couple h3 {
+  font-size: clamp(32px, 3vw, 60px);
+  margin-bottom: 10px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: left;
+}
+.scene {
+  min-height: min(36vw, 750px);
+}
+.split article {
+  padding: var(--space) min(7vw, 150px);
+  max-width: 840px;
+  align-self: center;
+}
+.split h3 {
+  margin: 20px 0;
+  font-size: clamp(40px, 4.1vw, 80px);
+}
+.split article p {
+  max-width: 40ch;
+}
+.split .btn {
+  margin-top: 28px;
+}
+#story summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  min-height: 44px;
+  letter-spacing: 0.15em;
+}
+#story summary::-webkit-details-marker {
+  display: none;
+}
+#story summary svg {
+  transition: transform 0.2s;
+}
+#story details[open] svg {
+  transform: rotate(-90deg);
+}
+#story details p {
+  margin-top: 14px;
+}
+#events h2,
+#gallery h2 {
+  margin-bottom: clamp(28px, 3vw, 70px);
+  font-size: clamp(15px, 1.35vw, 28px);
+  letter-spacing: 0.28em;
+}
+#events h2 {
+  margin-bottom: 12px;
+}
+.event-intro {
+  margin: 0 auto clamp(26px, 3vw, 64px);
+  text-wrap: balance;
+}
+#events ol {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  list-style: none;
+  gap: clamp(16px, 2vw, 44px);
+}
+#events li {
+  flex: 1 1 20%;
+  max-width: 31%;
+}
+#events h3 {
+  font-size: clamp(31px, 3vw, 64px);
+  margin-bottom: 10px;
+}
+.event-image {
+  aspect-ratio: 1.7;
+  margin-bottom: 24px;
+}
+#events time {
+  letter-spacing: 0.1em;
+  font-size: clamp(14px, 1vw, 20px);
+  text-transform: uppercase;
+  display: block;
+}
+.event-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 8px;
+}
+.event-link svg {
+  width: 16px;
+}
+.address {
+  font-size: 0.9em;
+  color: #585649;
+  text-wrap: balance;
+}
+#wedding {
+  background: var(--accent);
+  color: #fffaf1;
+  padding: var(--space) var(--edge);
+  position: relative;
+  isolation: isolate;
+}
+#wedding:before {
+  content: "";
+  background: url("/images/paper.webp") center/cover;
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  z-index: -1;
+  opacity: 0.8;
+}
+#wedding .moment > time {
+  display: block;
+  font: 400 clamp(48px, 6vw, 128px)/1.2 var(--display);
+  margin: 24px 0;
+}
+#wedding .moment > time span {
+  display: block;
+  margin-top: 12px;
+  font: italic 500 clamp(30px, 3vw, 64px)/1.3 var(--serif);
+}
+#wedding .moment > time span:lang(te) {
+  font: 400 clamp(26px, 3vw, 64px)/1.35 var(--sans);
+}
+#wedding .arrival {
+  margin: 6px 0 0;
+}
+#wedding .arrival time {
+  font-weight: 550;
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+#wedding .btn.directions {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #faf8f4b0;
+  color: var(--ivory);
+}
+#wedding .btn.directions:hover {
+  background: #ffffff20;
+}
+#wedding .btn {
+  background: var(--ivory);
+  color: var(--accent);
+}
+#wedding .btn:focus-visible {
+  outline-color: white;
+}
+.count {
+  display: flex;
+  justify-content: center;
+  max-width: 940px;
+  margin: clamp(36px, 4vw, 80px) auto 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.count div {
+  width: 25%;
+}
+.count div + div {
+  border-left: 1px solid #fff5;
+}
+.count span {
+  display: block;
+  font: 400 clamp(44px, 4vw, 76px)/1.2 var(--display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.count small {
+  display: block;
+  margin-top: 10px;
+}
+#gallery {
+  padding-inline: var(--edge);
+}
+.album {
+  display: grid;
+  grid-template-columns: 1.18fr 0.86fr 1.18fr;
+  gap: clamp(12px, 1.6vw, 32px);
+}
+.album button {
+  aspect-ratio: 1.2;
+  width: 100%;
+}
+.album button:nth-child(3n + 2) {
+  aspect-ratio: auto;
+}
+.album button:only-child {
+  grid-column: 1/-1;
+  aspect-ratio: 2.25;
+}
+.album button:nth-last-child(2):nth-child(3n + 1) + button {
+  grid-column: span 2;
+}
+.album button .photo {
+  transition: transform 0.6s;
+}
+.album button:hover .photo {
+  transform: scale(1.04);
+}
+#rsvp {
+  padding: var(--space) var(--edge);
+}
+
+#rsvp form {
+  max-width: 540px;
+  margin: 28px auto 0;
+}
+#rsvp fieldset {
+  min-width: 0;
+}
+#rsvp [hidden] {
+  display: none;
+}
+#rsvp .label {
+  margin-bottom: 14px;
+}
+#rsvp h2 {
+  margin-bottom: 12px;
+  font-style: italic;
+  font-weight: 500;
+}
+#rsvp .reply > label {
+  display: block;
+  text-align: left;
+  margin-bottom: 18px;
+}
+#rsvp .reply-note {
+  font: italic 500 26px/1.3 var(--serif);
+  margin: 24px 0;
+}
+#rsvp .reply-note:lang(te) {
+  font: 400 23px/1.45 NTR;
+}
+#rsvp fieldset fieldset > div {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+#rsvp fieldset fieldset label {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #928571;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+#rsvp fieldset fieldset label:has(:checked) {
+  background: var(--accent);
+  color: white;
+}
+#rsvp fieldset fieldset label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#rsvp input[type="radio"] {
+  accent-color: var(--ivory);
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+#rsvp :is(input:not([type="radio"]), select, textarea) {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  padding: 10px;
+  background: #fff5;
+  border: 1px solid #857a68;
+  border-radius: 2px;
+  resize: vertical;
+  min-height: 48px;
+}
+#rsvp .demo {
+  font-size: 0.91em;
+  margin-bottom: 18px;
+}
+#response:not(:empty) {
+  margin-top: 15px;
+}
+.farewell {
+  isolation: isolate;
+  padding: 7vw 5vw 7vw 50%;
+  background: #f7e6d4;
+}
+.farewell .photo {
+  z-index: -2;
+}
+.farewell:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 32%, #fae9d680 72%);
+}
+.farewell h2 {
+  font-size: clamp(42px, 4vw, 84px);
+  margin-bottom: 18px;
+}
+.farewell .thanks {
+  margin: 0 auto;
+  max-width: 35ch;
+  text-wrap: balance;
+}
+.farewell .signature {
+  font:
+    400 clamp(42px, 3.8vw, 76px)/1 Italianno,
+    cursive;
+  margin: 30px 0 6px;
+}
+.farewell .signature:lang(te) {
+  font: 400 34px/1.3 NTR;
+}
+footer .colophon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px var(--edge) calc(24px + env(safe-area-inset-bottom));
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+footer a,
+.event-link {
+  transition: text-decoration-color 0.2s;
+  text-decoration: underline transparent;
+  text-underline-offset: 0.3em;
+}
+footer a:hover,
+.event-link:hover {
+  text-decoration-color: currentColor;
+}
+@media (max-width: 980px) {
+  #events li {
+    flex-basis: 42%;
+    max-width: 47%;
+    margin-bottom: 14px;
+  }
+  #couple {
+    padding-inline: 4vw;
+  }
+  #couple h2 {
+    font-size: 4.6vw;
+  }
+  .split article {
+    padding: 48px 5vw;
+  }
+  .split h3 {
+    font-size: 4.5vw;
+  }
+}
+@media (max-width: 680px) {
+  #couple {
+    display: block;
+    padding-inline: 6vw;
+  }
+  #couple h2 {
+    font-size: 40px;
+    margin: 0 0 28px;
+  }
+  #couple h2 br {
+    display: none;
+  }
+  #couple h2:lang(en) br {
+    display: block;
+  }
+  #couple figure {
+    text-align: left;
+  }
+  #couple figure:last-child {
+    text-align: right;
+    margin-top: 36px;
+  }
+  #couple .portrait {
+    width: 84%;
+    aspect-ratio: 0.97;
+  }
+  #couple figure:last-child .portrait {
+    margin-left: auto;
+  }
+  #couple figcaption {
+    padding: 16px 0 0;
+    max-width: 88%;
+  }
+  #couple figure:last-child figcaption {
+    margin-left: auto;
+  }
+  .split {
+    display: block;
+  }
+  .scene {
+    aspect-ratio: 1.4;
+  }
+  .split article {
+    padding: 40px 7vw;
+  }
+  .split h3 {
+    font-size: clamp(34px, 8vw, 44px);
+  }
+  #events ol {
+    display: block;
+    text-align: left;
+    border-left: 1px solid var(--line);
+    margin-left: 5px;
+    padding-left: 6vw;
+  }
+  #events li {
+    display: flex;
+    position: relative;
+    gap: 4vw;
+    max-width: none;
+    align-items: flex-start;
+  }
+  #events li:before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: calc(-6vw - 5px);
+    width: 9px;
+    height: 9px;
+    border-radius: 100%;
+    background: var(--accent);
+  }
+  .event-image {
+    width: 30%;
+    flex: none;
+    aspect-ratio: 3/4;
+    order: 1;
+    margin: 4px 0 0 auto;
+  }
+  #events li + li {
+    margin-top: 30px;
+  }
+  #events h2,
+  #gallery h2 {
+    font-size: 14px;
+    letter-spacing: 0.19em;
+  }
+  #events time {
+    font-size: 13px;
+  }
+  #wedding .moment > time {
+    font-size: 8.6vw;
+  }
+  #wedding .btn {
+    padding: 12px;
+    letter-spacing: 0.06em;
+    gap: 6px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .count span {
+    font-size: 8.5vw;
+  }
+  .count small.label {
+    font-size: clamp(9px, 2.5vw, 14px);
+    letter-spacing: 0.1em;
+  }
+  html:lang(te) .count small.label {
+    font-size: 15px;
+  }
+  #gallery .album {
+    grid-template-columns: 1fr 1fr;
+  }
+  .album button:nth-child(n) {
+    grid-column: auto;
+    aspect-ratio: 0.8;
+  }
+  .album button:nth-child(3n + 1) {
+    grid-column: span 2;
+    aspect-ratio: 1.5;
+  }
+
+  .farewell {
+    padding: 0;
+  }
+  .farewell img.photo {
+    position: relative !important;
+    height: 68vw !important;
+    display: block;
+  }
+  .farewell:after {
+    display: none;
+  }
+  .farewell > div {
+    padding: 36px 20px;
+  }
+  .farewell h2 {
+    margin-bottom: 18px;
+  }
+  footer .colophon {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+}

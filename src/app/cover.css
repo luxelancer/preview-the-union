@@ -1,0 +1,326 @@
+/* The paper opens over the same photograph. The page always scrolls freely. */
+header:not(.raised):has(~ main .front) .wordmark {
+  color: var(--accent);
+}
+#home.front {
+  padding: 0;
+  min-height: 0;
+  background: #443f27;
+}
+#home.front:after {
+  background: linear-gradient(180deg, #120f0b42, transparent 19%);
+}
+#home .cover {
+  position: relative;
+  width: 44%;
+  color: var(--ink);
+  text-align: center;
+  min-height: clamp(620px, 55vw, 100svh);
+  display: grid;
+  place-items: center;
+  padding: clamp(72px, 5.75vw, 128px) 3vw clamp(50px, 5vw, 104px);
+}
+#home.front .photo {
+  width: 56% !important;
+  left: 44% !important;
+  object-position: var(--mobile, 74% 50%);
+}
+#home.inside .cover {
+  position: absolute;
+  inset: 0 auto 0 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-101%);
+}
+.letter {
+  width: 100%;
+  min-width: 0;
+  font-size: clamp(76px, min(7.7vw, 14svh), 178px);
+}
+.letter .branch {
+  color: var(--accent);
+  margin: 0 auto clamp(16px, 1.8vw, 32px);
+  width: clamp(90px, 7.8vw, 150px);
+  height: auto;
+}
+.letter .label {
+  letter-spacing: 0.26em;
+  font-size: clamp(12px, 0.98vw, 19px);
+}
+.letter h1 {
+  text-transform: none;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  margin: clamp(18px, 1.5vw, 36px) 0 clamp(32px, 3vw, 70px);
+}
+.letter h1 i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36em;
+  font-size: 0.54em;
+  line-height: 0.9;
+  color: var(--accent);
+  margin: 0.14em auto 0;
+}
+.letter h1 i:before,
+.letter h1 i:after {
+  content: "";
+  width: 1.52em;
+  height: 1px;
+  background: #9b8b7088;
+}
+.letter time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9em;
+  font: 500 clamp(14px, 1.25vw, 24px)/1.45 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.letter time b {
+  height: 1.1em;
+  width: 1px;
+  background: #938774;
+}
+.location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  font: 400 clamp(16px, 1.27vw, 25px)/1.35 var(--sans);
+  text-wrap: balance;
+}
+a.location:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.location svg {
+  height: 1.05em;
+  width: 1.05em;
+}
+.letter .btn {
+  display: flex;
+  width: fit-content;
+  margin: clamp(20px, 1.9vw, 40px) auto 0;
+  padding-inline: clamp(24px, 2.4vw, 50px);
+  border-radius: 2px;
+}
+.letter .btn svg {
+  width: 21px;
+  height: 21px;
+}
+.headline .location {
+  justify-content: flex-start;
+}
+.headline h1:focus {
+  outline: none;
+}
+.headline h1 {
+  margin-left: -0.025em;
+}
+html:lang(te) .letter h1 span {
+  line-height: 1.07;
+}
+html:lang(te) .letter h1 i {
+  font-size: 0.47em;
+}
+html:lang(te) .letter .location,
+html:lang(te) .letter time,
+html:lang(te) .headline .location {
+  font: 400 clamp(19px, 1.45vw, 27px)/1.45 var(--sans);
+  letter-spacing: 0;
+}
+@media (min-width: 681px) and (max-width: 980px) {
+  #home .cover {
+    width: 46%;
+    min-height: clamp(560px, 74vw, 700px);
+  }
+  #home.front .photo {
+    left: 46% !important;
+    width: 54% !important;
+  }
+  .letter {
+    font-size: 8.7vw;
+  }
+  .letter .label {
+    letter-spacing: 0.16em;
+  }
+  .letter time {
+    letter-spacing: 0.06em;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait), (max-width: 519px) {
+  #home.front {
+    display: block;
+    padding: clamp(180px, 42svh, 88vw) 0 0;
+  }
+  #home .cover {
+    width: 100%;
+    min-height: 0;
+    padding: clamp(26px, 4.3svh, 60px) 4vw clamp(32px, 5svh, 68px);
+  }
+  #home.front .photo {
+    width: 100% !important;
+    left: 0 !important;
+    height: clamp(180px, 42svh, 88vw) !important;
+    object-position: var(--mobile, 74% 50%);
+  }
+  #home.inside .cover {
+    inset: auto 0 0;
+    transform: translateY(102%);
+  }
+  .letter {
+    font-size: 12.6vw;
+  }
+  .letter .branch {
+    width: clamp(72px, 20vw, 92px);
+    margin-bottom: 14px;
+  }
+  .letter .label {
+    font-size: 11px;
+    letter-spacing: 0.21em;
+  }
+  .letter h1 {
+    margin: 16px 0 20px;
+  }
+  .letter h1 span,
+  .letter h1 i {
+    display: inline;
+  }
+  .letter h1 i {
+    margin: 0 0.21em;
+    font-size: 0.76em;
+  }
+  .letter h1 i:after,
+  .letter h1 i:before {
+    display: none;
+  }
+  .letter time {
+    font-size: clamp(13px, 3.5vw, 17px);
+    letter-spacing: 0.09em;
+    gap: 0.7em;
+  }
+  .letter .location {
+    font-size: clamp(15px, 4vw, 20px);
+  }
+  .letter .btn {
+    margin-top: 16px;
+  }
+  html:lang(te) .letter h1 i {
+    font-size: 0.78em;
+  }
+  .headline .location {
+    font-size: 15px;
+  }
+}
+@media (min-width: 520px) and (max-width: 980px) and (orientation: landscape) {
+  #home .cover {
+    width: 48%;
+    min-height: 100svh;
+    padding: 36px 2vw 22px;
+  }
+  #home.front .photo {
+    width: 52% !important;
+    left: 48% !important;
+  }
+  .letter {
+    font-size: min(8vw, 13.5svh);
+  }
+  .letter .label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+  .letter h1 {
+    margin: 10px 0 16px;
+  }
+  .letter .branch {
+    display: none;
+  }
+  .letter time,
+  .letter .location,
+  .headline .location {
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+  .letter .btn {
+    margin-top: 4px;
+    padding: 8px 14px;
+    min-height: 44px;
+    font-size: 10px;
+  }
+  .headline .location {
+    min-height: 30px;
+  }
+  .letter .location {
+    min-height: 36px;
+  }
+}
+@media (max-width: 519px) and (max-height: 710px) {
+  #home.front {
+    padding-top: clamp(150px, 35svh, 80vw);
+  }
+  #home.front .photo {
+    height: clamp(150px, 35svh, 80vw) !important;
+    object-position: 74% 25%;
+  }
+  #home .cover {
+    padding-block: 20px 24px;
+  }
+  .letter .branch {
+    width: 60px;
+    margin-bottom: 10px;
+  }
+  .letter h1 {
+    margin: 10px 0 16px;
+  }
+  .letter .btn {
+    margin-top: 10px;
+  }
+}
+@media (min-width: 520px) and (max-width: 980px) and (orientation: landscape) {
+  html:lang(te) .letter .location,
+  html:lang(te) .letter time {
+    font-size: 16px;
+  }
+  html:lang(te) .letter .btn {
+    font-size: 16px;
+    padding: 8px 14px;
+  }
+  html:lang(te) .letter h1 {
+    margin: 6px 0 10px;
+  }
+  header:not(.raised):has(~ main .front) {
+    padding-top: 6px;
+  }
+  header:not(.raised):has(~ main .front) .wordmark {
+    font-size: 26px;
+  }
+}
+@media (min-width: 681px) and (max-width: 980px) and (orientation: portrait) {
+  header:not(.raised) {
+    padding-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #home .photo {
+    transition:
+      width 0.8s cubic-bezier(0.3, 0.7, 0.1, 1),
+      left 0.8s cubic-bezier(0.3, 0.7, 0.1, 1),
+      height 0.8s ease,
+      object-position 0.8s ease;
+  }
+  #home .cover {
+    transition:
+      transform 0.8s cubic-bezier(0.3, 0.7, 0.1, 1),
+      visibility 0.8s;
+  }
+  #home.inside .headline > * {
+    animation-delay: 0.24s;
+  }
+  .front .letter {
+    animation: arrive 0.68s ease-out;
+  }
+}
