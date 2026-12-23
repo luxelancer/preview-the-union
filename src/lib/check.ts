@@ -16,6 +16,10 @@ export function validate(i: Invitation) {
           throw Error("Invalid contact link");
         if (key === "phone" && !/^\+?\d[\d ]{6,18}\d$/.test(child))
           throw Error("Use digits and spaces in " + path + ".phone");
+        if (key === "whatsapp" && !/^\+[1-9][\d ]{6,18}\d$/.test(child))
+          throw Error(
+            "Start " + path + ".whatsapp with + and the country code.",
+          );
         if (key === "src" && !/^\/(?!\/)/.test(child))
           throw Error("Use local media in " + path);
         check(child, path + "." + key);
@@ -53,20 +57,24 @@ export function validate(i: Invitation) {
       throw Error("Check wedding ceremony time");
   }
   if (i.show.rsvp && i.rsvp) {
+    const whatsapp = i.rsvp.whatsapp?.replaceAll(" ", "");
     if (
       !Number.isInteger(i.rsvp.limit) ||
       i.rsvp.limit < 1 ||
       i.rsvp.limit > 100
     )
       throw Error("Check RSVP guest limit");
+    if (i.mode === "production" && /0{10}$/.test(whatsapp ?? ""))
+      throw Error("Replace the zeros in rsvp.whatsapp with a real number.");
     if (
       i.mode === "production" &&
+      !whatsapp &&
       (!process.env.RSVP_ENDPOINT?.startsWith("https://") ||
         !process.env.RSVP_SECRET ||
         !process.env.SITE_URL?.startsWith("https://"))
     )
       throw Error(
-        "Configure SITE_URL, RSVP_ENDPOINT and RSVP_SECRET for live replies or disable show.rsvp.",
+        "Set rsvp.whatsapp, or configure SITE_URL, RSVP_ENDPOINT and RSVP_SECRET for live replies, or disable show.rsvp.",
       );
   }
 }

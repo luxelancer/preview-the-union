@@ -208,6 +208,164 @@
   text-align: left;
   margin-bottom: 18px;
 }
+/* The number of guests unfolds for a guest who is coming. The space opens, its
+   frame is drawn from the left, and then the words and the counter rise in. */
+#rsvp .party {
+  --fold: 0.36s;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--fold) cubic-bezier(0.45, 0.05, 0.15, 1),
+    visibility var(--fold);
+}
+#rsvp .party > div {
+  min-height: 0;
+  overflow: hidden;
+}
+#rsvp .counter {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  margin-bottom: 18px;
+  padding: 5px 6px 5px 11px;
+  text-align: left;
+  background: #fff5;
+  border: 1px solid var(--field-line);
+  border-radius: 2px;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition:
+    opacity 0.18s,
+    clip-path 0s var(--fold);
+}
+#rsvp .counter > * {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0s var(--fold),
+    transform 0s var(--fold);
+}
+#rsvp #party {
+  flex: 1;
+}
+#rsvp .party[data-open="true"] {
+  --fold: 0.62s;
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+#rsvp .party[data-open="true"] .counter {
+  opacity: 1;
+  clip-path: inset(0);
+  transition:
+    opacity 0.2s 0.1s,
+    clip-path 0.75s 0.1s var(--silk);
+}
+#rsvp .party[data-open="true"] .counter > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s var(--turn, 0.2s) ease-out,
+    transform 0.6s var(--turn, 0.2s) var(--silk);
+}
+#rsvp .counter > :nth-child(2) {
+  --turn: 0.3s;
+}
+#rsvp .counter > :nth-child(3) {
+  --turn: 0.36s;
+}
+#rsvp .counter > :nth-child(4) {
+  --turn: 0.42s;
+}
+/* A ring to press, inside a larger area for the finger. */
+#rsvp .counter button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
+}
+#rsvp .counter button::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border: 1px solid var(--field-line);
+  border-radius: 50%;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.35s var(--silk);
+}
+#rsvp .counter button svg {
+  width: 18px;
+  height: 18px;
+  transition:
+    color 0.35s ease,
+    opacity 0.35s ease;
+}
+#rsvp .counter button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-radius: 50%;
+}
+@media (hover: hover) {
+  #rsvp .counter button:not([aria-disabled="true"]):hover::before {
+    background: var(--halo);
+    border-color: var(--accent);
+  }
+}
+#rsvp .counter button:not([aria-disabled="true"]):active::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: scale(0.92);
+  transition-duration: 0.08s;
+}
+#rsvp .counter button:not([aria-disabled="true"]):active svg {
+  color: white;
+  transition-duration: 0.08s;
+}
+#rsvp .counter button[aria-disabled="true"] {
+  cursor: default;
+}
+#rsvp .counter button[aria-disabled="true"]::before {
+  opacity: 0.45;
+}
+#rsvp .counter button[aria-disabled="true"] svg {
+  opacity: 0.4;
+}
+/* The number rolls up or down to the next one, and fades at the window's edge. */
+#rsvp .counter output {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  text-align: center;
+  font-size: 1.2em;
+  line-height: 28px;
+  font-variant-numeric: lining-nums tabular-nums;
+  mask: linear-gradient(transparent 8px, #000 15px 29px, transparent 36px);
+}
+#rsvp .reel,
+#rsvp .reel span {
+  display: block;
+}
+#rsvp .reel {
+  padding-top: 8px;
+  transform: translateY(calc((1 - var(--count)) * 28px));
+  transition: transform 0.5s var(--silk);
+}
+#rsvp .hidden-count {
+  position: absolute;
+  opacity: 0;
+}
+#rsvp .btn .whatsapp {
+  width: 22px;
+  height: 22px;
+}
 #rsvp fieldset fieldset > div {
   display: flex;
   gap: 12px;
@@ -236,7 +394,7 @@
   height: 20px;
   margin: 0;
 }
-#rsvp :is(input:not([type="radio"]), select, textarea) {
+#rsvp :is(input:not([type="radio"]), textarea) {
   display: block;
   margin-top: 5px;
   width: 100%;
@@ -254,7 +412,7 @@
 }
 /* A field in use brightens inside a soft gold halo. The clear outline appears
    only in high-contrast modes, which drop shadows. */
-#rsvp :is(input, select, textarea) {
+#rsvp :is(input, textarea) {
   outline: 2px solid transparent;
   outline-offset: 2px;
   caret-color: var(--accent);
@@ -263,17 +421,18 @@
     background-color 0.3s ease,
     box-shadow 0.3s ease;
 }
-#rsvp :is(input, select, textarea):focus {
+#rsvp :is(input, textarea):focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px var(--halo);
 }
-#rsvp :is(input:not([type="radio"]), select, textarea):focus {
+#rsvp :is(input:not([type="radio"]), textarea):focus {
   background: var(--field);
 }
 #rsvp input[type="radio"] {
   border-radius: 50%;
 }
-#rsvp .demo {
+#rsvp .hint {
+  text-wrap: balance;
   font-size: 0.91em;
   margin-bottom: 18px;
 }

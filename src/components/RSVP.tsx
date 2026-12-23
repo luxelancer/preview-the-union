@@ -1,7 +1,9 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Invitation } from "@/config/types";
+import { whatsappReply } from "@/lib/whatsapp";
 import { OrbitMonogram } from "./InvitationMotion";
+import { Icon, WhatsAppMark } from "./shared";
 
 export function RSVP({
   l,
@@ -14,31 +16,52 @@ export function RSVP({
 }) {
   const en = l === "en";
   const [attending, choose] = useState<boolean>();
+  const [count, setCount] = useState(1);
   const [result, set] = useState<
-    "name" | "choice" | "count" | "preview" | "sending" | "saved" | "failed"
+    "name" | "choice" | "ready" | "preview" | "sending" | "saved" | "failed"
   >();
   const token = useRef("");
   const [preview, setPreview] = useState<{ name: string; count: number }>();
   const busy = result === "sending" || result === "saved";
+  // An edited reply is a new one.
+  function edited() {
+    token.current = "";
+    set(undefined);
+  }
+  function recount(to: number) {
+    if (to < 1 || to > options.limit) return;
+    setCount(to);
+    edited();
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const count = Number(data.get("count"));
-    const error = !String(data.get("name") ?? "").trim()
-      ? "name"
-      : attending &&
-          (!Number.isInteger(count) || count < 1 || count > options.limit)
-        ? "count"
-        : undefined;
+    const name = String(data.get("name") ?? "").trim();
+    // The counter keeps its number while it is folded away.
+    const guests = attending ? count : 0;
+    const error = name ? undefined : "name";
     if (attending === undefined) {
       set("choice");
       return;
     }
     if (error)
       form.querySelector<HTMLElement>('[name="' + error + '"]')?.focus();
-    if (demo && !error)
-      setPreview({ name: String(data.get("name")).trim(), count });
+    if (options.whatsapp && !error) {
+      const link = whatsappReply(i, options.whatsapp, l, {
+        name,
+        attending,
+        guests,
+        message: String(data.get("message") ?? ""),
+      });
+      // Where new tabs are blocked, WhatsApp opens in this one.
+      const tab = window.open(link, "_blank");
+      if (tab) tab.opener = null;
+      else window.location.href = link;
+      set("ready");
+      return;
+    }
+    if (demo && !error) setPreview({ name, count: guests });
     if (error || demo) {
       set(error ?? "preview");
       return;
@@ -55,7 +78,7 @@ export function RSVP({
           name: data.get("name"),
           message: data.get("message"),
           choice: attending,
-          count,
+          count: guests,
         }),
         signal: AbortSignal.timeout(12000),
       });
@@ -73,10 +96,7 @@ export function RSVP({
         action="/api/rsvp"
         onSubmit={submit}
         noValidate
-        onChange={() => {
-          token.current = "";
-          set(undefined);
-        }}
+        onChange={edited}
       >
         <fieldset disabled={busy}>
           <div className="reply">
@@ -120,16 +140,45 @@ export function RSVP({
             </div>
           </fieldset>
           <div className="reply">
-            {attending && (
-              <label>
-                {en ? "Guests including you" : "మీతో కలిపి మొత్తం అతిథులు"}
-                <select name="count">
-                  {Array.from({ length: options.limit }, (_, j) => (
-                    <option key={j}>{j + 1}</option>
-                  ))}
-                </select>
-              </label>
-            )}
+            <div className="party" data-open={attending === true}>
+              <div>
+                <div
+                  className="counter"
+                  role="group"
+                  aria-labelledby="party"
+                  style={{ "--count": count } as CSSProperties}
+                >
+                  <span id="party">
+                    {en ? "Guests including you" : "మీతో కలిపి మొత్తం అతిథులు"}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={en ? "One guest fewer" : "ఒకరిని తగ్గించండి"}
+                    aria-disabled={count === 1}
+                    onClick={() => recount(count - 1)}
+                  >
+                    <Icon name="minus" />
+                  </button>
+                  <output>
+                    <span className="hidden-count">{count}</span>
+                    {/* The numbers stand in a column that rolls behind a window. */}
+                    <span className="reel" aria-hidden="true">
+                      {Array.from({ length: options.limit }, (_, j) => (
+                        <span key={j}>{j + 1}</span>
+                      ))}
+                    </span>
+                  </output>
+                  <button
+                    type="button"
+                    aria-label={en ? "One guest more" : "ఒకరిని చేర్చండి"}
+                    aria-disabled={count === options.limit}
+                    onClick={() => recount(count + 1)}
+                  >
+                    <Icon name="plus" />
+                  </button>
+                </div>
+              </div>
+            </div>
             <label>
               {en ? "Message (optional)" : "సందేశం (ఐచ్ఛికం)"}
               {/* Grows with the message. */}
@@ -150,25 +199,38 @@ export function RSVP({
             </label>
           </div>
         </fieldset>
-        {demo && (
-          <p className="demo">
+        {options.whatsapp ? (
+          <p className="hint">
             {en
-              ? "Demo only. Your reply won’t be saved or sent."
-              : "ఇది నమూనా మాత్రమే. మీ సమాధానాన్ని భద్రపరచము లేదా పంపము."}
+              ? "WhatsApp will open with your reply written out. Just press send."
+              : "మీ సమాధానంతో వాట్సాప్ తెరుచుకుంటుంది. అక్కడ పంపండి నొక్కితే చాలు."}
           </p>
+        ) : (
+          demo && (
+            <p className="hint">
+              {en
+                ? "Demo only. Your reply won’t be saved or sent."
+                : "ఇది నమూనా మాత్రమే. మీ సమాధానాన్ని భద్రపరచము లేదా పంపము."}
+            </p>
+          )
         )}
         <button className="btn" disabled={busy || result === "preview"}>
-          {demo
+          {options.whatsapp && <WhatsAppMark />}
+          {options.whatsapp
             ? en
-              ? "Check my RSVP"
-              : "సమాధానాన్ని సరిచూడండి"
-            : result === "sending"
+              ? "Send on WhatsApp"
+              : "వాట్సాప్‌లో పంపండి"
+            : demo
               ? en
-                ? "Sending…"
-                : "పంపుతున్నాం…"
-              : en
-                ? "Send my reply"
-                : "సమాధానం పంపండి"}
+                ? "Check my RSVP"
+                : "సమాధానాన్ని సరిచూడండి"
+              : result === "sending"
+                ? en
+                  ? "Sending…"
+                  : "పంపుతున్నాం…"
+                : en
+                  ? "Send my reply"
+                  : "సమాధానం పంపండి"}
         </button>
         <p role="status" id="response">
           {result === "saved" && <OrbitMonogram l={l} />}
@@ -198,7 +260,9 @@ export function RSVP({
               choice: en
                 ? "Please choose whether you’ll attend."
                 : "మీరు వస్తారో లేదో ఎంచుకోండి.",
-              count: en ? "Check the number of guests." : "అతిథుల సంఖ్య సరిచూడండి.",
+              ready: en
+                ? "Your reply is ready in WhatsApp. Press send there so that it reaches us."
+                : "మీ సమాధానం వాట్సాప్‌లో సిద్ధంగా ఉంది. మాకు చేరాలంటే అక్కడ పంపండి నొక్కండి.",
               preview: en
                 ? "Your reply is complete. Nothing was sent in this demo."
                 : "మీ సమాధానం పూర్తయింది. ఈ నమూనాలో ఏమీ పంపబడలేదు.",

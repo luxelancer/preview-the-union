@@ -139,9 +139,26 @@ try {
 
   const send = p.locator("form .btn");
   const response = p.locator("#response");
+  const party = p.locator("#rsvp .counter");
+  const more = party.locator("button").last();
+  const fewer = party.locator("button").first();
+  // Keeps the link to WhatsApp instead of opening it.
+  await p.evaluate(() => {
+    window.open = (link) => {
+      window.sent = link;
+      return {};
+    };
+  });
+  const sent = async () => {
+    const link = new URL(await p.evaluate(() => window.sent));
+    assert.match(link.href, /^https:\/\/wa\.me\/\d+\?text=/);
+    return link.searchParams.get("text");
+  };
+  assert.equal(await party.isVisible(), false);
   await send.click();
   assert.match(await response.innerText(), /choose/);
   await p.locator("[value=true]").check();
+  assert.ok(await party.isVisible());
   await send.click();
   assert.match(await response.innerText(), /name/);
   await p.locator("[name=name]").fill("Demo guest");
@@ -152,13 +169,45 @@ try {
     );
     return outlineColor === "rgba(0, 0, 0, 0)" && boxShadow.includes("4px");
   });
-  await p.locator("select").selectOption("3");
+  // The counter stops at one guest and at the limit.
+  await fewer.click({ force: true });
+  assert.equal(await party.locator(".hidden-count").innerText(), "1");
+  for (let n = 0; n < 8; n++) await more.click({ force: true });
+  assert.equal(await party.locator(".hidden-count").innerText(), "6");
+  assert.equal(await more.getAttribute("aria-disabled"), "true");
+  for (let n = 0; n < 3; n++) await fewer.click();
   await send.click();
-  assert.match(await response.innerText(), /party of 3/);
+  assert.match(await response.innerText(), /ready in WhatsApp/);
+  assert.match(await sent(), /Demo guest\n.*Yes.*\n\*Guests:\* 3$/);
+  await more.click();
+  assert.equal(await response.innerText(), "");
   await p.locator("[value=false]").check();
-  assert.equal(await p.locator("select").count(), 0);
+  await party.waitFor({ state: "hidden" });
+  assert.equal(await response.innerText(), "");
   await send.click();
-  assert.match(await response.innerText(), /Nothing was sent/);
+  assert.match(await response.innerText(), /ready in WhatsApp/);
+  assert.doesNotMatch(await sent(), /Guests/);
+
+  // With motion, the number of guests unfolds and folds away again smoothly.
+  const moving = await browser.newPage();
+  await moving.goto(url + "/?lang=en&cover=0#rsvp", {
+    waitUntil: "networkidle",
+  });
+  for (const yes of [true, false]) {
+    const heights = await moving.evaluate(async (yes) => {
+      const heights = [];
+      document.querySelector(`#rsvp [value=${yes}]`).click();
+      const start = performance.now();
+      while (performance.now() - start < 900) {
+        await new Promise(requestAnimationFrame);
+        heights.push(document.querySelector(".party").offsetHeight);
+      }
+      return yes ? heights : heights.reverse();
+    }, yes);
+    assert.ok(new Set(heights).size > 5, "unfolds in steps: " + heights);
+    assert.ok(heights.every((height, n) => !n || height >= heights[n - 1]));
+  }
+  await moving.close();
 
   await p.goto(url + "/?lang=te&cover=0#invitation", {
     waitUntil: "networkidle",

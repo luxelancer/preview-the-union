@@ -10,7 +10,7 @@ Checked on 22 December 2026 with installed Chrome through Playwright, against a 
 | Automated tests | Six passed. They cover India time formatting, countdown values, wedding-day rollover, iCalendar folding and UTC times, full and minimal configuration, asset presence, reply validation, demo refusal and mocked storage receipts. |
 | Responsive layout | No horizontal overflow in either language at eleven sizes from 320×568 to 1920×1080. |
 | Accessibility | Axe WCAG A and AA checks, including 2.1 and 2.2, reported no violations on the sealed page, the opened page and the RSVP form. |
-| Interaction | Language memory, calendar downloads, map links, photo album by tap, swipe, mouse and keyboard, RSVP validation and demo reply, guest link maker, earlier `design` links and the sharing image. |
+| Interaction | Language memory, calendar downloads, map links, photo album by tap, swipe, mouse and keyboard, RSVP validation and the reply written for WhatsApp, guest link maker, earlier `design` links and the sharing image. |
 | Touch and keyboard | Links, buttons and photographs show no tap highlight. Keyboard focus keeps its outline. |
 | Media | No page errors, console errors or HTTP failures. No audio is requested before a tap. |
 
@@ -45,4 +45,4 @@ The opening has not been tried on a physical phone or in Safari.
 
 Automated checks cannot confirm screen-reader fluency, Telugu wording approval, actual venue routing, native calendar imports or WhatsApp preview delivery. Review on physical iOS and Android devices and in messaging apps before a client launch. No third-party map was opened in the automated run. The address and room names were checked against the venue's published information linked in the README. The optional feature configuration was unit checked. Other feature combinations were not separately browser tested.
 
-Live RSVP needs a customer-provided storage service and rate limiting as described in the [provider guide](rsvp.md). The test suite used a mocked provider for positive and negative responses. It did not confirm external persistence. No live customer invitation was published.
+Replies open in WhatsApp. The demo number is made of zeros, so sending one was not tested. Without `rsvp.whatsapp`, live RSVP needs a customer-provided storage service and rate limiting as described in the [provider guide](rsvp.md). The test suite used a mocked provider for positive and negative responses. It did not confirm external persistence. No live customer invitation was published.

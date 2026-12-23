@@ -11,6 +11,7 @@ import { invitation as i } from "../src/config/demo";
 import { validate } from "../src/lib/check";
 import { remaining, format, time, calendar } from "../src/lib/dates";
 import { accept, validReply } from "../src/lib/responses";
+import { whatsappReply } from "../src/lib/whatsapp";
 test("local date, time and countdown across the wedding boundary", () => {
   assert.equal(format(i.wedding, i.zone, "en"), "16 February 2027");
   assert.equal(time(i.wedding, i.zone, "en"), "8:45 AM");
@@ -62,6 +63,48 @@ test("both full and minimal configurations are valid", () => {
   assert.throws(() =>
     validate({ ...i, families: [{ ...family, phone: "call us" }] }),
   );
+});
+test("replies on WhatsApp need a full number, and a real one when live", () => {
+  const rsvp = (whatsapp: string) => ({ ...i, rsvp: { limit: 6, whatsapp } });
+  assert.throws(() => validate(rsvp("98765 43210")));
+  assert.throws(() => validate(rsvp("+91 call us")));
+  const live = { mode: "production" as const };
+  assert.throws(() => validate({ ...rsvp("+91 00000 00000"), ...live }));
+  validate({ ...rsvp("+91 98765 43210"), ...live });
+});
+test("writes the reply for WhatsApp", () => {
+  const reply = {
+    name: " Ravi & Family ",
+    attending: true,
+    guests: 3,
+    message: " So happy!\n1+1 = ❤️ ",
+  };
+  const read = (l: "en" | "te", fields = {}) => {
+    const link = whatsappReply(i, "+91 00000 00000", l, {
+      ...reply,
+      ...fields,
+    });
+    assert.match(link, /^https:\/\/wa\.me\/910000000000\?text=[^+\s]+$/);
+    return new URL(link).searchParams.get("text");
+  };
+  assert.equal(
+    read("en"),
+    [
+      "*RSVP: Ananya & Rishi’s wedding*",
+      "16 February 2027",
+      "",
+      "*Name:* Ravi & Family",
+      "*Attending:* Yes, with joy",
+      "*Guests:* 3",
+      "*Message:* So happy!\n1+1 = ❤️",
+    ].join("\n"),
+  );
+  const decline = read("en", { attending: false, guests: 0, message: " " });
+  assert.match(decline!, /Sadly/);
+  assert.doesNotMatch(decline!, /Guests|Message/);
+  assert.match(read("te")!, /అనన్య & రిషి/);
+  // The limit on a message may cut an emoji in half.
+  assert.match(read("en", { message: "Yes \ud83c" })!, /Yes/);
 });
 test("local files are present", () => {
   JSON.stringify(i, (key, v) => {

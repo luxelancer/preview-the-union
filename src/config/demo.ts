@@ -208,7 +208,8 @@ export const invitation: Invitation = {
     },
   ],
   music: { src: "/song.mp3", label: "/images/record-label.webp" },
-  rsvp: { limit: 6 },
+  // The zeros stand in for the number that receives the replies on WhatsApp.
+  rsvp: { limit: 6, whatsapp: "+91 00000 00000" },
   closing: {
     photo: image(
       "closing",

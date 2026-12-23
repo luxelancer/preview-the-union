@@ -343,11 +343,19 @@ try {
     }
     await p.fill("input[name=name]", "Demo");
     await p.check("[value=true]");
-    await p.selectOption("select[name=count]", "2");
-    await p.click("#rsvp button");
-    await p.waitForFunction(() =>
-      document.querySelector("#response").textContent.includes("2"),
+    await p.locator("#rsvp .counter button").last().click();
+    await p.evaluate(() => {
+      window.open = (link) => {
+        window.sent = link;
+        return {};
+      };
+    });
+    await p.click("#rsvp .btn");
+    await p.waitForFunction(
+      () => document.querySelector("#response").textContent,
     );
+    const reply = new URL(await p.evaluate(() => window.sent));
+    assert.match(reply.searchParams.get("text"), /:\* 2$/);
     console.log(l, "checked");
   }
   // The full reveal, with motion, on a phone and a laptop.

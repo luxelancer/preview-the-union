@@ -1,8 +1,16 @@
 # RSVP integration
 
+## Replies on WhatsApp
+
+With `rsvp.whatsapp` set in [the configuration](../src/config/demo.ts), nothing below is used. The button opens WhatsApp with the reply written out ([whatsapp.ts](../src/lib/whatsapp.ts)), addressed to that number, and the guest presses send there. The site never learns whether they did, so it only says that the reply is ready. Replies arrive as separate chats, and the site keeps no copy.
+
+## Replies through the site
+
+This applies when `rsvp.whatsapp` is left out.
+
 Demo mode checks form fields on the device. It never sends replies to the provider. The demo POST endpoint returns 404. The production API has no public method for fetching guest replies.
 
-## Provider contract
+### Provider contract
 
 The client posts to the same-origin `/api/rsvp` route. The handler checks the origin against `SITE_URL`, requires JSON and a content length of 1–8192 bytes, validates the guest data and takes the invitation ID from server configuration. Keep the content length header intact at the reverse proxy. A decline has a zero guest count. A positive answer includes the respondent in the total.
 
@@ -27,7 +35,7 @@ The provider must authenticate the credential and authorise writes exclusively f
 
 Only a matching positive receipt produces a 204 response to the browser. Redirects, missing or mismatched receipts, timeouts, rate limits and storage errors show an unsuccessful confirmation. Unedited retries on the same page reuse the key. An edited form, new visit or device creates a new reply. Names alone do not identify unique guests.
 
-## Operational checks
+### Operational checks
 
 - Before accepting live replies, configure a shared per-client request limit at the hosting edge for POST /api/rsvp. Use provider-side quotas and monitor rate-limit responses. The app's origin and size checks alone cannot stop scripted submissions.
 - Restrict provider reads and exports to authorised organisers. Set a deletion date and retention process. Avoid logging request bodies, names, messages and bearer credentials. Do not grant the client database access.

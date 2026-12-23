@@ -59,7 +59,9 @@ export type Invitation = {
   gallery?: Photo[];
   // The label is the picture on a record that turns with the music.
   music?: { src: string; label?: string };
-  rsvp?: { limit: number };
+  // With a WhatsApp number, replies open there, ready for the guest to send.
+  // Start it with + and the country code. Without one, the site sends them.
+  rsvp?: { limit: number; whatsapp?: string };
   closing: {
     photo: Photo;
     contact?: { label: Copy; href: string };
