@@ -12,8 +12,8 @@ import { Wedding } from "./Wedding";
 import { Reply } from "./Reply";
 import { useGuest, Families, Travel } from "./Guest";
 import { Gallery } from "./Gallery";
-import { FittedName } from "./FittedName";
-import { fitNames } from "@/lib/names";
+import { FittedName, WholeWords } from "./FittedName";
+import { fitNames, widestWord } from "@/lib/names";
 import { VenueMap } from "./VenueMap";
 import { ClosingStamp, useInvitationMotion } from "./InvitationMotion";
 
@@ -141,7 +141,12 @@ export function Invitation({
                 <p className="label">
                   {j ? t("The groom", "వరుడు") : t("The bride", "వధువు")}
                 </p>
-                <h3>{person.name[l]}</h3>
+                <h3>
+                  <WholeWords
+                    text={person.name[l]}
+                    word={widestWord([bride.name[l], groom.name[l]])}
+                  />
+                </h3>
                 <p>{person.bio[l]}</p>
               </figcaption>
             </figure>
@@ -255,7 +260,12 @@ export function Invitation({
                 </div>
               )}
               <div className="event-text">
-                <h3>{e.title[l]}</h3>
+                <h3>
+                  <WholeWords
+                    text={e.title[l]}
+                    word={widestWord(events.map(({ title }) => title[l]))}
+                  />
+                </h3>
                 <time dateTime={e.start}>
                   {format(e.start, i.zone, l, {
                     weekday: "short",

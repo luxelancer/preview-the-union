@@ -158,6 +158,38 @@ try {
     }),
   );
 
+  // The words set out while the photograph is still opening.
+  await Promise.all(
+    sizes.map(async (viewport) => {
+      const page = await open({ viewport });
+      await page
+        .locator("#story")
+        .evaluate((el) => el.scrollIntoView({ block: "end" }));
+      const after = await page.evaluate(async () => {
+        const words = [...document.querySelectorAll("#story .words > *")];
+        const start = (movement) =>
+          movement.startTime + movement.effect.getTiming().delay;
+        for (;;) {
+          const [clock] =
+            document.querySelector(".gold-heart")?.getAnimations() ?? [];
+          const moving = words.flatMap((word) => word.getAnimations());
+          if (
+            clock?.startTime &&
+            moving.length &&
+            moving.every((m) => m.startTime)
+          )
+            return Math.min(...moving.map(start)) - start(clock);
+          await new Promise(requestAnimationFrame);
+        }
+      });
+      assert.ok(
+        after > 1300 && after < 1700,
+        `${viewport.width} words after ${after}`,
+      );
+      await page.close();
+    }),
+  );
+
   // A guest who stops half way up to it gets the heart as it opens, because the
   // lines would be off the screen. At its very edge the photograph fades in.
   await Promise.all(

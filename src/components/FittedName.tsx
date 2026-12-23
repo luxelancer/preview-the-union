@@ -20,3 +20,14 @@ export const FittedName = ({
     ))}
   </span>
 );
+
+/** A name that breaks only between its words. `word` is the widest word of all
+    the names that share its size, from widestWord. */
+export const WholeWords = ({ text, word }: { text: string; word: number }) => (
+  <span
+    className="whole-words"
+    style={{ "--word": word.toFixed(2) } as CSSProperties}
+  >
+    {text}
+  </span>
+);

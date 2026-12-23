@@ -90,6 +90,57 @@ try {
   };
   await Promise.all(Array.from({ length: 6 }, walk));
 
+  // Nothing plays behind the sealed envelope, however long a guest waits to
+  // open it. Each section keeps its effects until the guest gets there.
+  await Promise.all(
+    sizes.map(async (viewport) => {
+      const page = await browser.newPage({ viewport });
+      page.on("pageerror", (e) => assert.fail(e.message));
+      await page.goto(url, { waitUntil: "load" });
+      const waiting = () =>
+        page.evaluate(() =>
+          Object.fromEntries(
+            [...document.querySelectorAll("section, footer")].map((el) => [
+              el.id,
+              el.querySelectorAll("[data-waiting], .motion-ready").length,
+            ]),
+          ),
+        );
+      await page.waitForSelector("[data-waiting]", { state: "attached" });
+      const all = await waiting();
+      const ids = Object.keys(all).filter((id) => all[id]);
+      assert.ok(ids.length > 6, "every section has its effects");
+      await page.waitForTimeout(5000);
+      assert.deepEqual(await waiting(), all, "plays behind the envelope");
+      await page.click(".envelope");
+      await page.waitForSelector(".headline time:not([data-waiting])");
+      assert.deepEqual(await waiting(), all, "plays before the guest is there");
+      for (const id of ids) {
+        // One that shared the screen with the section before may have begun.
+        const off = await page
+          .locator("#" + id)
+          .evaluate((el) => el.getBoundingClientRect().top >= innerHeight);
+        if (!off) continue;
+        const later = await waiting();
+        assert.equal(later[id], all[id], `${viewport.width} ${id} has played`);
+        await page
+          .locator("#" + id)
+          .evaluate((el) =>
+            el.scrollIntoView({ block: "start", behavior: "instant" }),
+          );
+        await page.waitForFunction(
+          ([id, all]) =>
+            document.querySelectorAll(
+              `#${id} :is([data-waiting], .motion-ready)`,
+            ).length < all,
+          [id, all[id]],
+        );
+        if (id === "story") await page.waitForSelector(".gold-heart");
+      }
+      await page.close();
+    }),
+  );
+
   console.log(
     `Stopping checks passed: ${stops} stops, all begun within ${(longest / 1000).toFixed(1)} s`,
   );

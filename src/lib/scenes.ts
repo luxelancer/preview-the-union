@@ -1,6 +1,6 @@
 import { invitation } from "@/config/demo";
 import { drawTogether } from "./ampersand";
-import { drawHeart, heartGrows, untilOpen } from "./gold-heart";
+import { drawHeart, heartGrows, untilWords } from "./gold-heart";
 import { drawBack, fadeIn, slideOut } from "./text-motion";
 import { hit, ring, strike } from "./stamp";
 import { thud } from "./thud";
@@ -273,16 +273,15 @@ function plan(page: Element): Scene[] {
             stage: article,
             lead: settled,
             parts: words,
-            // They wait for the photograph they belong to.
-            play: (delay) =>
-              slideOut(words, {
-                ...neighbour(
-                  photo,
-                  article.querySelector("h2"),
-                  Math.max(delay, untilOpen(drawing)),
-                ),
+            // They set out while the photograph they belong to is opening.
+            play: (delay) => {
+              const from = neighbour(photo, article.querySelector("h2"), delay);
+              return slideOut(words, {
+                ...from,
+                delay: Math.max(from.delay, untilWords(drawing)),
                 column: all(".words", article)[0],
-              }),
+              });
+            },
           },
         ],
       };
@@ -527,10 +526,14 @@ function arrived(
 }
 
 const whole = (part: Element) => shown(box(part), [1, 1]);
-// Enough of it is on the screen to be missed while it is hidden.
+// Enough of it is on the screen to be missed while it is hidden. Behind the
+// sealed envelope nothing has a size, and nothing is missed.
 const missed = (part: Element) => {
   const extent = box(part);
-  return seen(extent) >= Math.min(extent.bottom - extent.top, sliver);
+  return (
+    seen(extent) > 0 &&
+    seen(extent) >= Math.min(extent.bottom - extent.top, sliver)
+  );
 };
 const hides = ({ photo, parts }: Cue): Element[] => (photo ? [photo] : parts);
 // All that a cue hides, from its top to its foot.

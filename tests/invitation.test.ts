@@ -12,7 +12,7 @@ import { problems, validate } from "../src/lib/check";
 import { remaining, format, time, calendar } from "../src/lib/dates";
 import { accept, validReply } from "../src/lib/responses";
 import { choices } from "../src/lib/celebrations";
-import { fitNames, width } from "../src/lib/names";
+import { fitNames, widestWord, width } from "../src/lib/names";
 import { whatsappReply } from "../src/lib/whatsapp";
 import type { Details } from "../src/config/types";
 test("local date, time and countdown across the wedding boundary", () => {
@@ -360,6 +360,16 @@ test("sets long names between their words, and leaves short ones whole", () => {
     assert.ok(width(line.toUpperCase()) <= wide, line);
   // A single long word can't be broken, so it is set smaller.
   assert.deepEqual(fit("Venkatasubbalakshmi", "Rishi").lines[0].length, 1);
+});
+test("measures the widest word, so that no name breaks inside one", () => {
+  assert.equal(
+    widestWord(["Venkata Lakshmi Subrahmanyam", "Rishi"]),
+    width("Subrahmanyam"),
+  );
+  assert.equal(widestWord(["Pre-Wedding\nSangeet"]), width("Pre-Wedding"));
+  // Signs join their letter in Telugu and take little room of their own.
+  const telugu = widestWord(["సుబ్రహ్మణ్యం"]);
+  assert.ok(telugu > 4.4 && telugu < 5, String(telugu));
 });
 test("asks about celebrations only when there is a choice", () => {
   assert.equal(choices(i).length, 4);

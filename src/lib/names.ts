@@ -121,3 +121,21 @@ export function fitNames(
     }
   return best!;
 }
+
+// A Telugu syllable is drawn as one shape, whatever signs it is written with.
+// This is the widest of them, in ems.
+const syllable = 1.13;
+const signs = /\p{M}/gu;
+
+/** The widest single word in these texts, in ems. Text that is set no larger
+    than its place divided by this never has to break inside a word. */
+export const widestWord = (texts: string[]) =>
+  Math.max(
+    ...texts
+      .flatMap((text) => text.trim().split(/\s+/))
+      .map((word) => {
+        if (!/[\u0c00-\u0c7f]/.test(word)) return width(word);
+        const joined = word.split("\u0c4d").length - 1;
+        return ([...word.replace(signs, "")].length - joined) * syllable;
+      }),
+  );

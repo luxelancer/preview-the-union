@@ -1664,6 +1664,21 @@ html:lang(te) .first-edition #story .letter-copy p {
     padding-bottom: 60px;
   }
 }
+/* The names in "Two sides of us" and of the celebrations break only between
+   words. A word that is wider than its place makes the letters smaller, for all
+   the names beside it too. */
+.first-edition :is(#couple figcaption, .event-text) h3 {
+  container-type: inline-size;
+}
+.whole-words {
+  display: block;
+  overflow-wrap: normal;
+  font-size: min(1em, 100cqi / var(--word));
+}
+/* This typeface is narrower than the list in names.ts. */
+.event-text .whole-words:lang(en) {
+  font-size: min(1em, 100cqi / (var(--word) * 0.88));
+}
 .greeting .whole {
   display: block;
   font-size: min(1em, 88vw / var(--wide));

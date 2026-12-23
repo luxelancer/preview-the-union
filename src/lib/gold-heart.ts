@@ -6,8 +6,8 @@ import type { Face } from "@/config/types";
 import { afterwards } from "./text-motion";
 
 export const heartTime = 3500;
-// The picture nearly fills its place, and the words can come out beside it.
-export const heartOpen = 2420;
+// The picture is opening inside the heart, and the words can set out beside it.
+export const wordsLeave = 1450;
 // The heart starts to grow. Until then the edges of its place are empty.
 export const heartGrows = 1850;
 // When each part of the movement starts and ends.
@@ -289,9 +289,9 @@ export function drawHeart(
   return movements;
 }
 
-// The time until the picture nearly fills its place.
-export function untilOpen([clock]: Animation[]) {
+// The time until the words can set out.
+export function untilWords([clock]: Animation[]) {
   if (!clock || clock.playState === "finished") return 0;
   const { delay = 0 } = clock.effect!.getTiming();
-  return Math.max(0, delay + heartOpen - Number(clock.currentTime ?? 0));
+  return Math.max(0, delay + wordsLeave - Number(clock.currentTime ?? 0));
 }
