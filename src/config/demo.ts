@@ -48,6 +48,19 @@ export const invitation: Invitation = {
     hotel:
       "https://www.tajhotels.com/en-in/hotels/taj-falaknuma-palace-hyderabad",
   },
+  // The zeros stand in for the families' numbers.
+  families: [
+    {
+      side: t("Bride’s family", "వధువు కుటుంబం"),
+      name: t("Sri Venkatesh Rao", "శ్రీ వెంకటేష్ రావు"),
+      phone: "+91 00000 00000",
+    },
+    {
+      side: t("Groom’s family", "వరుడి కుటుంబం"),
+      name: t("Sri Srinivas Reddy", "శ్రీ శ్రీనివాస్ రెడ్డి"),
+      phone: "+91 00000 00000",
+    },
+  ],
   arrival: "2027-02-16T08:15:00+05:30",
   wedding,
   durationMinutes: 120,
@@ -110,8 +123,8 @@ export const invitation: Invitation = {
       "story",
       "Ananya and Rishi walking through the garden",
       "తోటలో కలిసి నడుస్తున్న అనన్య, రిషి",
+      "60% 50%",
     ),
-    weave: "/images/story-mono.webp",
     milestones: [
       t(
         "Two Sundays turned into a year of breakfasts and long walks. Back at our first table, Rishi asked, “How about every Sunday?” Ananya said yes before the coffee arrived.",

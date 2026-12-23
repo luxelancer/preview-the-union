@@ -70,7 +70,11 @@ function around(boxes: DOMRect[]) {
 }
 
 // Tidies up once every movement has ended, even if the browser stalls.
-function afterwards(movements: Animation[], time: number, tidy: () => void) {
+export function afterwards(
+  movements: Animation[],
+  time: number,
+  tidy: () => void,
+) {
   let done = false;
   const end = () => {
     if (!done) tidy();

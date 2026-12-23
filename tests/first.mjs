@@ -273,6 +273,18 @@ try {
         if (width > 680 && (await size("#venue")) !== section)
           issues.push([l, width, index, "venue resized", section]);
       }
+      // Each family can be called, and every name and number fits its row.
+      const calls = p.locator("#venue .families a");
+      assert.equal(await calls.count(), 2);
+      for (const call of await calls.all()) {
+        assert.match(await call.getAttribute("href"), /^tel:\+?\d+$/);
+        const [height, spills] = await call.evaluate((el) => [
+          el.offsetHeight,
+          el.scrollWidth > el.clientWidth,
+        ]);
+        if (height < 44 || spills)
+          issues.push([l, width, "family number", height, spills]);
+      }
       // Phones can close the answer again; wider screens always show one.
       await questions.nth(1).click();
       await p.waitForTimeout(700);

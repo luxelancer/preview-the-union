@@ -5,6 +5,11 @@
   z-index: -2;
   transform-origin: 0 0;
 }
+/* next/image needs a positioned parent for a photograph that fills it. */
+.opening-photo picture {
+  position: absolute;
+  inset: 0;
+}
 /* Misted glass, then water, over the photograph. The canvas is on show only
    while it moves; the photograph below is complete without it. */
 .opening-glass {

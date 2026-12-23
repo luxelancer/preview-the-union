@@ -14,6 +14,8 @@ export function validate(i: Invitation) {
           throw Error("Expected HTTPS at " + path + "." + key);
         if (key === "href" && !/^(https:\/\/|tel:|mailto:)/.test(child))
           throw Error("Invalid contact link");
+        if (key === "phone" && !/^\+?\d[\d ]{6,18}\d$/.test(child))
+          throw Error("Use digits and spaces in " + path + ".phone");
         if (key === "src" && !/^\/(?!\/)/.test(child))
           throw Error("Use local media in " + path);
         check(child, path + "." + key);

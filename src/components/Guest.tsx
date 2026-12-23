@@ -7,6 +7,7 @@ import {
 } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language } from "@/config/types";
+import { Icon } from "./shared";
 
 export function useGuest() {
   const [guest, setGuest] = useState("");
@@ -93,5 +94,24 @@ export function Travel({ l }: { l: Language }) {
         </a>
       )}
     </div>
+  );
+}
+
+export function Families({ l }: { l: Language }) {
+  if (!i.families?.length) return null;
+  return (
+    <ul className="families">
+      {i.families.map(({ side, name, phone }) => (
+        <li key={side.en}>
+          <a href={"tel:" + phone.replaceAll(" ", "")}>
+            <Icon name="phone" />
+            <span>{side[l]}</span>
+            <span className="caller">
+              <b>{name[l]}</b> <span>{phone}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

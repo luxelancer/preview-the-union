@@ -1,3 +1,5 @@
+import { drawTogether } from "./ampersand";
+import { assemble } from "./assembly";
 import { drawBack, fadeIn, slideOut } from "./text-motion";
 
 // Sent once the envelope has gone and the opening screen shows its words.
@@ -158,23 +160,25 @@ function plan(page: Element): Scene[] {
     ...scene("invitation", (section) => {
       // One block, because the guest's name may join it a moment later.
       const parts = all(".salutation", section);
-      const knot = section.querySelector(".gold-knot");
+      const knot = section.querySelector<SVGSVGElement>(".gold-knot")!;
       return {
         title: { parts, stage: section, room: () => inside(section, 0.8) },
         cues: all(".jasmine-pair", section).map((pair) => ({
           stage: pair,
           lead: 700,
-          photo: pair,
-          parts: all("h3, p", pair),
-          play: (delay) =>
-            all(":scope > div", pair).flatMap((column) =>
+          parts: all("h3, p, .gold-knot", pair),
+          // The names come out while the two lines of the "&" run together.
+          play: (delay) => [
+            ...drawTogether(knot, delay),
+            ...all(":scope > div", pair).flatMap((column) =>
               slideOut(all("h3, p", column), {
                 behind: knot,
                 column,
-                delay: delay + 300,
+                delay: delay + 1150,
                 step: 70,
               }),
             ),
+          ],
         })),
       };
     }),
@@ -205,8 +209,9 @@ function plan(page: Element): Scene[] {
     ...scene("story", (section) => {
       const article = all("article", section)[0];
       const words = all(".words > :not(details), .words summary", article);
-      const photo = section.firstElementChild!;
-      // Beside the words, the photograph waits for their title to settle.
+      const photo = all(".story-photo", section)[0];
+      const picture = photo.querySelector("img")!;
+      // Beside the words, the photograph lets their title open first.
       const beside = box(photo).right <= box(article).left + 1;
       return {
         title: {
@@ -217,9 +222,9 @@ function plan(page: Element): Scene[] {
         cues: [
           {
             stage: photo,
-            lead: beside ? settled : 0,
-            parts: [],
-            play: (delay) => tell(photo, delay),
+            lead: beside ? 350 : 0,
+            parts: [picture],
+            play: (delay) => assemble(picture, delay),
           },
           {
             stage: article,
@@ -227,7 +232,7 @@ function plan(page: Element): Scene[] {
             parts: words,
             play: (delay) =>
               slideOut(words, {
-                ...neighbour(photo, article.querySelector("h2"), delay),
+                ...neighbour(photo, article.querySelector("h2"), delay, 400),
                 column: all(".words", article)[0],
               }),
           },

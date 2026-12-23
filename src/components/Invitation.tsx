@@ -10,9 +10,8 @@ import { Controls } from "./Controls";
 import { Opening } from "./Opening";
 import { Wedding } from "./Wedding";
 import { RSVP } from "./RSVP";
-import { useGuest, Travel } from "./Guest";
+import { useGuest, Families, Travel } from "./Guest";
 import { Gallery } from "./Gallery";
-import { DiagonalWeave } from "./DiagonalWeave";
 import { OrbitMonogram, useInvitationMotion } from "./InvitationMotion";
 
 function FamilyPair({ l }: { l: Language }) {
@@ -83,8 +82,7 @@ export function Invitation({
   const guest = useGuest();
   useInvitationMotion();
   const [l, setLanguage] = useState(initial),
-    [theme, setTheme] = useState(look),
-    [reading, setReading] = useState(false);
+    [theme, setTheme] = useState(look);
   const en = l === "en",
     t = (english: string, telugu: string) => (en ? english : telugu);
   const { bride, groom, story, venue, closing, show } = i;
@@ -139,22 +137,9 @@ export function Invitation({
       )}
       {show.story && story && (
         <section id="story" className="split paper">
-          {story.weave ? (
-            <DiagonalWeave
-              l={l}
-              baseSrc={story.photo.src}
-              overlaySrc={story.weave}
-              alt={story.photo.alt[l]}
-              sizes={storySizes}
-              hold={reading}
-            >
-              <Picture l={l} photo={story.photo} sizes={storySizes} />
-            </DiagonalWeave>
-          ) : (
-            <div className="scene">
-              <Picture l={l} photo={story.photo} sizes={storySizes} />
-            </div>
-          )}
+          <div className="story-photo">
+            <Picture l={l} photo={story.photo} sizes={storySizes} />
+          </div>
           <article>
             <h2 className="label">{ourStory}</h2>
             <div className="words">
@@ -164,7 +149,6 @@ export function Invitation({
                 <details
                   className="story-letter"
                   onToggle={({ currentTarget }) => {
-                    setReading(currentTarget.open);
                     if (currentTarget.open) {
                       currentTarget
                         .querySelector(".letter-copy")
@@ -325,6 +309,7 @@ export function Invitation({
             {venue.map && mapLink("btn")}
           </div>
           <Travel l={l} />
+          <Families l={l} />
         </div>
       </article>
     </section>

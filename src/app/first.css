@@ -252,6 +252,8 @@ html:lang(te) .jasmine-pair em {
   }
 }
 .first-edition #story {
+  position: relative;
+  grid-template-columns: 56fr 44fr;
   scroll-margin-top: env(safe-area-inset-top);
 }
 .first-edition #story article {
@@ -259,7 +261,28 @@ html:lang(te) .jasmine-pair em {
   align-self: stretch;
   align-content: center;
   max-width: none;
+  padding: 28px 3.5vw;
   overflow: clip;
+}
+/* The story photograph fills its side of the section. If the words beside it
+   need more height, it is trimmed at its sides. src/lib/assembly.ts brings it
+   in as tiles. */
+.story-photo {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100%;
+  aspect-ratio: 3 / 2;
+}
+.tiles,
+.tiles div {
+  position: absolute;
+}
+.tiles {
+  inset: 0;
+}
+.tiles div {
+  overflow: hidden;
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
   .first-edition #story {
@@ -268,7 +291,7 @@ html:lang(te) .jasmine-pair em {
     grid-template-rows: auto auto;
     --photo: calc(100vw / 1.5);
   }
-  .first-edition #story .scene {
+  .story-photo {
     aspect-ratio: auto;
     height: var(--photo);
   }
@@ -281,9 +304,6 @@ html:lang(te) .jasmine-pair em {
   }
 }
 @media (max-height: 480px) and (orientation: landscape) {
-  .first-edition #story article {
-    padding: 12px 5vw;
-  }
   .first-edition #story h3 {
     font-size: clamp(24px, 7vw, 28px);
     margin: 6px 0;
@@ -446,75 +466,6 @@ html:lang(te) .jasmine-pair em {
   top: var(--y);
   right: var(--x);
 }
-/* The story photograph is a 3:2 stage. If the words beside it need more height,
-   the stage grows and is trimmed at its sides instead of being stretched. */
-.first-edition #story:has(.weave) {
-  position: relative;
-  grid-template-columns: 56fr 44fr;
-}
-.weave {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  min-height: 100%;
-  aspect-ratio: 3 / 2;
-}
-.weave-stage {
-  --across: 60%;
-  position: absolute;
-  top: 50%;
-  left: var(--across);
-  aspect-ratio: 3 / 2;
-  min-width: 100%;
-  min-height: 100%;
-  transform: translate(calc(-1 * var(--across)), -50%);
-}
-.weave canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.first-edition #story .weave .photo {
-  animation: none;
-}
-/* In the lower corner, clear of the menu button that stays at the top. */
-.weave-toggle {
-  position: absolute;
-  z-index: 1;
-  bottom: 12px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-}
-.weave-toggle svg {
-  width: 18px;
-  height: 18px;
-}
-.first-edition #story:has(.story-letter[open]) .weave-toggle {
-  visibility: hidden;
-}
-.first-edition #story:has(.weave) article {
-  padding: 28px 3.5vw;
-}
-@media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
-  .first-edition #story:has(.weave) {
-    grid-template-columns: 1fr;
-  }
-  .weave {
-    aspect-ratio: auto;
-    height: var(--photo);
-  }
-  .weave-toggle {
-    top: calc(var(--photo) + 8px);
-    bottom: auto;
-    right: calc(7vw - 13px);
-  }
-  .first-edition #story:has(.weave) article {
-    padding: clamp(18px, 4svh, 56px) 7vw;
-  }
-}
 .first-edition :is(#story summary, .celebration-map, #wedding .btn) {
   min-height: 50px;
   padding: 10px 22px;
@@ -640,9 +591,6 @@ html:lang(te) .jasmine-pair em {
   }
 }
 @media (max-width: 360px), (max-height: 480px) and (max-width: 980px) {
-  .first-edition #story article {
-    padding-block: 32px;
-  }
   .first-edition #story article:lang(te) {
     padding-block: 46px;
   }
@@ -1351,6 +1299,74 @@ html:lang(te) .first-edition #story .letter-copy p {
     opacity: 1;
     visibility: visible;
     transform: none;
+  }
+}
+/* Each family's number sits beside the name, or under it where space is short. */
+.first-edition .families {
+  display: grid;
+  /* Its line covers the one that closes an open answer above it. */
+  margin: -1px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+.first-edition .families li + li {
+  border-top: 1px solid var(--rule);
+}
+.first-edition .families a {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 11px 0 9px;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.first-edition .families a > span:not(.caller) {
+  font-size: 0.9em;
+}
+.first-edition .families svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15em;
+  color: var(--accent);
+}
+.first-edition .families .caller {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 14px;
+}
+.first-edition .families b {
+  font: 400 1.28em/1.35 var(--serif);
+}
+.first-edition .families .caller span {
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (hover: hover) {
+  .first-edition .families a:hover .caller span {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+@media (min-width: 681px) {
+  .first-edition .families {
+    margin-top: clamp(16px, 1.6vw, 30px);
+  }
+}
+@media (min-width: 1100px) {
+  .first-edition .families {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  .first-edition .families li + li {
+    border: 0;
+  }
+  .first-edition .families a {
+    padding: 16px 0 0;
   }
 }
 /* The address and its map button stand side by side where both fit. */

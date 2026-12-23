@@ -39,7 +39,6 @@
     --unveil: cubic-bezier(0.32, 0.06, 0.18, 1);
   }
   /* Match the opening frames while waiting. */
-  .first-edition .motion-ready .gold-knot,
   .first-edition #couple .portrait.motion-ready .photo,
   .first-edition #venue .scene.motion-ready .photo {
     opacity: 0;
@@ -49,11 +48,6 @@
   }
   .first-edition .headline {
     animation: ink-in 1.2s backwards;
-  }
-
-  .first-edition .entered .gold-knot {
-    animation: knot-open 1.3s var(--unveil) calc(0.28s + var(--after, 0s))
-      backwards;
   }
 
   /* Replace the shared scroll zoom and portrait mask here. */
@@ -119,14 +113,6 @@
 @keyframes silk-zoom {
   from {
     scale: 1.035;
-  }
-}
-@keyframes knot-open {
-  from {
-    clip-path: inset(0 50%);
-  }
-  to {
-    clip-path: inset(0);
   }
 }
 @keyframes open-left {

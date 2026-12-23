@@ -108,7 +108,7 @@ const backdrops = {
   dark: "#home",
   date: "#wedding",
   photo:
-    ".weave, #venue .scene, .portrait, .album button:not([data-quiet]), .event-image",
+    ".story-photo, #venue .scene, .portrait, .album button:not([data-quiet]), .event-image",
 };
 // Tells the button what is behind it, so that its lines stay clear.
 function followPage(button: HTMLButtonElement) {
@@ -125,6 +125,8 @@ function followPage(button: HTMLButtonElement) {
         // A photograph that is still opening shows paper around it.
         return (
           !part.getAnimations().length &&
+          !part.closest(".motion-ready") &&
+          !part.querySelector("[data-waiting], .tiles") &&
           x >= box.left &&
           x <= box.right &&
           y >= box.top &&

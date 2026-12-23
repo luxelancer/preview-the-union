@@ -58,6 +58,10 @@ test("both full and minimal configurations are valid", () => {
   assert.throws(() =>
     validate({ ...i, venue: { ...i.venue, map: "javascript:void(0)" } }),
   );
+  const [family] = i.families!;
+  assert.throws(() =>
+    validate({ ...i, families: [{ ...family, phone: "call us" }] }),
+  );
 });
 test("local files are present", () => {
   JSON.stringify(i, (key, v) => {

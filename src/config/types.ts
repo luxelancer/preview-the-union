@@ -44,6 +44,8 @@ export type Invitation = {
   opening: boolean;
   travel?: { arrival: Copy; stay: Copy; hotel?: string };
   arrival?: string;
+  // Whom guests may call, shown under the travel notes.
+  families?: { side: Copy; name: Copy; phone: string }[];
   wedding: string;
   durationMinutes: number;
   zone: string;
@@ -51,8 +53,6 @@ export type Invitation = {
   story?: {
     milestones?: Copy[];
     photo: Photo;
-    // Black-and-white copy of the photo, woven over it.
-    weave?: string;
   };
   events: Celebration[];
   venue: Place & { photo: Photo; city: Copy; space?: Copy };
