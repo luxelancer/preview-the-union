@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { invitation as i } from "@/config/demo";
+import { details, invitation as i } from "@/config/demo";
 import { validate } from "@/lib/check";
 import { photoShapes } from "@/lib/photo-shapes";
 import { language, theme } from "@/lib/preferences";
 import { Invitation } from "@/components/Invitation";
-validate(i);
+validate(details);
 export async function generateMetadata(): Promise<Metadata> {
   const l = await language(),
     s = i.seo;

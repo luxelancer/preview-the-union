@@ -2,7 +2,7 @@
 
 ## Replies on WhatsApp
 
-With `rsvp.whatsapp` set in [the configuration](../src/config/demo.ts), nothing below is used. The button opens WhatsApp with the reply written out ([whatsapp.ts](../src/lib/whatsapp.ts)), addressed to that number, and the guest presses send there. The site never learns whether they did, so it only says that the reply is ready. Replies arrive as separate chats, and the site keeps no copy.
+With `rsvp.whatsapp` set in [data.json](../data.json), nothing below is used. The button opens WhatsApp with the reply written out ([whatsapp.ts](../src/lib/whatsapp.ts)), addressed to that number, and the guest presses send there. The site never learns whether they did, so it only says that the reply is ready. Replies arrive as separate chats, and the site keeps no copy.
 
 ## Replies through the site
 

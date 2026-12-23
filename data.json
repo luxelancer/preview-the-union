@@ -1,0 +1,311 @@
+{
+  "$schema": "./src/config/data.schema.json",
+  "id": "union-ar-2027",
+  "slug": "ananya-rishi",
+  "bride": {
+    "name": { "en": "Ananya", "te": "అనన్య" },
+    "parents": {
+      "en": "Daughter of\nSri Venkatesh Rao & Smt. Lalitha",
+      "te": "శ్రీ వెంకటేష్ రావు, శ్రీమతి లలితల\nకుమార్తె"
+    },
+    "bio": {
+      "en": "“He still saves me the crispy edge of his dosa.”",
+      "te": "“ఇప్పటికీ తన దోసెలో కరకరలాడే అంచు నా కోసం దాచిపెడతాడు.”"
+    },
+    "photo": {
+      "src": "/images/bride.webp",
+      "alt": {
+        "en": "Ananya smiling, with jasmine in her hair",
+        "te": "మల్లెపూలు ధరించిన అనన్య"
+      },
+      "position": "50% 32%"
+    }
+  },
+  "groom": {
+    "name": { "en": "Rishi", "te": "రిషి" },
+    "parents": {
+      "en": "Son of\nSri Srinivas Reddy & Smt. Padma",
+      "te": "శ్రీ శ్రీనివాస్ రెడ్డి, శ్రీమతి పద్మల\nకుమారుడు"
+    },
+    "bio": {
+      "en": "“She can make a ten-minute walk last all morning.”",
+      "te": "“తనతో పది నిమిషాలు నడుద్దామని బయలుదేరితే మధ్యాహ్నం అయిపోతుంది.”"
+    },
+    "photo": {
+      "src": "/images/groom.webp",
+      "alt": {
+        "en": "Rishi in an ivory kurta",
+        "te": "ఐవరీ రంగు కుర్తాలో రిషి"
+      },
+      "position": "50% 32%"
+    }
+  },
+  "wedding": "2027-02-16T08:45:00+05:30",
+  "arrival": "2027-02-16T08:15:00+05:30",
+  "durationMinutes": 120,
+  "zone": "Asia/Kolkata",
+  "venue": {
+    "name": { "en": "Taj Falaknuma Palace", "te": "తాజ్ ఫలక్‌నుమా ప్యాలెస్" },
+    "space": { "en": "Main Lawns", "te": "ప్రధాన ప్రాంగణం" },
+    "address": {
+      "en": "Engine Bowli, Falaknuma, Hyderabad, Telangana 500053",
+      "te": "ఇంజిన్ బౌలి, ఫలక్‌నుమా, హైదరాబాద్, తెలంగాణ 500053"
+    },
+    "city": { "en": "Hyderabad", "te": "హైదరాబాద్" },
+    "map": "https://www.google.com/maps/search/?api=1&query=Taj+Falaknuma+Palace+Hyderabad+Telangana+500053",
+    "photo": {
+      "src": "/images/venue.webp",
+      "alt": {
+        "en": "An artist’s impression of the palace gardens",
+        "te": "ప్యాలెస్ తోటల కళాత్మక చిత్రం"
+      }
+    }
+  },
+  "events": [
+    {
+      "title": { "en": "Haldi", "te": "పసుపు వేడుక" },
+      "start": "2027-02-14T10:00:00+05:30",
+      "venue": {
+        "name": { "en": "Poolside Lawn", "te": "పూల్‌సైడ్ లాన్" }
+      },
+      "photo": {
+        "src": "/images/haldi.webp",
+        "alt": { "en": "Turmeric and marigolds", "te": "పసుపు, బంతిపూలు" }
+      }
+    },
+    {
+      "title": { "en": "Mehendi", "te": "గోరింటాకు" },
+      "start": "2027-02-14T16:00:00+05:30",
+      "venue": {
+        "name": { "en": "Rajasthani Gardens", "te": "రాజస్థానీ గార్డెన్స్" }
+      },
+      "photo": {
+        "src": "/images/mehendi.webp",
+        "alt": {
+          "en": "Intricate mehendi on the bride’s palms",
+          "te": "వధువు చేతులపై గోరింటాకు"
+        }
+      }
+    },
+    {
+      "title": { "en": "Sangeet", "te": "సంగీత్" },
+      "start": "2027-02-15T19:00:00+05:30",
+      "minutes": 180,
+      "venue": {
+        "name": { "en": "Durbar Hall", "te": "దర్బార్ హాల్" }
+      },
+      "photo": {
+        "src": "/images/sangeet.webp",
+        "alt": { "en": "Garden lights at dusk", "te": "సంధ్యా సమయంలో దీపాలు" }
+      }
+    },
+    {
+      "title": { "en": "Wedding", "te": "వివాహం" },
+      "ceremony": true,
+      "venue": {
+        "name": { "en": "Main Lawns", "te": "ప్రధాన ప్రాంగణం" }
+      },
+      "photo": {
+        "src": "/images/wedding.webp",
+        "alt": {
+          "en": "Jasmine and rose garlands",
+          "te": "మల్లె, గులాబీ పూల మాలలు"
+        }
+      }
+    }
+  ],
+  "travel": {
+    "arrival": {
+      "en": "Please ask your driver for Taj Falaknuma Palace, Engine Bowli. Once you arrive, join us on the Main Lawns.",
+      "te": "తాజ్ ఫలక్‌నుమా ప్యాలెస్, ఇంజిన్ బౌలి వద్ద దిగి ప్రధాన ప్రాంగణానికి రండి."
+    },
+    "stay": {
+      "en": "If you’re travelling to Hyderabad, we suggest arriving the evening before. For a stay at the palace, please check availability directly with the hotel.",
+      "te": "హైదరాబాద్‌కు దూరం నుంచి వస్తుంటే ముందు రోజు సాయంత్రమే చేరుకోండి. ప్యాలెస్‌లో బస చేయాలనుకుంటే గదుల వివరాలకు హోటల్‌ను సంప్రదించండి."
+    },
+    "hotel": "https://www.tajhotels.com/en-in/hotels/taj-falaknuma-palace-hyderabad"
+  },
+  "families": [
+    {
+      "side": { "en": "Bride’s family", "te": "వధువు కుటుంబం" },
+      "name": { "en": "Sri Venkatesh Rao", "te": "శ్రీ వెంకటేష్ రావు" },
+      "phone": "+91 00000 00000"
+    },
+    {
+      "side": { "en": "Groom’s family", "te": "వరుడి కుటుంబం" },
+      "name": { "en": "Sri Srinivas Reddy", "te": "శ్రీ శ్రీనివాస్ రెడ్డి" },
+      "phone": "+91 00000 00000"
+    }
+  ],
+  "hero": {
+    "src": "/images/hero.webp",
+    "portraitSrc": "/images/hero-portrait.webp",
+    "alt": {
+      "en": "Ananya rests her head on Rishi’s shoulder in a sunlit garden",
+      "te": "సాయంత్రపు వెలుగులో రిషి భుజంపై తల వాల్చిన అనన్య"
+    },
+    "position": "50% 28%",
+    "mobile": "74% 50%",
+    "faces": [
+      [0.633, 0.29, 0.052],
+      [0.725, 0.37, 0.052]
+    ],
+    "portraitFaces": [
+      [0.455, 0.29, 0.125],
+      [0.625, 0.337, 0.13]
+    ]
+  },
+  "blessing": {
+    "en": "With the blessings of our families",
+    "te": "మా పెద్దల ఆశీస్సులతో"
+  },
+  "first": {
+    "envelope": {
+      "greeting": {
+        "en": "A wedding invitation from",
+        "te": "మా పెళ్లి పిలుపు"
+      },
+      "addressee": { "en": "For you, with love", "te": "మీ కోసం, ప్రేమతో" },
+      "open": { "en": "Open the invitation", "te": "ఆహ్వాన పత్రిక తెరవండి" }
+    },
+    "tagline": { "en": "Are getting married", "te": "వివాహం చేసుకుంటున్నారు" },
+    "welcome": {
+      "en": "We cordially invite you to\ncelebrate our wedding",
+      "te": "మా వివాహ మహోత్సవానికి మిమ్మల్ని\nసాదరంగా ఆహ్వానిస్తున్నాము"
+    },
+    "coupleTitle": { "en": "Two sides *of us*", "te": "ఒకరి గురించి మరొకరం" },
+    "storyTitle": {
+      "en": "Two lives.\nOne beautiful beginning.",
+      "te": "రెండు జీవితాలు.\nఒక అందమైన ఆరంభం."
+    },
+    "storyIntro": {
+      "en": "Our families introduced us over coffee. We were both a little nervous, so we talked about the best place for dosa in Hyderabad. By the time the cups were empty, we’d made plans for breakfast.",
+      "te": "మా పెద్దలు మమ్మల్ని పరిచయం చేసిన రోజు కాఫీ తాగుతూ కూర్చున్నాం. మొదట ఏం మాట్లాడాలో తోచలేదు. హైదరాబాద్‌లో దోసె ఎక్కడ బాగుంటుందన్న దగ్గర ఇద్దరి అభిప్రాయాలు వేరయ్యాయి. రెండు చోట్లా తిని చూద్దామనుకున్నాం."
+    },
+    "rsvpTitle": { "en": "Kindly RSVP", "te": "మీ రాకను తెలియజేయండి" },
+    "rsvpIntro": {
+      "en": "We’d love to know if you can join us.",
+      "te": "మీరు వస్తారో లేదో మాకు తెలియజేయండి."
+    },
+    "closing": {
+      "en": "Together,\nwith you beside us.",
+      "te": "మీ అందరి సమక్షంలో,\nమేమిద్దరం ఒక్కటవుతున్నాం."
+    },
+    "ring": { "en": "Together always", "te": "కలకాలం ఒకరికొకరు" }
+  },
+  "story": {
+    "photo": {
+      "src": "/images/story.webp",
+      "alt": {
+        "en": "Ananya and Rishi walking through the garden",
+        "te": "తోటలో కలిసి నడుస్తున్న అనన్య, రిషి"
+      },
+      "position": "60% 50%"
+    },
+    "milestones": [
+      {
+        "en": "Two Sundays turned into a year of breakfasts and long walks. Back at our first table, Rishi asked, “How about every Sunday?” Ananya said yes before the coffee arrived.",
+        "te": "రెండు ఆదివారాలు కాస్తా ఏడాది గడిచిపోయింది. ప్రతి వారం కలిసి టిఫిన్ చేసి కబుర్లు చెప్పుకుంటూ నడిచేవాళ్లం. మొదటిసారి కూర్చున్న బల్ల దగ్గరే రిషి అడిగాడు, “జీవితాంతం ప్రతి ఆదివారం ఇలాగే గడుపుదామా?” కాఫీ రాకముందే అనన్య సరేనంది."
+      },
+      {
+        "en": "You’ll have to ask us at the wedding which dosa won.",
+        "te": "ఏ దోసె గెలిచిందో పెళ్లిలో మమ్మల్ని అడగండి."
+      }
+    ]
+  },
+  "gallery": [
+    {
+      "src": "/images/portrait.webp",
+      "alt": {
+        "en": "Ananya and Rishi, forehead to forehead",
+        "te": "ఒకరి చెంత ఒకరు"
+      },
+      "caption": { "en": "Forehead to forehead", "te": "ఒకరి చెంత ఒకరు" }
+    },
+    {
+      "src": "/images/hands.webp",
+      "alt": { "en": "The couple holding hands", "te": "చేయి చేయి కలిపిన జంట" },
+      "caption": { "en": "Hand in hand", "te": "చేయి చేయి కలిపి" }
+    },
+    {
+      "src": "/images/steps.webp",
+      "alt": {
+        "en": "Laughter on the steps",
+        "te": "మెట్లపై కబుర్లు చెప్పుకుంటున్న జంట"
+      },
+      "caption": { "en": "Laughter on the steps", "te": "మెట్లపై కబుర్లు" }
+    },
+    {
+      "src": "/images/arcade.webp",
+      "alt": {
+        "en": "A walk across the courtyard",
+        "te": "ప్రాంగణంలో కలిసి నడుస్తూ"
+      },
+      "caption": {
+        "en": "A walk across the courtyard",
+        "te": "ప్రాంగణంలో నడక"
+      }
+    },
+    {
+      "src": "/images/glance.webp",
+      "alt": {
+        "en": "Ananya looking back at Rishi",
+        "te": "రిషి వైపు తిరిగి చూస్తున్న అనన్య"
+      },
+      "caption": { "en": "A look back", "te": "వెనుదిరిగిన చూపు" }
+    },
+    {
+      "src": "/images/veranda.webp",
+      "alt": {
+        "en": "Coffee on the veranda",
+        "te": "వరండాలో ఇద్దరూ కాఫీ తాగుతూ"
+      },
+      "caption": { "en": "Coffee on the veranda", "te": "వరండాలో కాఫీ" }
+    }
+  ],
+  "closing": {
+    "photo": {
+      "src": "/images/closing.webp",
+      "alt": {
+        "en": "The couple watching the sunset",
+        "te": "సూర్యాస్తమయాన్ని చూస్తున్న జంట"
+      },
+      "position": "50% 50%",
+      "mobile": "28% 50%"
+    }
+  },
+  "rsvp": {
+    "limit": 6,
+    "whatsapp": "+91 00000 00000"
+  },
+  "music": {
+    "src": "/song.mp3",
+    "label": "/images/record-label.webp"
+  },
+  "seo": {
+    "title": {
+      "en": "Ananya & Rishi · The Union",
+      "te": "అనన్య & రిషి · ది యూనియన్"
+    },
+    "description": {
+      "en": "Join us for our wedding on 16 February 2027 at Taj Falaknuma Palace, Hyderabad.",
+      "te": "ఫిబ్రవరి 16, 2027న హైదరాబాద్ తాజ్ ఫలక్‌నుమా ప్యాలెస్‌లో మా వివాహానికి విచ్చేయండి."
+    }
+  },
+  "theme": "olive",
+  "opening": true,
+  "language": "en",
+  "mode": "demo",
+  "show": {
+    "couple": true,
+    "story": true,
+    "events": true,
+    "countdown": true,
+    "gallery": true,
+    "music": true,
+    "rsvp": true,
+    "sampleLabel": true,
+    "themes": true,
+    "telugu": false
+  }
+}

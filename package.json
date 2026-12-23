@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack --port 3100",
+    "check": "tsx scripts/check.ts",
+    "prebuild": "npm run check",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",

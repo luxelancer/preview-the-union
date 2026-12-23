@@ -1,9 +1,8 @@
 // The languages the site offers, so that the checks follow show.telugu.
 import { readFile } from "node:fs/promises";
 
-const settings = await readFile(
-  new URL("../src/config/demo.ts", import.meta.url),
-  "utf8",
+const { show } = JSON.parse(
+  await readFile(new URL("../data.json", import.meta.url), "utf8"),
 );
-export const telugu = /^\s*telugu: true,/m.test(settings);
+export const telugu = show.telugu;
 export const languages = telugu ? ["en", "te"] : ["en"];

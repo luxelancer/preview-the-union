@@ -1,0 +1,447 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A couple's invitation",
+  "description": "The notes and rules for data.json. An editor such as VS Code shows them while you type, and src/lib/check.ts enforces them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "slug",
+    "bride",
+    "groom",
+    "wedding",
+    "durationMinutes",
+    "zone",
+    "venue",
+    "events",
+    "blessing",
+    "first",
+    "closing",
+    "seo",
+    "theme",
+    "opening",
+    "language",
+    "mode",
+    "show"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "$ref": "#/definitions/slug",
+      "description": "A name for this wedding that no other couple has. Used by calendars and stored replies, so don't change it once the invitation is out."
+    },
+    "slug": {
+      "$ref": "#/definitions/slug",
+      "description": "The name of the calendar file guests download."
+    },
+    "bride": { "$ref": "#/definitions/person" },
+    "groom": { "$ref": "#/definitions/person" },
+    "wedding": {
+      "$ref": "#/definitions/moment",
+      "description": "The Muhurtham. The countdown, calendar and WhatsApp message follow it. Change the date in seo.description too."
+    },
+    "arrival": {
+      "$ref": "#/definitions/moment",
+      "description": "Optional. When guests should be seated, on the wedding day."
+    },
+    "durationMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How long the ceremony lasts, for the calendar."
+    },
+    "zone": {
+      "type": "string",
+      "description": "The time zone of the wedding, such as Asia/Kolkata."
+    },
+    "venue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "address", "city"],
+      "properties": {
+        "name": { "$ref": "#/definitions/words" },
+        "space": {
+          "$ref": "#/definitions/words",
+          "description": "Optional. The hall or lawn of the ceremony, for the calendar."
+        },
+        "address": { "$ref": "#/definitions/words" },
+        "city": {
+          "$ref": "#/definitions/words",
+          "description": "Used in “Staying in …”."
+        },
+        "map": {
+          "$ref": "#/definitions/web",
+          "description": "The link for “Open in Maps”."
+        },
+        "photo": {
+          "$ref": "#/definitions/photo",
+          "description": "Optional. Without it, a pin on a drawn map takes its place."
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "The celebrations, in the order to show them.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "venue"],
+        "properties": {
+          "title": { "$ref": "#/definitions/words" },
+          "start": {
+            "$ref": "#/definitions/moment",
+            "description": "Leave it out for the ceremony, which starts at the time in wedding."
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional. How long it lasts, for the calendar. 120 without it."
+          },
+          "ceremony": {
+            "type": "boolean",
+            "description": "true for the wedding itself."
+          },
+          "venue": {
+            "type": "object",
+            "description": "Only a name when it is at the main venue. Elsewhere, add its address and map.",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "$ref": "#/definitions/words" },
+              "address": { "$ref": "#/definitions/words" },
+              "map": { "$ref": "#/definitions/web" }
+            }
+          },
+          "photo": { "$ref": "#/definitions/photo" },
+          "note": { "$ref": "#/definitions/words" },
+          "enabled": {
+            "type": "boolean",
+            "description": "Optional. false hides this event."
+          }
+        }
+      }
+    },
+    "travel": {
+      "type": "object",
+      "description": "Optional. Keep both answers brief.",
+      "additionalProperties": false,
+      "required": ["arrival", "stay"],
+      "properties": {
+        "arrival": { "$ref": "#/definitions/words" },
+        "stay": { "$ref": "#/definitions/words" },
+        "hotel": { "$ref": "#/definitions/web" }
+      }
+    },
+    "families": {
+      "type": "array",
+      "description": "Optional. The people guests may call, who have agreed to it. The zeros stand in for real numbers.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["side", "name", "phone"],
+        "properties": {
+          "side": { "$ref": "#/definitions/words" },
+          "name": { "$ref": "#/definitions/words" },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?\\d[\\d ]{6,18}\\d$",
+            "patternErrorMessage": "needs only digits and spaces, such as +91 98765 43210"
+          }
+        }
+      }
+    },
+    "hero": {
+      "$ref": "#/definitions/photo",
+      "description": "Optional. The opening photograph: wide, dark on the left, faces towards the right. Without it, the couple's raised initials open the invitation."
+    },
+    "blessing": { "$ref": "#/definitions/words" },
+    "first": {
+      "type": "object",
+      "description": "The wording of the page, in the order it appears. \\n starts a new line.",
+      "additionalProperties": false,
+      "required": [
+        "envelope",
+        "tagline",
+        "welcome",
+        "coupleTitle",
+        "storyTitle",
+        "storyIntro",
+        "rsvpTitle",
+        "rsvpIntro",
+        "closing",
+        "ring"
+      ],
+      "properties": {
+        "envelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["greeting", "addressee", "open"],
+          "properties": {
+            "greeting": { "$ref": "#/definitions/words" },
+            "addressee": {
+              "$ref": "#/definitions/words",
+              "description": "Shown when the link carries no guest name."
+            },
+            "open": { "$ref": "#/definitions/words" }
+          }
+        },
+        "tagline": { "$ref": "#/definitions/words" },
+        "welcome": { "$ref": "#/definitions/words" },
+        "coupleTitle": {
+          "$ref": "#/definitions/words",
+          "description": "Words between *asterisks* are set in italics."
+        },
+        "storyTitle": { "$ref": "#/definitions/words" },
+        "storyIntro": { "$ref": "#/definitions/words" },
+        "rsvpTitle": { "$ref": "#/definitions/words" },
+        "rsvpIntro": { "$ref": "#/definitions/words" },
+        "closing": { "$ref": "#/definitions/words" },
+        "ring": {
+          "$ref": "#/definitions/words",
+          "description": "Shown after the date. Two or three words."
+        }
+      }
+    },
+    "story": {
+      "type": "object",
+      "description": "Optional.",
+      "additionalProperties": false,
+      "required": ["photo"],
+      "properties": {
+        "photo": { "$ref": "#/definitions/photo" },
+        "milestones": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/words" },
+          "description": "Optional. The letter behind “Read our story”, one paragraph each."
+        }
+      }
+    },
+    "gallery": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/photo" },
+      "description": "Optional. The album, in the order it hangs. Up to about 20."
+    },
+    "closing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["photo"],
+      "properties": {
+        "photo": { "$ref": "#/definitions/photo" },
+        "contact": {
+          "type": "object",
+          "description": "Optional. One more link for guests who need help.",
+          "additionalProperties": false,
+          "required": ["label", "href"],
+          "properties": {
+            "label": { "$ref": "#/definitions/words" },
+            "href": {
+              "type": "string",
+              "pattern": "^(https://|tel:|mailto:)",
+              "patternErrorMessage": "must start with https://, tel: or mailto:"
+            }
+          }
+        },
+        "credit": { "$ref": "#/definitions/web" }
+      }
+    },
+    "rsvp": {
+      "type": "object",
+      "description": "Optional.",
+      "additionalProperties": false,
+      "required": ["limit"],
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "The most guests one reply may bring."
+        },
+        "whatsapp": {
+          "type": "string",
+          "pattern": "^\\+[1-9][\\d ]{6,18}\\d$",
+          "patternErrorMessage": "must start with + and the country code, such as +91 98765 43210",
+          "description": "The number that receives the replies. Anyone with the link can see it. The zeros stand in for a real number."
+        }
+      }
+    },
+    "music": {
+      "type": "object",
+      "description": "Optional.",
+      "additionalProperties": false,
+      "required": ["src"],
+      "properties": {
+        "src": {
+          "$ref": "#/definitions/file",
+          "description": "The song, in public. It needs a licence before the invitation is published."
+        },
+        "label": {
+          "$ref": "#/definitions/file",
+          "description": "Optional. The square picture on the record."
+        }
+      }
+    },
+    "seo": {
+      "type": "object",
+      "description": "The title of the browser tab, and the words shown when the link is shared.",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": {
+        "title": { "$ref": "#/definitions/words" },
+        "description": { "$ref": "#/definitions/words" },
+        "shareTitle": { "$ref": "#/definitions/words" },
+        "shareDescription": { "$ref": "#/definitions/words" },
+        "shareImage": {
+          "type": "string",
+          "description": "Optional. A picture of 1200 × 630 to replace the one made from the opening photograph."
+        },
+        "canonical": { "$ref": "#/definitions/web" },
+        "index": {
+          "type": "boolean",
+          "description": "Optional. true lets search engines list the invitation."
+        }
+      }
+    },
+    "theme": {
+      "enum": ["olive", "burgundy", "sand", "midnight"],
+      "description": "The colours and materials of the whole invitation."
+    },
+    "opening": {
+      "type": "boolean",
+      "description": "false removes the envelope."
+    },
+    "language": {
+      "enum": ["en", "te"],
+      "description": "What a new guest sees first when Telugu is on."
+    },
+    "mode": {
+      "enum": ["demo", "production"],
+      "description": "production for a real wedding. It refuses the zeros in rsvp.whatsapp."
+    },
+    "show": {
+      "type": "object",
+      "description": "Which parts to show.",
+      "additionalProperties": false,
+      "required": [
+        "couple",
+        "story",
+        "events",
+        "countdown",
+        "gallery",
+        "music",
+        "rsvp",
+        "sampleLabel",
+        "themes",
+        "telugu"
+      ],
+      "properties": {
+        "couple": { "type": "boolean" },
+        "story": { "type": "boolean" },
+        "events": { "type": "boolean" },
+        "countdown": { "type": "boolean" },
+        "gallery": { "type": "boolean" },
+        "music": { "type": "boolean" },
+        "rsvp": { "type": "boolean" },
+        "sampleLabel": {
+          "type": "boolean",
+          "description": "Says that the wedding is a sample. For a demo only."
+        },
+        "themes": {
+          "type": "boolean",
+          "description": "The button for trying every theme. For a demo only."
+        },
+        "telugu": {
+          "type": "boolean",
+          "description": "The language button and the Telugu page. false shows everyone English."
+        }
+      }
+    }
+  },
+  "definitions": {
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "te"],
+      "properties": { "en": { "type": "string" }, "te": { "type": "string" } }
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "patternErrorMessage": "can only have small letters, numbers and hyphens"
+    },
+    "moment": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(:\\d\\d)?(Z|[+-]\\d\\d:\\d\\d)$",
+      "patternErrorMessage": "must be a date and time with its offset, such as 2027-02-16T08:45:00+05:30"
+    },
+    "web": {
+      "type": "string",
+      "pattern": "^https://",
+      "patternErrorMessage": "must start with https://"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^/(?!/)",
+      "patternErrorMessage": "must be a file in public, such as /images/hero.webp"
+    },
+    "face": {
+      "type": "array",
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "alt"],
+      "properties": {
+        "src": { "$ref": "#/definitions/file" },
+        "portraitSrc": {
+          "$ref": "#/definitions/file",
+          "description": "Optional, for the opening photograph. An upright one for phones."
+        },
+        "alt": {
+          "$ref": "#/definitions/words",
+          "description": "What the photograph shows, for guests who can't see it."
+        },
+        "caption": {
+          "$ref": "#/definitions/words",
+          "description": "Optional. Short words below it in the album."
+        },
+        "position": {
+          "type": "string",
+          "description": "Optional. The point that must stay in view, across and down. The middle, 50% 50%, without it."
+        },
+        "mobile": {
+          "type": "string",
+          "description": "Optional. The same on phones."
+        },
+        "faces": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/face" },
+          "description": "Optional, for the opening photograph. Each face as its centre across, its centre down and its radius, from 0 to 1."
+        },
+        "portraitFaces": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/face" },
+          "description": "The same for portraitSrc."
+        }
+      }
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "parents", "bio", "photo"],
+      "properties": {
+        "name": {
+          "$ref": "#/definitions/words",
+          "description": "The initials on the wax seal follow the English name."
+        },
+        "parents": { "$ref": "#/definitions/words" },
+        "bio": {
+          "$ref": "#/definitions/words",
+          "description": "A short line about them, from the other one."
+        },
+        "photo": { "$ref": "#/definitions/photo" }
+      }
+    }
+  }
+}

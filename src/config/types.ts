@@ -108,3 +108,11 @@ export type Invitation = {
     index?: boolean;
   };
 };
+// data.json as it is written. An event may leave out what it shares with the
+// wedding: its address and map, and the ceremony its time.
+export type Details = Omit<Invitation, "events"> & {
+  events?: (Omit<Celebration, "start" | "venue"> & {
+    start?: string;
+    venue: { name: Copy } & Partial<Place>;
+  })[];
+};

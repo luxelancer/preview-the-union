@@ -7,11 +7,12 @@ import { raisedInitials } from "../src/lib/relief";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { invitation as i } from "../src/config/demo";
-import { validate } from "../src/lib/check";
+import { details, invitation as i } from "../src/config/demo";
+import { problems, validate } from "../src/lib/check";
 import { remaining, format, time, calendar } from "../src/lib/dates";
 import { accept, validReply } from "../src/lib/responses";
 import { whatsappReply } from "../src/lib/whatsapp";
+import type { Details } from "../src/config/types";
 test("local date, time and countdown across the wedding boundary", () => {
   assert.equal(format(i.wedding, i.zone, "en"), "16 February 2027");
   assert.equal(time(i.wedding, i.zone, "en"), "8:45 AM");
@@ -40,37 +41,77 @@ test("calendar produces folded UTF-8 lines and UTC start/end", () => {
   }
 });
 test("both full and minimal configurations are valid", () => {
-  validate(i);
-  const other = {
-    ...i,
+  validate(details);
+  const other: Details = {
+    ...details,
     events: [],
-    gallery: undefined,
-    music: undefined,
-    story: undefined,
-    rsvp: undefined,
     mode: "production" as const,
   };
+  for (const key of ["gallery", "music", "story", "rsvp"] as const)
+    delete other[key];
   validate(other);
-  assert.throws(() => validate({ ...i, wedding: "2027-02-16T08:45:00" }));
-  assert.throws(() => validate({ ...i, zone: "invalid" }));
-  assert.throws(() => validate({ ...i, arrival: "2027-02-16T09:00:00+05:30" }));
+  assert.throws(() => validate({ ...details, wedding: "2027-02-16T08:45:00" }));
+  assert.throws(() => validate({ ...details, zone: "invalid" }));
+  assert.throws(() =>
+    validate({ ...details, arrival: "2027-02-16T09:00:00+05:30" }),
+  );
   assert.match(calendar(i, "en"), /Please be seated by 8:15 AM/);
   assert.match(calendar(i, "en"), /Main Lawns/);
   assert.throws(() =>
-    validate({ ...i, venue: { ...i.venue, map: "javascript:void(0)" } }),
+    validate({
+      ...details,
+      venue: { ...details.venue, map: "javascript:void(0)" },
+    }),
   );
-  const [family] = i.families!;
+  const [family] = details.families!;
   assert.throws(() =>
-    validate({ ...i, families: [{ ...family, phone: "call us" }] }),
+    validate({ ...details, families: [{ ...family, phone: "call us" }] }),
   );
 });
 test("replies on WhatsApp need a full number, and a real one when live", () => {
-  const rsvp = (whatsapp: string) => ({ ...i, rsvp: { limit: 6, whatsapp } });
+  const rsvp = (whatsapp: string) => ({
+    ...details,
+    rsvp: { limit: 6, whatsapp },
+  });
   assert.throws(() => validate(rsvp("98765 43210")));
   assert.throws(() => validate(rsvp("+91 call us")));
   const live = { mode: "production" as const };
   assert.throws(() => validate({ ...rsvp("+91 00000 00000"), ...live }));
   validate({ ...rsvp("+91 98765 43210"), ...live });
+});
+test("says in plain words what is missing or wrong in data.json", () => {
+  const data = JSON.parse(JSON.stringify(details));
+  delete data.bride.parents.te;
+  data.groom.naem = data.groom.name;
+  data.theme = "gold";
+  data.events[1].start = "14 February, 4 PM";
+  data.events[2].title.en = " ";
+  data.hero.faces[0] = [0.5, 0.5];
+  data.show.rsvp = "yes";
+  assert.deepEqual(problems(data), [
+    "bride.parents.te is missing",
+    "groom.naem is not a known detail. Check its spelling",
+    "events #2.start must be a date and time with its offset, such as 2027-02-16T08:45:00+05:30",
+    "events #3.title.en is empty",
+    "hero.faces #1 needs 3 numbers",
+    "theme must be one of olive, burgundy, sand, midnight",
+    "show.rsvp must be true or false",
+  ]);
+  const later = structuredClone(details);
+  delete later.events![0].start;
+  later.events![1].venue.map = "https://maps.example";
+  assert.deepEqual(problems(later), [
+    "events #1.start is missing",
+    "events #2.venue.address is missing. A place with its own map needs it",
+  ]);
+  assert.deepEqual(problems([]), ["data.json must be a group in { }"]);
+});
+test("events take what they leave out from the wedding", () => {
+  const [haldi, , , ceremony] = i.events;
+  assert.equal(ceremony.start, i.wedding);
+  assert.deepEqual(haldi.venue.address, i.venue.address);
+  assert.equal(haldi.venue.map, i.venue.map);
+  assert.equal(haldi.venue.name.en, "Poolside Lawn");
 });
 test("writes the reply for WhatsApp", () => {
   const reply = {
