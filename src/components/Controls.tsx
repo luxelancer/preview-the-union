@@ -7,6 +7,7 @@ import { ThemePicker } from "./ThemePicker";
 import { nameAt } from "@/lib/menu-names";
 import { closeMenu, openMenu } from "./reveal";
 import { envelopeOpened } from "./Envelope";
+import { allowThud } from "@/lib/thud";
 
 function Music({
   src,
@@ -39,6 +40,7 @@ function Music({
     const player = audio.current!;
     if (player.error) player.load();
     player.volume = 0;
+    allowThud();
     await player.play();
     fade(true, duration);
   }
@@ -127,7 +129,9 @@ function followPage(button: HTMLButtonElement) {
         return (
           !part.getAnimations().length &&
           !part.closest(".motion-ready") &&
-          !part.querySelector("[data-waiting], .tiles") &&
+          !part.querySelector(
+            "[data-waiting], .gold-heart:not([data-covers])",
+          ) &&
           x >= box.left &&
           x <= box.right &&
           y >= box.top &&

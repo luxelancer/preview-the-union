@@ -182,8 +182,11 @@
       "en": "Our families introduced us over coffee. We were both a little nervous, so we talked about the best place for dosa in Hyderabad. By the time the cups were empty, we’d made plans for breakfast.",
       "te": "మా పెద్దలు మమ్మల్ని పరిచయం చేసిన రోజు కాఫీ తాగుతూ కూర్చున్నాం. మొదట ఏం మాట్లాడాలో తోచలేదు. హైదరాబాద్‌లో దోసె ఎక్కడ బాగుంటుందన్న దగ్గర ఇద్దరి అభిప్రాయాలు వేరయ్యాయి. రెండు చోట్లా తిని చూద్దామనుకున్నాం."
     },
-    "rsvpTitle": { "en": "Kindly RSVP", "te": "మీ రాకను తెలియజేయండి" },
-    "rsvpIntro": {
+    "replyTitle": {
+      "en": "Kindly Confirm Your Presence",
+      "te": "మీ రాకను తెలియజేయండి"
+    },
+    "replyIntro": {
       "en": "We’d love to know if you can join us.",
       "te": "మీరు వస్తారో లేదో మాకు తెలియజేయండి."
     },
@@ -200,7 +203,11 @@
         "en": "Ananya and Rishi walking through the garden",
         "te": "తోటలో కలిసి నడుస్తున్న అనన్య, రిషి"
       },
-      "position": "60% 50%"
+      "position": "60% 50%",
+      "faces": [
+        [0.447, 0.236, 0.065],
+        [0.668, 0.312, 0.065]
+      ]
     },
     "milestones": [
       {
@@ -274,8 +281,8 @@
       "mobile": "28% 50%"
     }
   },
-  "rsvp": {
-    "limit": 6,
+  "reply": {
+    "limit": 10,
     "whatsapp": "+91 00000 00000"
   },
   "music": {
@@ -303,7 +310,7 @@
     "countdown": true,
     "gallery": true,
     "music": true,
-    "rsvp": true,
+    "reply": true,
     "sampleLabel": true,
     "themes": true,
     "telugu": false

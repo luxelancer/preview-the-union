@@ -45,7 +45,7 @@ try {
             crest.bottom > other.top;
           const words = [
             ...document.querySelectorAll(
-              ".headline h1 > *, .headline p, .headline time, .scroll",
+              ".headline h1 i, .fitted > span, .headline p, .headline time, .scroll",
             ),
           ].map((element) => {
             const range = document.createRange();

@@ -117,18 +117,18 @@ function sense(i: Details): string[] {
         at + ".venue.address is missing. A place with its own map needs it",
       );
   });
-  if (i.show.rsvp && i.rsvp && i.mode === "production") {
-    const whatsapp = i.rsvp.whatsapp?.replaceAll(" ", "");
+  if (i.show.reply && i.reply && i.mode === "production") {
+    const whatsapp = i.reply.whatsapp?.replaceAll(" ", "");
     if (/0{10}$/.test(whatsapp ?? ""))
-      found.push("rsvp.whatsapp still has the zeros. Put in the real number");
+      found.push("reply.whatsapp still has the zeros. Put in the real number");
     if (
       !whatsapp &&
-      (!process.env.RSVP_ENDPOINT?.startsWith("https://") ||
-        !process.env.RSVP_SECRET ||
+      (!process.env.REPLY_ENDPOINT?.startsWith("https://") ||
+        !process.env.REPLY_SECRET ||
         !process.env.SITE_URL?.startsWith("https://"))
     )
       found.push(
-        "rsvp.whatsapp is missing. Add it, or configure SITE_URL, RSVP_ENDPOINT and RSVP_SECRET for live replies, or turn off show.rsvp",
+        "reply.whatsapp is missing. Add it, or configure SITE_URL, REPLY_ENDPOINT and REPLY_SECRET for live replies, or turn off show.reply",
       );
   }
   return found;

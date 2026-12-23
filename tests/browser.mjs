@@ -139,7 +139,7 @@ try {
 
   const send = p.locator("form .btn");
   const response = p.locator("#response");
-  const party = p.locator("#rsvp .counter");
+  const party = p.locator("#reply .counter");
   const more = party.locator("button").last();
   const fewer = party.locator("button").first();
   // Keeps the link to WhatsApp instead of opening it.
@@ -172,13 +172,24 @@ try {
   // The counter stops at one guest and at the limit.
   await fewer.click({ force: true });
   assert.equal(await party.locator(".hidden-count").innerText(), "1");
-  for (let n = 0; n < 8; n++) await more.click({ force: true });
-  assert.equal(await party.locator(".hidden-count").innerText(), "6");
+  for (let n = 0; n < 12; n++) await more.click({ force: true });
+  assert.equal(await party.locator(".hidden-count").innerText(), "10");
   assert.equal(await more.getAttribute("aria-disabled"), "true");
-  for (let n = 0; n < 3; n++) await fewer.click();
+  for (let n = 0; n < 7; n++) await fewer.click();
+  // A guest who is coming names at least one celebration.
+  const boxes = p.locator("#reply .joining input");
+  assert.equal(await boxes.count(), 4);
+  await send.click();
+  assert.match(await response.innerText(), /celebration/);
+  await boxes.nth(0).check();
+  await boxes.nth(3).check();
+  assert.equal(await response.innerText(), "");
   await send.click();
   assert.match(await response.innerText(), /ready in WhatsApp/);
-  assert.match(await sent(), /Demo guest\n.*Yes.*\n\*Guests:\* 3$/);
+  assert.match(
+    await sent(),
+    /Demo guest\n.*Yes.*\n\*Celebrations:\* Haldi, Wedding\n\*Guests:\* 3$/,
+  );
   await more.click();
   assert.equal(await response.innerText(), "");
   await p.locator("[value=false]").check();
@@ -186,17 +197,21 @@ try {
   assert.equal(await response.innerText(), "");
   await send.click();
   assert.match(await response.innerText(), /ready in WhatsApp/);
-  assert.doesNotMatch(await sent(), /Guests/);
+  assert.doesNotMatch(await sent(), /Guests|Celebrations/);
+  // Another change of mind finds the same celebrations ticked.
+  await p.locator("[value=true]").check();
+  assert.ok(await boxes.nth(3).isChecked());
+  await p.locator("[value=false]").check();
 
   // With motion, the number of guests unfolds and folds away again smoothly.
   const moving = await browser.newPage();
-  await moving.goto(url + "/?lang=en&cover=0#rsvp", {
+  await moving.goto(url + "/?lang=en&cover=0#reply", {
     waitUntil: "networkidle",
   });
   for (const yes of [true, false]) {
     const heights = await moving.evaluate(async (yes) => {
       const heights = [];
-      document.querySelector(`#rsvp [value=${yes}]`).click();
+      document.querySelector(`#reply [value=${yes}]`).click();
       const start = performance.now();
       while (performance.now() - start < 900) {
         await new Promise(requestAnimationFrame);
@@ -214,7 +229,7 @@ try {
   });
   // No bar follows the page, so a section meets the top of the screen.
   assert.ok(Math.abs((await p.locator("#invitation").boundingBox()).y) < 5);
-  await p.goto(url + "/?lang=en&cover=0#rsvp", { waitUntil: "networkidle" });
+  await p.goto(url + "/?lang=en&cover=0#reply", { waitUntil: "networkidle" });
   await p.locator("[value=true]").check();
   const scan = await new AxeBuilder({ page: p }).withTags(tags).analyze();
   if (scan.violations.length)

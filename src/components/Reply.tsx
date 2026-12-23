@@ -1,27 +1,41 @@
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Invitation } from "@/config/types";
+import { choices } from "@/lib/celebrations";
+import { format } from "@/lib/dates";
 import { whatsappReply } from "@/lib/whatsapp";
 import { OrbitMonogram } from "./InvitationMotion";
 import { Icon, WhatsAppMark } from "./shared";
 
-export function RSVP({
+export function Reply({
   l,
   options,
   demo,
 }: {
   l: Language;
-  options: NonNullable<Invitation["rsvp"]>;
+  options: NonNullable<Invitation["reply"]>;
   demo: boolean;
 }) {
   const en = l === "en";
   const [attending, choose] = useState<boolean>();
   const [count, setCount] = useState(1);
   const [result, set] = useState<
-    "name" | "choice" | "ready" | "preview" | "sending" | "saved" | "failed"
+    | "name"
+    | "choice"
+    | "celebration"
+    | "ready"
+    | "preview"
+    | "sending"
+    | "saved"
+    | "failed"
   >();
+  const offered = choices(i);
   const token = useRef("");
-  const [preview, setPreview] = useState<{ name: string; count: number }>();
+  const [preview, setPreview] = useState<{
+    name: string;
+    count: number;
+    joining: string[];
+  }>();
   const busy = result === "sending" || result === "saved";
   // An edited reply is a new one.
   function edited() {
@@ -40,7 +54,15 @@ export function RSVP({
     const name = String(data.get("name") ?? "").trim();
     // The counter keeps its number while it is folded away.
     const guests = attending ? count : 0;
-    const error = name ? undefined : "name";
+    // So do the boxes, which keep their ticks.
+    const joining = attending
+      ? data.getAll("celebration").map((n) => offered[Number(n)].title)
+      : [];
+    const error = !name
+      ? "name"
+      : attending && offered.length && !joining.length
+        ? "celebration"
+        : undefined;
     if (attending === undefined) {
       set("choice");
       return;
@@ -52,16 +74,22 @@ export function RSVP({
         name,
         attending,
         guests,
+        celebrations: joining.map((title) => title[l]),
         message: String(data.get("message") ?? ""),
       });
       // Where new tabs are blocked, WhatsApp opens in this one.
       const tab = window.open(link, "_blank");
       if (tab) tab.opener = null;
-      else window.location.href = link;
+      else window.location.assign(link);
       set("ready");
       return;
     }
-    if (demo && !error) setPreview({ name, count: guests });
+    if (demo && !error)
+      setPreview({
+        name,
+        count: guests,
+        joining: joining.map((title) => title[l]),
+      });
     if (error || demo) {
       set(error ?? "preview");
       return;
@@ -70,7 +98,7 @@ export function RSVP({
     set("sending");
     try {
       token.current ||= crypto.randomUUID();
-      const response = await fetch("/api/rsvp", {
+      const response = await fetch("/api/reply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -79,6 +107,7 @@ export function RSVP({
           message: data.get("message"),
           choice: attending,
           count: guests,
+          celebrations: joining.map((title) => title.en),
         }),
         signal: AbortSignal.timeout(12000),
       });
@@ -88,12 +117,12 @@ export function RSVP({
     }
   }
   return (
-    <section id="rsvp" className="paper">
-      <h2>{i.first.rsvpTitle[l]}</h2>
-      <p>{i.first.rsvpIntro[l]}</p>
+    <section id="reply" className="paper">
+      <h2>{i.first.replyTitle[l]}</h2>
+      <p>{i.first.replyIntro[l]}</p>
       <form
         method="post"
-        action="/api/rsvp"
+        action="/api/reply"
         onSubmit={submit}
         noValidate
         onChange={edited}
@@ -142,6 +171,35 @@ export function RSVP({
           <div className="reply">
             <div className="party" data-open={attending === true}>
               <div>
+                {offered.length > 0 && (
+                  <div
+                    className="joining"
+                    role="group"
+                    aria-labelledby="joining"
+                    aria-describedby="response"
+                  >
+                    <p id="joining">
+                      {en
+                        ? "Which celebrations will you join?"
+                        : "ఏ వేడుకలకు వస్తారు?"}
+                    </p>
+                    {offered.map((e, n) => (
+                      <label key={n} style={{ "--n": n } as CSSProperties}>
+                        <input type="checkbox" name="celebration" value={n} />
+                        <span>
+                          {e.title[l]}
+                          <small>
+                            {format(e.start, i.zone, l, {
+                              weekday: "short",
+                              day: "numeric",
+                              month: "short",
+                            })}
+                          </small>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
                 <div
                   className="counter"
                   role="group"
@@ -222,7 +280,7 @@ export function RSVP({
               : "వాట్సాప్‌లో పంపండి"
             : demo
               ? en
-                ? "Check my RSVP"
+                ? "Check my reply"
                 : "సమాధానాన్ని సరిచూడండి"
               : result === "sending"
                 ? en
@@ -244,6 +302,7 @@ export function RSVP({
                 : en
                   ? "Unable to attend"
                   : "రాలేకపోతున్నాం"}
+              {preview.joining.length > 0 && " · " + preview.joining.join(", ")}
               <br />
             </>
           )}
@@ -260,6 +319,9 @@ export function RSVP({
               choice: en
                 ? "Please choose whether you’ll attend."
                 : "మీరు వస్తారో లేదో ఎంచుకోండి.",
+              celebration: en
+                ? "Please choose at least one celebration."
+                : "దయచేసి కనీసం ఒక వేడుకను ఎంచుకోండి.",
               ready: en
                 ? "Your reply is ready in WhatsApp. Press send there so that it reaches us."
                 : "మీ సమాధానం వాట్సాప్‌లో సిద్ధంగా ఉంది. మాకు చేరాలంటే అక్కడ పంపండి నొక్కండి.",

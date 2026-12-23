@@ -13,8 +13,9 @@ export type Photo = {
   caption?: Copy;
   position?: string;
   mobile?: string;
-  // Optional, for the opening photograph. The mist clears from the faces first
-  // and the water stays calm over them.
+  // Optional, for the opening and story photographs. The mist clears from the
+  // faces first and the water stays calm over them. The heart that opens the
+  // story photograph holds them side by side.
   faces?: Face[];
   portraitFaces?: Face[];
 };
@@ -62,7 +63,7 @@ export type Invitation = {
   music?: { src: string; label?: string };
   // With a WhatsApp number, replies open there, ready for the guest to send.
   // Start it with + and the country code. Without one, the site sends them.
-  rsvp?: { limit: number; whatsapp?: string };
+  reply?: { limit: number; whatsapp?: string };
   closing: {
     photo: Photo;
     contact?: { label: Copy; href: string };
@@ -78,8 +79,8 @@ export type Invitation = {
     coupleTitle: Copy;
     storyTitle: Copy;
     storyIntro: Copy;
-    rsvpTitle: Copy;
-    rsvpIntro: Copy;
+    replyTitle: Copy;
+    replyIntro: Copy;
     closing: Copy;
     // Shown after the date. Keep it to two or three words.
     ring: Copy;
@@ -91,7 +92,7 @@ export type Invitation = {
     countdown: boolean;
     gallery: boolean;
     music: boolean;
-    rsvp: boolean;
+    reply: boolean;
     sampleLabel: boolean;
     // A button for trying every theme, and links that name one. For a demo only.
     themes: boolean;

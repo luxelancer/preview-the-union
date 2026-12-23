@@ -71,7 +71,7 @@ html:lang(te) .first-edition .original-welcome {
   background: var(--ground);
   color: var(--text);
 }
-.first-edition :is(#invitation, #rsvp, .drawer nav)::before,
+.first-edition :is(#invitation, #reply, .drawer nav)::before,
 .first-edition :is(#invitation, .drawer nav)::after {
   content: "";
   position: absolute;
@@ -82,7 +82,7 @@ html:lang(te) .first-edition .original-welcome {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-.first-edition :is(#invitation, #rsvp, .drawer nav)::before {
+.first-edition :is(#invitation, #reply, .drawer nav)::before {
   top: 0;
   left: 0;
 }
@@ -265,8 +265,8 @@ html:lang(te) .jasmine-pair em {
   overflow: clip;
 }
 /* The story photograph fills its side of the section. If the words beside it
-   need more height, it is trimmed at its sides. src/lib/assembly.ts brings it
-   in as tiles. */
+   need more height, it is trimmed at its sides. src/lib/gold-heart.ts opens it
+   from a heart, on a canvas of its own. */
 .story-photo {
   position: relative;
   overflow: hidden;
@@ -274,15 +274,12 @@ html:lang(te) .jasmine-pair em {
   min-height: 100%;
   aspect-ratio: 3 / 2;
 }
-.tiles,
-.tiles div {
+.gold-heart {
   position: absolute;
-}
-.tiles {
   inset: 0;
-}
-.tiles div {
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
   .first-edition #story {
@@ -791,25 +788,30 @@ html:lang(te) .jasmine-pair em {
     visibility: hidden;
   }
 }
-.first-edition #rsvp {
+.first-edition #reply {
   position: relative;
   isolation: isolate;
   --jasmine-size: min(24vw, 360px);
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 680px) {
-  .first-edition #rsvp {
+  .first-edition #reply {
     --jasmine-size: 44vw;
     padding-top: calc(var(--space) + 9vw);
   }
 }
-.first-edition #rsvp h2 {
+.first-edition #reply h2 {
   font-style: normal;
   font-weight: 400;
 }
-.first-edition #rsvp legend {
+@media (max-width: 360px) {
+  .first-edition #reply h2 {
+    font-size: 11.8vw;
+  }
+}
+.first-edition #reply legend {
   text-align: left;
 }
-.first-edition #rsvp fieldset fieldset label {
+.first-edition #reply fieldset fieldset label {
   border: none;
   flex: 0 0 auto;
   min-height: 44px;
@@ -817,11 +819,11 @@ html:lang(te) .jasmine-pair em {
   background: none;
   color: var(--ink);
 }
-.first-edition #rsvp fieldset fieldset > div {
+.first-edition #reply fieldset fieldset > div {
   column-gap: clamp(20px, 2.5vw, 42px);
   row-gap: 0;
 }
-.first-edition #rsvp input[type="radio"] {
+.first-edition #reply input[type="radio"] {
   accent-color: var(--accent);
 }
 .first-edition #home.inside {
@@ -1123,7 +1125,7 @@ html:lang(te) .first-edition :is(h1, h1 span, h2:not(.label), h3) {
 /* Telugu has no italic, so a slant would be faked. */
 html:lang(te)
   .first-edition
-  :is(#couple h2, #story h3, #rsvp h2, .farewell h2, .recipient) {
+  :is(#couple h2, #story h3, #reply h2, .farewell h2, .recipient) {
   font-style: normal;
   font-weight: 400;
   letter-spacing: 0;
@@ -1445,14 +1447,14 @@ html:lang(te) .first-edition #story .letter-copy p {
   }
 }
 
-/* Small lettering stays readable for older guests. RSVP keeps its own sizes. */
+/* Small lettering stays readable for older guests. The reply form keeps its own sizes. */
 @media (min-width: 681px) {
-  .first-edition section:not(#rsvp, .sealed) :is(.label, .scroll):lang(en) {
+  .first-edition section:not(#reply, .sealed) :is(.label, .scroll):lang(en) {
     font-size: clamp(13px, 0.96vw, 18px);
   }
 }
 @media (max-width: 680px) {
-  .first-edition section:not(#rsvp, .sealed) .label:lang(en) {
+  .first-edition section:not(#reply, .sealed) .label:lang(en) {
     font-size: 13px;
   }
   .first-edition .headline .label:lang(en),
@@ -1491,4 +1493,64 @@ html:lang(te) .first-edition #story .letter-copy p {
 /* Share the address between its lines, so the PIN code is never left alone. */
 .first-edition #venue .whereabouts p {
   text-wrap: balance;
+}
+
+/* Names of any length. Each keeps to its lines and to the width it is given;
+   short names stay at the full size. See src/lib/names.ts. */
+.first-edition .headline,
+.jasmine-pair > div {
+  container-type: inline-size;
+}
+/* This typeface is a little narrower than the list in names.ts. */
+.first-edition .headline h1 {
+  font-size: min(1em, var(--reach, 100cqi) / (var(--wide) * 0.9));
+}
+/* On wide screens the names stay clear of the couple. */
+@media (min-aspect-ratio: 1) {
+  .first-edition .headline {
+    --reach: 75cqi;
+  }
+}
+.first-edition .fitted,
+.first-edition .fitted > span {
+  display: block;
+  white-space: nowrap;
+}
+.jasmine-pair .fitted {
+  font-size: min(1em, 100cqi / var(--wide));
+}
+.jasmine-pair .fitted:has(span + span) {
+  line-height: 1.08;
+}
+.jasmine-pair p {
+  text-wrap: balance;
+}
+/* Where a small screen leaves no spare height, two-line names stand a little
+   higher, clear of the flowers in the lower corner. */
+@media (max-width: 680px) and (orientation: portrait) {
+  .first-edition #invitation:has(.fitted span + span) {
+    padding-bottom: calc(
+      min(clamp(48px, 10svh, 120px), 30px + var(--room)) +
+        max(0px, 13vw - var(--room) * 0.3)
+    );
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .first-edition #invitation:has(.fitted span + span) {
+    padding-bottom: 60px;
+  }
+}
+.greeting .whole {
+  display: block;
+  font-size: min(1em, 88vw / var(--wide));
+}
+.greeting .whole > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+/* Beside the envelope on a sideways phone. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .greeting .whole {
+    font-size: min(1em, 34vw / var(--wide));
+  }
 }

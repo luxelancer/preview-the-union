@@ -1,9 +1,10 @@
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Theme } from "@/config/types";
 import { openingShown } from "@/lib/scenes";
 import { EnvelopePaper } from "./EnvelopePaper";
 import { Seal } from "./Seal";
+import { width as widthOf } from "@/lib/names";
 
 // Sent on the tap itself, so that the music may start with it.
 export const envelopeOpened = "envelope-opened";
@@ -160,7 +161,22 @@ export function Envelope({
       <div className="greeting">
         <p className="label">{greeting[l]}</p>
         <h1>
-          {i.bride.name[l]} <i>&amp;</i> {i.groom.name[l]}
+          <span
+            className="whole"
+            style={
+              {
+                "--wide": Math.max(
+                  widthOf(i.bride.name[l] + " &"),
+                  widthOf(i.groom.name[l]),
+                ).toFixed(2),
+              } as CSSProperties
+            }
+          >
+            <span>
+              {i.bride.name[l]} <i>&amp;</i>
+            </span>{" "}
+            <span>{i.groom.name[l]}</span>
+          </span>
         </h1>
       </div>
       <button

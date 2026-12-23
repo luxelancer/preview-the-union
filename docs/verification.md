@@ -9,8 +9,8 @@ Checked on 22 December 2026 with installed Chrome through Playwright, against a 
 | Production build, TypeScript and ESLint | Passed. |
 | Automated tests | Six passed. They cover India time formatting, countdown values, wedding-day rollover, iCalendar folding and UTC times, full and minimal configuration, asset presence, reply validation, demo refusal and mocked storage receipts. |
 | Responsive layout | No horizontal overflow in either language at eleven sizes from 320×568 to 1920×1080. |
-| Accessibility | Axe WCAG A and AA checks, including 2.1 and 2.2, reported no violations on the sealed page, the opened page and the RSVP form. |
-| Interaction | Language memory, calendar downloads, map links, photo album by tap, swipe, mouse and keyboard, RSVP validation and the reply written for WhatsApp, guest link maker, earlier `design` links and the sharing image. |
+| Accessibility | Axe WCAG A and AA checks, including 2.1 and 2.2, reported no violations on the sealed page, the opened page and the reply form. |
+| Interaction | Language memory, calendar downloads, map links, photo album by tap, swipe, mouse and keyboard, reply validation, the choice of celebrations and the reply written for WhatsApp, guest link maker, earlier `design` links and the sharing image. |
 | Touch and keyboard | Links, buttons and photographs show no tap highlight. Keyboard focus keeps its outline. |
 | Media | No page errors, console errors or HTTP failures. No audio is requested before a tap. |
 
@@ -34,6 +34,8 @@ Checked on 22 December 2026 against a production build with Chrome. `tests/first
 
 `tests/text.mjs` covers the text motion at 1440×900, 820×1180 and 390×844: every title opening wholly on the screen, all words resting where they stand with reduced motion, the guest's name in the title, a race to the end of the page, a button or a theme change part way, and an animation that never runs.
 
+`tests/stamp.mjs` covers the closing stamp at 1440×900, 820×1180 and 390×844: a still moment first, the fall, the strike and the press, the same artwork and picture at rest as with reduced motion, the ring gathering speed without a jump, striking once, a turned phone, a new theme, a link or reduced motion part way, and the thud only while the music plays. Not tried on a real phone or in Safari.
+
 `tests/first.mjs` also changes the visible height as a phone's address bar does, on five phone sizes, and checks that nothing on the page moves. Give sections `svh` heights rather than `dvh`, and avoid height queries that a phone can cross while scrolling.
 
 - [English envelope](screens/sealed-en-390.jpg) and [Telugu](screens/sealed-te-390.jpg)
@@ -45,4 +47,4 @@ The opening has not been tried on a physical phone or in Safari.
 
 Automated checks cannot confirm screen-reader fluency, Telugu wording approval, actual venue routing, native calendar imports or WhatsApp preview delivery. Review on physical iOS and Android devices and in messaging apps before a client launch. No third-party map was opened in the automated run. The address and room names were checked against the venue's published information linked in the README. The optional feature configuration was unit checked. Other feature combinations were not separately browser tested.
 
-Replies open in WhatsApp. The demo number is made of zeros, so sending one was not tested. Without `rsvp.whatsapp`, live RSVP needs a customer-provided storage service and rate limiting as described in the [provider guide](rsvp.md). The test suite used a mocked provider for positive and negative responses. It did not confirm external persistence. No live customer invitation was published.
+Replies open in WhatsApp. The demo number is made of zeros, so sending one was not tested. Without `reply.whatsapp`, live replies need a customer-provided storage service and rate limiting as described in the [provider guide](replies.md). The test suite used a mocked provider for positive and negative responses. It did not confirm external persistence. No live customer invitation was published.

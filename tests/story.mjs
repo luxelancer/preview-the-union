@@ -1,4 +1,5 @@
-// Checks the story photograph: its tiles, its framing and when it plays.
+// Checks the story photograph: the gold heart that opens it, its framing and
+// when it plays.
 // Usage: TEST_URL=http://localhost:3000 node tests/story.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -29,7 +30,42 @@ const enter = (page, part) =>
     const { top, height } = el.getBoundingClientRect();
     scrollTo(0, scrollY + top - innerHeight + height * part);
   }, part);
-const tiles = (page) => page.locator(".tiles > div");
+const canvas = (page) => page.locator(".gold-heart");
+const gone = (page) =>
+  page.waitForFunction(() => !document.querySelector(".gold-heart"));
+// Holds the drawing at one moment and reads how solid it is: in the middle of
+// the picture, in its corners, and how much of it is drawn at all.
+const hold = (page, time) =>
+  page.evaluate(async (time) => {
+    const canvas = document.querySelector(".gold-heart");
+    const photo = document.querySelector(".story-photo > img");
+    for (const movement of [
+      ...canvas.getAnimations(),
+      ...photo.getAnimations(),
+    ]) {
+      movement.pause();
+      const { delay } = movement.effect.getTiming();
+      movement.currentTime = delay + time;
+    }
+    for (let j = 0; j < 3; j++) await new Promise(requestAnimationFrame);
+    const { width, height } = canvas;
+    const { data } = canvas.getContext("2d").getImageData(0, 0, width, height);
+    const solid = (x, y) => data[(y * width + x) * 4 + 3];
+    let drawn = 0;
+    for (let j = 3; j < data.length; j += 4) if (data[j] > 40) drawn++;
+    return {
+      middle: solid(width >> 1, height >> 1),
+      corners: [
+        [2, 2],
+        [width - 3, 2],
+        [2, height - 3],
+        [width - 3, height - 3],
+        [width >> 1, 2],
+      ].map(([x, y]) => solid(x, y)),
+      drawn: drawn / (width * height),
+      covers: "covers" in canvas.dataset,
+    };
+  }, time);
 const picture = (page) =>
   page
     .locator(".story-photo > img")
@@ -57,59 +93,67 @@ try {
 
       await enter(page, 0.25);
       await page.waitForTimeout(1200);
-      assert.equal(await tiles(page).count(), 0, name + " waits");
+      assert.equal(await canvas(page).count(), 0, name + " waits");
       assert.equal((await picture(page))[0], "0", name + " waits unseen");
 
       await enter(page, 1);
-      await page.waitForSelector(".tiles", { state: "attached" });
-      assert.equal(await tiles(page).count(), 12);
-      assert.equal(
-        await page.locator(".tiles").getAttribute("aria-hidden"),
-        "true",
+      await canvas(page).waitFor({ state: "attached" });
+      assert.equal(await canvas(page).getAttribute("aria-hidden"), "true");
+
+      // First only the lines, then a heart with the picture, then all of it.
+      const lines = await hold(page, 1600);
+      assert.equal(lines.middle, 0, name + " starts with the lines");
+      assert.ok(lines.drawn > 0.001 && lines.drawn < 0.05, name + " lines");
+      const heart = await hold(page, 2740);
+      assert.equal(heart.middle, 255, name + " fills the heart");
+      assert.ok(
+        heart.corners.every((value) => value === 0),
+        name + " keeps to the heart",
       );
-      // At rest the tiles make up the photograph, edge to edge.
-      const placed = await page.evaluate(() => {
-        const moving = document.getAnimations();
-        const own = moving.filter(({ effect }) =>
-          effect.target.closest(".tiles"),
-        );
-        own.forEach((tile) => {
-          tile.pause();
-          tile.currentTime = tile.effect.getComputedTiming().endTime;
-        });
-        const area = own
-          .map(({ effect }) => effect.target.getBoundingClientRect())
-          .reduce((sum, { width, height }) => sum + width * height, 0);
-        const { width, height } = document
-          .querySelector(".story-photo")
-          .getBoundingClientRect();
-        return area / (width * height);
-      });
-      assert.ok(Math.abs(placed - 1) < 0.005, `${name} covers ${placed}`);
+      assert.ok(!heart.covers);
+      const full = await hold(page, 4000);
+      assert.ok(
+        full.corners.every((value) => value === 255) && full.drawn === 1,
+        name + " covers the picture",
+      );
+      assert.ok(full.covers);
+
+      // The last drawing is the photograph itself.
+      await hold(page, 4499);
       const photo = page.locator(".story-photo");
-      const together = await photo.screenshot();
+      const last = await photo.screenshot();
       await page.evaluate(() =>
-        document.getAnimations().forEach((movement) => {
-          if (movement.effect.target.closest(".tiles")) movement.finish();
-        }),
+        document
+          .querySelectorAll(".gold-heart, .story-photo > img")
+          .forEach((el) => el.getAnimations().forEach((m) => m.finish())),
       );
-      await page.waitForFunction(() => !document.querySelector(".tiles"));
+      await gone(page);
       assert.deepEqual(await picture(page), ["1", true]);
       const whole = await photo.screenshot();
-      assert.ok((await apart(together, whole)) < 4, name + " no jump");
+      assert.ok((await apart(last, whole)) < 4, name + " no jump");
+
+      // The words wait for the photograph, and are all there afterwards.
+      await page
+        .locator("#story .words")
+        .evaluate((el) => el.scrollIntoView({ block: "end" }));
+      await page.waitForFunction(
+        () =>
+          !document.querySelector("#story [data-waiting]") &&
+          !document.querySelector("#story .words").style.clipPath,
+      );
 
       // It plays once.
       await page.evaluate(() => scrollTo(0, 0));
       await page.waitForTimeout(300);
       await enter(page, 1);
       await page.waitForTimeout(900);
-      assert.equal(await tiles(page).count(), 0, name + " plays once");
+      assert.equal(await canvas(page).count(), 0, name + " plays once");
       assert.deepEqual(await picture(page), ["1", true]);
       await page.close();
     }),
   );
 
-  // A slow connection holds the tiles back until there is something to show.
+  // A slow connection holds the lines back until there is something to show.
   const slow = await browser.newPage({ viewport: sizes[2] });
   await slow.route(/story\.webp/, async (route) => {
     await new Promise((done) => setTimeout(done, 1500));
@@ -119,31 +163,44 @@ try {
   await slow
     .locator("#story")
     .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
-  await slow.waitForSelector(".tiles", { state: "attached" });
+  await canvas(slow).waitFor({ state: "attached" });
   const early = await slow.evaluate(() => [
     document.querySelector(".story-photo > img").complete,
-    ...[...document.querySelectorAll(".tiles > div")].map(
-      (el) => getComputedStyle(el).opacity,
-    ),
+    document.querySelector(".gold-heart").getAnimations()[0].playState,
   ]);
-  if (!early[0]) assert.ok(early.slice(1).every((value) => value === "0"));
-  await slow.waitForFunction(() => !document.querySelector(".tiles"));
+  if (!early[0]) assert.equal(early[1], "paused");
+  await gone(slow);
   assert.deepEqual(await picture(slow), ["1", true]);
   await slow.close();
+
+  // Without its file, the section still comes to rest and shows its words.
+  const missing = await browser.newPage({ viewport: sizes[2] });
+  missing.on("pageerror", (e) => assert.fail(e.message));
+  await missing.route(/story\.webp/, (route) => route.abort());
+  await missing.goto(url + "/?cover=0", { waitUntil: "domcontentloaded" });
+  await missing
+    .locator("#story")
+    .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
+  await missing.waitForFunction(
+    () =>
+      !document.querySelector("#story [data-waiting]") &&
+      !document.querySelector(".gold-heart"),
+  );
+  await missing.close();
 
   // A turned phone gets the plain photograph, in its new shape.
   const turned = await open({ viewport: sizes[2] });
   await enter(turned, 1);
-  await turned.waitForSelector(".tiles", { state: "attached" });
+  await canvas(turned).waitFor({ state: "attached" });
   await turned.setViewportSize({ width: 844, height: 390 });
-  await turned.waitForFunction(() => !document.querySelector(".tiles"));
+  await gone(turned);
   assert.deepEqual(await picture(turned), ["1", true]);
   await turned.close();
 
   const calm = await open({ viewport: sizes[2], reducedMotion: "reduce" });
   await enter(calm, 1);
   await calm.waitForTimeout(900);
-  assert.equal(await tiles(calm).count(), 0, "reduced motion");
+  assert.equal(await canvas(calm).count(), 0, "reduced motion");
   assert.equal((await picture(calm))[0], "1");
   await calm.close();
   console.log("Story photograph checks complete");

@@ -1,0 +1,71 @@
+/* The stamp on the closing page. src/lib/stamp.ts brings it down. Without it
+   the artwork is simply there. */
+.stamp-impact {
+  position: relative;
+}
+.stamp-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.stamp[data-striking] :is(.stamp-motion, .stamp-layer) {
+  will-change: transform, opacity;
+}
+/* It falls from nearer than the edge of its section. */
+.farewell:has(.stamp[data-striking]) {
+  overflow: clip visible;
+  z-index: 1;
+}
+/* Drawn soft once, so that nothing is blurred while it moves. */
+.stamp-smear .orbit {
+  filter: blur(0.6px);
+}
+.stamp-dent {
+  color: #fffaf3;
+}
+.stamp-shade::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  translate: -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(74 44 26) 0%,
+    rgb(74 44 26 / 78%) 38%,
+    rgb(74 44 26 / 30%) 72%,
+    transparent
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stamp[data-ring="still"] .orbit-ring {
+    animation: none;
+  }
+  /* The ring gathers speed over the first 20 degrees. It reaches the pace of
+     its steady turn, one round in 36 seconds, just as that takes over. */
+  .stamp[data-ring="turning"] .orbit-ring {
+    animation:
+      ring-wakes 4s cubic-bezier(0.3333, 0, 0.6667, 0.3333) backwards,
+      ring-turns 36s linear 4s infinite;
+  }
+}
+@keyframes ring-wakes {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes ring-turns {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(380deg);
+  }
+}

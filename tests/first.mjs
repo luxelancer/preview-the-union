@@ -68,7 +68,7 @@ try {
       .analyze();
     for (const v of sealed.violations)
       issues.push([l, "sealed", v.id, v.nodes.map((n) => n.target)]);
-    for (const hidden of ["#invitation", "#rsvp", "#keepsake", ".hamburger"])
+    for (const hidden of ["#invitation", "#reply", "#keepsake", ".hamburger"])
       assert.equal(await p.locator(hidden).isVisible(), false, hidden);
     // Language, theme, music, envelope: nothing else can be reached by keyboard.
     for (let press = telugu ? 0 : 1; press < 4; press++)
@@ -77,7 +77,7 @@ try {
     await p.keyboard.press("Enter");
     await p.waitForSelector("#home.inside h1:focus");
     assert.equal(await p.locator(".envelope").count(), 0);
-    for (const shown of ["#invitation", "#rsvp", "#keepsake", ".hamburger"])
+    for (const shown of ["#invitation", "#reply", "#keepsake", ".hamburger"])
       assert.ok(await p.locator(shown).isVisible(), shown);
     // The layout targets below are for a link without a greeting.
     await p.goto("about:blank");
@@ -95,7 +95,7 @@ try {
         "wedding",
         "venue",
         "gallery",
-        "rsvp",
+        "reply",
       ],
     );
     for (const [width, height] of [
@@ -333,7 +333,7 @@ try {
     for (const [id, over] of [
       ["invitation", "paper"],
       ["wedding", "date"],
-      ["rsvp", "paper"],
+      ["reply", "paper"],
       ["home", "dark"],
     ]) {
       await p
@@ -343,14 +343,15 @@ try {
     }
     await p.fill("input[name=name]", "Demo");
     await p.check("[value=true]");
-    await p.locator("#rsvp .counter button").last().click();
+    await p.locator("#reply .counter button").last().click();
+    await p.locator("#reply .joining label").last().click();
     await p.evaluate(() => {
       window.open = (link) => {
         window.sent = link;
         return {};
       };
     });
-    await p.click("#rsvp .btn");
+    await p.click("#reply .btn");
     await p.waitForFunction(
       () => document.querySelector("#response").textContent,
     );

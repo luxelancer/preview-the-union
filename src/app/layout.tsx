@@ -12,6 +12,7 @@ import "./globals.css";
 import "./first.css";
 import "./envelope.css";
 import "./motion.css";
+import "./stamp.css";
 import "./celebrations.css";
 import "./monogram.css";
 import "./venue-map.css";

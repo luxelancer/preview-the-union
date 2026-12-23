@@ -1,10 +1,21 @@
 import type { Invitation } from "@/config/types";
-export function validReply(data: unknown, limit: number) {
+import { choices } from "./celebrations";
+
+// `offered` are the English titles of the celebrations a guest chooses from.
+export function validReply(
+  data: unknown,
+  limit: number,
+  offered: string[] = [],
+) {
   if (!data || typeof data !== "object") return null;
-  const { name, choice, count, message, requestId } = data as Record<
-    string,
-    unknown
-  >;
+  const {
+    name,
+    choice,
+    count,
+    message,
+    requestId,
+    celebrations = [],
+  } = data as Record<string, unknown>;
   if (
     typeof name !== "string" ||
     !name.trim() ||
@@ -22,10 +33,19 @@ export function validReply(data: unknown, limit: number) {
   )
     return null;
   if (choice ? count < 1 || count > limit : count !== 0) return null;
+  if (
+    !Array.isArray(celebrations) ||
+    new Set(celebrations).size !== celebrations.length ||
+    !celebrations.every((title) => offered.includes(title)) ||
+    // A guest who is coming comes to at least one of them.
+    !!celebrations.length !== (choice && offered.length > 0)
+  )
+    return null;
   return {
     name: name.trim(),
     attending: choice,
     guests: count,
+    celebrations: celebrations as string[],
     message: message.trim(),
     requestId,
   };
@@ -36,9 +56,9 @@ const status = (code: number) =>
     headers: { "Cache-Control": "no-store" },
   });
 export async function accept(req: Request, i: Invitation) {
-  const endpoint = process.env.RSVP_ENDPOINT,
-    key = process.env.RSVP_SECRET;
-  if (i.mode !== "production" || !i.show.rsvp || !i.rsvp) return status(404);
+  const endpoint = process.env.REPLY_ENDPOINT,
+    key = process.env.REPLY_SECRET;
+  if (i.mode !== "production" || !i.show.reply || !i.reply) return status(404);
   if (!endpoint?.startsWith("https://") || !key || !process.env.SITE_URL)
     return status(503);
   if (req.headers.get("origin") !== new URL(process.env.SITE_URL).origin)
@@ -48,7 +68,11 @@ export async function accept(req: Request, i: Invitation) {
   const size = Number(req.headers.get("content-length"));
   if (!Number.isSafeInteger(size) || size < 1 || size > 8192)
     return status(413);
-  const reply = validReply(await req.json().catch(() => null), i.rsvp.limit);
+  const reply = validReply(
+    await req.json().catch(() => null),
+    i.reply.limit,
+    choices(i).map((e) => e.title.en),
+  );
   if (!reply) return status(400);
   try {
     const response = await fetch(endpoint, {

@@ -11,6 +11,8 @@ import { details, invitation as i } from "../src/config/demo";
 import { problems, validate } from "../src/lib/check";
 import { remaining, format, time, calendar } from "../src/lib/dates";
 import { accept, validReply } from "../src/lib/responses";
+import { choices } from "../src/lib/celebrations";
+import { fitNames, width } from "../src/lib/names";
 import { whatsappReply } from "../src/lib/whatsapp";
 import type { Details } from "../src/config/types";
 test("local date, time and countdown across the wedding boundary", () => {
@@ -47,7 +49,7 @@ test("both full and minimal configurations are valid", () => {
     events: [],
     mode: "production" as const,
   };
-  for (const key of ["gallery", "music", "story", "rsvp"] as const)
+  for (const key of ["gallery", "music", "story", "reply"] as const)
     delete other[key];
   validate(other);
   assert.throws(() => validate({ ...details, wedding: "2027-02-16T08:45:00" }));
@@ -69,15 +71,15 @@ test("both full and minimal configurations are valid", () => {
   );
 });
 test("replies on WhatsApp need a full number, and a real one when live", () => {
-  const rsvp = (whatsapp: string) => ({
+  const reply = (whatsapp: string) => ({
     ...details,
-    rsvp: { limit: 6, whatsapp },
+    reply: { limit: 10, whatsapp },
   });
-  assert.throws(() => validate(rsvp("98765 43210")));
-  assert.throws(() => validate(rsvp("+91 call us")));
+  assert.throws(() => validate(reply("98765 43210")));
+  assert.throws(() => validate(reply("+91 call us")));
   const live = { mode: "production" as const };
-  assert.throws(() => validate({ ...rsvp("+91 00000 00000"), ...live }));
-  validate({ ...rsvp("+91 98765 43210"), ...live });
+  assert.throws(() => validate({ ...reply("+91 00000 00000"), ...live }));
+  validate({ ...reply("+91 98765 43210"), ...live });
 });
 test("says in plain words what is missing or wrong in data.json", () => {
   const data = JSON.parse(JSON.stringify(details));
@@ -87,7 +89,7 @@ test("says in plain words what is missing or wrong in data.json", () => {
   data.events[1].start = "14 February, 4 PM";
   data.events[2].title.en = " ";
   data.hero.faces[0] = [0.5, 0.5];
-  data.show.rsvp = "yes";
+  data.show.reply = "yes";
   assert.deepEqual(problems(data), [
     "bride.parents.te is missing",
     "groom.naem is not a known detail. Check its spelling",
@@ -95,7 +97,7 @@ test("says in plain words what is missing or wrong in data.json", () => {
     "events #3.title.en is empty",
     "hero.faces #1 needs 3 numbers",
     "theme must be one of olive, burgundy, sand, midnight",
-    "show.rsvp must be true or false",
+    "show.reply must be true or false",
   ]);
   const later = structuredClone(details);
   delete later.events![0].start;
@@ -118,6 +120,7 @@ test("writes the reply for WhatsApp", () => {
     name: " Ravi & Family ",
     attending: true,
     guests: 3,
+    celebrations: ["Haldi", "Wedding"],
     message: " So happy!\n1+1 = ❤️ ",
   };
   const read = (l: "en" | "te", fields = {}) => {
@@ -131,18 +134,25 @@ test("writes the reply for WhatsApp", () => {
   assert.equal(
     read("en"),
     [
-      "*RSVP: Ananya & Rishi’s wedding*",
+      "*Ananya & Rishi’s wedding*",
       "16 February 2027",
       "",
       "*Name:* Ravi & Family",
       "*Attending:* Yes, with joy",
+      "*Celebrations:* Haldi, Wedding",
       "*Guests:* 3",
       "*Message:* So happy!\n1+1 = ❤️",
     ].join("\n"),
   );
-  const decline = read("en", { attending: false, guests: 0, message: " " });
+  const decline = read("en", {
+    attending: false,
+    guests: 0,
+    celebrations: [],
+    message: " ",
+  });
   assert.match(decline!, /Sadly/);
-  assert.doesNotMatch(decline!, /Guests|Message/);
+  assert.doesNotMatch(decline!, /Guests|Celebrations|Message/);
+  assert.doesNotMatch(read("en", { celebrations: [] })!, /Celebrations/);
   assert.match(read("te")!, /అనన్య & రిషి/);
   // The limit on a message may cut an emoji in half.
   assert.match(read("en", { message: "Yes \ud83c" })!, /Yes/);
@@ -158,25 +168,36 @@ const data = {
   message: "",
   choice: true,
   count: 2,
+  celebrations: ["Haldi"],
   requestId: "ab75c326-e1ce-4a45-a92b-a9a838550ec6",
 };
-test("rejects invalid counts, empty names and long messages", () => {
-  assert.equal(validReply(data, 6)?.name, "Guest");
+test("rejects invalid counts, celebrations, names and long messages", () => {
+  const offered = ["Haldi", "Wedding"];
+  assert.equal(validReply(data, 10, offered)?.name, "Guest");
+  assert.deepEqual(validReply(data, 10, offered)?.celebrations, ["Haldi"]);
+  // Where the page does not ask, a reply names none.
+  assert.ok(validReply({ ...data, celebrations: undefined }, 10));
   for (const fields of [
     { name: " " },
-    { count: 7 },
+    { count: 11 },
     { count: 1.5 },
     { count: -1 },
     { choice: false },
+    { choice: false, count: 0 },
+    { celebrations: [] },
+    { celebrations: undefined },
+    { celebrations: "Haldi" },
+    { celebrations: ["Reception"] },
+    { celebrations: ["Haldi", "Haldi"] },
     { message: "a".repeat(501) },
   ]) {
-    assert.equal(validReply({ ...data, ...fields }, 6), null);
+    assert.equal(validReply({ ...data, ...fields }, 10, offered), null);
   }
 });
 test("demo API refuses storage, live API requires a matching persistence receipt", async (t) => {
   const body = JSON.stringify({ ...data, invitationId: "another" });
   const request = (origin = "https://invite.example") =>
-    new Request("https://invite.example/api/rsvp", {
+    new Request("https://invite.example/api/reply", {
       method: "POST",
       headers: {
         Origin: origin,
@@ -192,8 +213,8 @@ test("demo API refuses storage, live API requires a matching persistence receipt
     process.env = old;
   });
   process.env.SITE_URL = "https://invite.example";
-  process.env.RSVP_ENDPOINT = "https://storage.example";
-  process.env.RSVP_SECRET = "test-only";
+  process.env.REPLY_ENDPOINT = "https://storage.example";
+  process.env.REPLY_SECRET = "test-only";
   assert.equal(
     (await accept(request("https://other.example"), live)).status,
     403,
@@ -323,4 +344,28 @@ test("an upright phone hangs them larger, still uncropped", () => {
           );
       });
     }
+});
+
+test("sets long names between their words, and leaves short ones whole", () => {
+  const fit = (a: string, b: string) =>
+    fitNames([a, b], { room: 5.5, height: 3.2 });
+  assert.deepEqual(fit("Ananya", "Rishi").lines, [["Ananya"], ["Rishi"]]);
+  const { lines, wide } = fit("Venkata Sai Lakshmi", "Satya Narayana Murthy");
+  assert.deepEqual(
+    lines.map((name) => name.join(" ")),
+    ["Venkata Sai Lakshmi", "Satya Narayana Murthy"],
+  );
+  assert.ok(lines.every((name) => name.length === 2));
+  for (const line of lines.flat())
+    assert.ok(width(line.toUpperCase()) <= wide, line);
+  // A single long word can't be broken, so it is set smaller.
+  assert.deepEqual(fit("Venkatasubbalakshmi", "Rishi").lines[0].length, 1);
+});
+test("asks about celebrations only when there is a choice", () => {
+  assert.equal(choices(i).length, 4);
+  const [first, ...others] = i.events;
+  const hidden = others.map((e) => ({ ...e, enabled: false }));
+  assert.equal(choices({ ...i, events: [first, ...hidden] }).length, 0);
+  const show = { ...i.show, events: false };
+  assert.equal(choices({ ...i, show }).length, 0);
 });

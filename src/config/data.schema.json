@@ -165,8 +165,8 @@
         "coupleTitle",
         "storyTitle",
         "storyIntro",
-        "rsvpTitle",
-        "rsvpIntro",
+        "replyTitle",
+        "replyIntro",
         "closing",
         "ring"
       ],
@@ -192,8 +192,8 @@
         },
         "storyTitle": { "$ref": "#/definitions/words" },
         "storyIntro": { "$ref": "#/definitions/words" },
-        "rsvpTitle": { "$ref": "#/definitions/words" },
-        "rsvpIntro": { "$ref": "#/definitions/words" },
+        "replyTitle": { "$ref": "#/definitions/words" },
+        "replyIntro": { "$ref": "#/definitions/words" },
         "closing": { "$ref": "#/definitions/words" },
         "ring": {
           "$ref": "#/definitions/words",
@@ -243,7 +243,7 @@
         "credit": { "$ref": "#/definitions/web" }
       }
     },
-    "rsvp": {
+    "reply": {
       "type": "object",
       "description": "Optional.",
       "additionalProperties": false,
@@ -314,7 +314,7 @@
     },
     "mode": {
       "enum": ["demo", "production"],
-      "description": "production for a real wedding. It refuses the zeros in rsvp.whatsapp."
+      "description": "production for a real wedding. It refuses the zeros in reply.whatsapp."
     },
     "show": {
       "type": "object",
@@ -327,7 +327,7 @@
         "countdown",
         "gallery",
         "music",
-        "rsvp",
+        "reply",
         "sampleLabel",
         "themes",
         "telugu"
@@ -339,7 +339,7 @@
         "countdown": { "type": "boolean" },
         "gallery": { "type": "boolean" },
         "music": { "type": "boolean" },
-        "rsvp": { "type": "boolean" },
+        "reply": { "type": "boolean" },
         "sampleLabel": {
           "type": "boolean",
           "description": "Says that the wedding is a sample. For a demo only."
@@ -417,7 +417,7 @@
         "faces": {
           "type": "array",
           "items": { "$ref": "#/definitions/face" },
-          "description": "Optional, for the opening photograph. Each face as its centre across, its centre down and its radius, from 0 to 1."
+          "description": "Optional, for the opening and story photographs. Each face as its centre across, its centre down and its radius, from 0 to 1."
         },
         "portraitFaces": {
           "type": "array",

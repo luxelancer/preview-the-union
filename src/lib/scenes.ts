@@ -1,6 +1,9 @@
+import { invitation } from "@/config/demo";
 import { drawTogether } from "./ampersand";
-import { assemble } from "./assembly";
+import { drawHeart, untilOpen } from "./gold-heart";
 import { drawBack, fadeIn, slideOut } from "./text-motion";
+import { hit, ring, strike } from "./stamp";
+import { thud } from "./thud";
 import { signal } from "./venue-map";
 
 // Sent once the envelope has gone and the opening screen shows its words.
@@ -55,6 +58,8 @@ const settled = 1000;
 const turn = 800;
 // Words right under it wait until it has all but stopped.
 const still = 1350;
+// The closing words are in place, and the stamp can come down on the page.
+const signing = 2150;
 
 // The clock of a scene whose title was passed over: nothing waits for it.
 const over = 1e6;
@@ -132,13 +137,18 @@ function plan(page: Element): Scene[] {
   ];
   const scene = (
     id: string,
-    build: (section: HTMLElement) => { title?: Title; cues: Cue[] },
+    build: (section: HTMLElement) => {
+      title?: Title;
+      cues: Cue[];
+      rest?: () => void;
+    },
   ): Scene[] =>
     all("#" + id).map((section) => {
-      const { title, cues } = build(section);
+      const { title, cues, rest } = build(section);
       const shown = title?.parts.length ? title : undefined;
       return {
         section,
+        rest,
         title: shown,
         ...unplayed(),
         began: !shown,
@@ -214,6 +224,7 @@ function plan(page: Element): Scene[] {
       const picture = photo.querySelector("img")!;
       // Beside the words, the photograph lets their title open first.
       const beside = box(photo).right <= box(article).left + 1;
+      let drawing: Animation[] = [];
       return {
         title: {
           parts: all("h2", article),
@@ -223,17 +234,27 @@ function plan(page: Element): Scene[] {
         cues: [
           {
             stage: photo,
-            lead: beside ? 350 : 0,
+            lead: beside ? 700 : 0,
             parts: [picture],
-            play: (delay) => assemble(picture, delay),
+            play: (delay) =>
+              (drawing = drawHeart(
+                picture,
+                delay,
+                invitation.story?.photo.faces,
+              )),
           },
           {
             stage: article,
             lead: settled,
             parts: words,
+            // They wait for the photograph they belong to.
             play: (delay) =>
               slideOut(words, {
-                ...neighbour(photo, article.querySelector("h2"), delay, 400),
+                ...neighbour(
+                  photo,
+                  article.querySelector("h2"),
+                  Math.max(delay, untilOpen(drawing)),
+                ),
                 column: all(".words", article)[0],
               }),
           },
@@ -379,7 +400,7 @@ function plan(page: Element): Scene[] {
         },
       })),
     })),
-    ...scene("rsvp", (section) => {
+    ...scene("reply", (section) => {
       const form = section.querySelector("form");
       const words = all(":scope > p", section);
       return {
@@ -402,16 +423,20 @@ function plan(page: Element): Scene[] {
     ...scene("keepsake", (section) => {
       const parts = all(".farewell :is(h2, .label)", section),
         words = all(".farewell .label ~ *", section);
+      const [stamp] = all(".stamp", section);
+      const stage = parts[0].parentElement!;
+      let stops: (() => void)[] = [];
+      ring(stamp, "still");
       return {
         title: {
           parts,
-          stage: parts[0].parentElement!,
+          stage,
           room: () => grown(parts, 1.5, 0),
           most: 1.5,
         },
         cues: [
           {
-            stage: parts[0].parentElement!,
+            stage,
             lead: still,
             parts: words,
             play: (delay) =>
@@ -419,7 +444,25 @@ function plan(page: Element): Scene[] {
                 slideOut([word], { behind: parts.at(-1), delay }),
               ),
           },
+          {
+            stage,
+            // The date is coming to rest. The stamp signs under it all.
+            lead: signing,
+            parts: all(".stamp-motion", stamp),
+            // It keeps its own time: a strike that is hurried has no weight.
+            play: (delay) => {
+              stops = [
+                strike(stamp, [...parts, ...words], delay),
+                thud(delay + hit),
+              ];
+              return [];
+            },
+          },
         ],
+        rest: () => {
+          stops.forEach((end) => end());
+          ring(stamp, "turning");
+        },
       };
     }),
   ];

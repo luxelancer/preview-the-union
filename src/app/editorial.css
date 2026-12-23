@@ -181,36 +181,36 @@
 #gallery {
   padding-inline: var(--edge);
 }
-#rsvp {
+#reply {
   padding: var(--space) var(--edge);
 }
 
-#rsvp form {
+#reply form {
   max-width: 540px;
   margin: 28px auto 0;
 }
-#rsvp fieldset {
+#reply fieldset {
   min-width: 0;
 }
-#rsvp [hidden] {
+#reply [hidden] {
   display: none;
 }
-#rsvp .label {
+#reply .label {
   margin-bottom: 14px;
 }
-#rsvp h2 {
+#reply h2 {
   margin-bottom: 12px;
   font-style: italic;
   font-weight: 500;
 }
-#rsvp .reply > label {
+#reply .reply > label {
   display: block;
   text-align: left;
   margin-bottom: 18px;
 }
-/* The number of guests unfolds for a guest who is coming. The space opens, its
+/* The celebrations and the number of guests unfold for a guest who is coming. The space opens, the
    frame is drawn from the left, and then the words and the counter rise in. */
-#rsvp .party {
+#reply .party {
   --fold: 0.36s;
   display: grid;
   grid-template-rows: 0fr;
@@ -219,11 +219,98 @@
     grid-template-rows var(--fold) cubic-bezier(0.45, 0.05, 0.15, 1),
     visibility var(--fold);
 }
-#rsvp .party > div {
+#reply .party > div {
   min-height: 0;
   overflow: hidden;
 }
-#rsvp .counter {
+/* The celebrations, two to a row in the frame of the counter below them. */
+#reply .joining {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+#reply .joining p {
+  grid-column: 1 / -1;
+}
+#reply .joining label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 60px;
+  padding: 8px 11px;
+  line-height: 1.3;
+  background: #fff5;
+  border: 1px solid var(--field-line);
+  border-radius: 2px;
+  cursor: pointer;
+}
+#reply .joining small {
+  display: block;
+  font-size: 0.86em;
+}
+#reply .joining label:has(:checked) {
+  background: var(--halo);
+  border-color: var(--accent);
+}
+/* The tick is drawn in the box when a guest chooses it. */
+#reply .joining input {
+  flex: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--field-line);
+  border-radius: 2px;
+  cursor: pointer;
+}
+#reply .joining input::before {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0.3);
+  opacity: 0;
+  transition:
+    transform 0.35s var(--silk),
+    opacity 0.15s ease;
+}
+#reply .joining input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#reply .joining input:checked::before {
+  transform: rotate(45deg);
+  opacity: 1;
+}
+#reply .joining > * {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0s var(--fold),
+    transform 0s var(--fold),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+#reply .party[data-open="true"] .joining > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s var(--turn, 0.1s) ease-out,
+    transform 0.6s var(--turn, 0.1s) var(--silk),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+#reply .joining label {
+  --turn: calc(0.16s + var(--n) * 0.05s);
+}
+#reply .counter {
   display: flex;
   align-items: center;
   min-height: 56px;
@@ -239,46 +326,46 @@
     opacity 0.18s,
     clip-path 0s var(--fold);
 }
-#rsvp .counter > * {
+#reply .counter > * {
   opacity: 0;
   transform: translateY(10px);
   transition:
     opacity 0s var(--fold),
     transform 0s var(--fold);
 }
-#rsvp #party {
+#reply #party {
   flex: 1;
 }
-#rsvp .party[data-open="true"] {
+#reply .party[data-open="true"] {
   --fold: 0.62s;
   grid-template-rows: 1fr;
   visibility: visible;
 }
-#rsvp .party[data-open="true"] .counter {
+#reply .party[data-open="true"] .counter {
   opacity: 1;
   clip-path: inset(0);
   transition:
     opacity 0.2s 0.1s,
     clip-path 0.75s 0.1s var(--silk);
 }
-#rsvp .party[data-open="true"] .counter > * {
+#reply .party[data-open="true"] .counter > * {
   opacity: 1;
   transform: none;
   transition:
     opacity 0.45s var(--turn, 0.2s) ease-out,
     transform 0.6s var(--turn, 0.2s) var(--silk);
 }
-#rsvp .counter > :nth-child(2) {
+#reply .counter > :nth-child(2) {
   --turn: 0.3s;
 }
-#rsvp .counter > :nth-child(3) {
+#reply .counter > :nth-child(3) {
   --turn: 0.36s;
 }
-#rsvp .counter > :nth-child(4) {
+#reply .counter > :nth-child(4) {
   --turn: 0.42s;
 }
 /* A ring to press, inside a larger area for the finger. */
-#rsvp .counter button {
+#reply .counter button {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -288,7 +375,7 @@
   color: var(--accent);
   -webkit-tap-highlight-color: transparent;
 }
-#rsvp .counter button::before {
+#reply .counter button::before {
   content: "";
   position: absolute;
   inset: 4px;
@@ -300,45 +387,45 @@
     border-color 0.35s ease,
     transform 0.35s var(--silk);
 }
-#rsvp .counter button svg {
+#reply .counter button svg {
   width: 18px;
   height: 18px;
   transition:
     color 0.35s ease,
     opacity 0.35s ease;
 }
-#rsvp .counter button:focus-visible {
+#reply .counter button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 0;
   border-radius: 50%;
 }
 @media (hover: hover) {
-  #rsvp .counter button:not([aria-disabled="true"]):hover::before {
+  #reply .counter button:not([aria-disabled="true"]):hover::before {
     background: var(--halo);
     border-color: var(--accent);
   }
 }
-#rsvp .counter button:not([aria-disabled="true"]):active::before {
+#reply .counter button:not([aria-disabled="true"]):active::before {
   background: var(--accent);
   border-color: var(--accent);
   transform: scale(0.92);
   transition-duration: 0.08s;
 }
-#rsvp .counter button:not([aria-disabled="true"]):active svg {
+#reply .counter button:not([aria-disabled="true"]):active svg {
   color: white;
   transition-duration: 0.08s;
 }
-#rsvp .counter button[aria-disabled="true"] {
+#reply .counter button[aria-disabled="true"] {
   cursor: default;
 }
-#rsvp .counter button[aria-disabled="true"]::before {
+#reply .counter button[aria-disabled="true"]::before {
   opacity: 0.45;
 }
-#rsvp .counter button[aria-disabled="true"] svg {
+#reply .counter button[aria-disabled="true"] svg {
   opacity: 0.4;
 }
 /* The number rolls up or down to the next one, and fades at the window's edge. */
-#rsvp .counter output {
+#reply .counter output {
   position: relative;
   width: 44px;
   height: 44px;
@@ -349,30 +436,30 @@
   font-variant-numeric: lining-nums tabular-nums;
   mask: linear-gradient(transparent 8px, #000 15px 29px, transparent 36px);
 }
-#rsvp .reel,
-#rsvp .reel span {
+#reply .reel,
+#reply .reel span {
   display: block;
 }
-#rsvp .reel {
+#reply .reel {
   padding-top: 8px;
   transform: translateY(calc((1 - var(--count)) * 28px));
   transition: transform 0.5s var(--silk);
 }
-#rsvp .hidden-count {
+#reply .hidden-count {
   position: absolute;
   opacity: 0;
 }
-#rsvp .btn .whatsapp {
+#reply .btn .whatsapp {
   width: 22px;
   height: 22px;
 }
-#rsvp fieldset fieldset > div {
+#reply fieldset fieldset > div {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
-#rsvp fieldset fieldset label {
+#reply fieldset fieldset label {
   flex: 1 1 200px;
   display: flex;
   align-items: center;
@@ -384,17 +471,17 @@
   cursor: pointer;
   transition: background-color 0.2s;
 }
-#rsvp fieldset fieldset label:has(:checked) {
+#reply fieldset fieldset label:has(:checked) {
   background: var(--accent);
   color: white;
 }
-#rsvp input[type="radio"] {
+#reply input[type="radio"] {
   accent-color: var(--ivory);
   width: 20px;
   height: 20px;
   margin: 0;
 }
-#rsvp :is(input:not([type="radio"]), textarea) {
+#reply :is(input:not([type="radio"], [type="checkbox"]), textarea) {
   display: block;
   margin-top: 5px;
   width: 100%;
@@ -404,7 +491,7 @@
   border-radius: 2px;
   min-height: 48px;
 }
-#rsvp .reply textarea {
+#reply .reply textarea {
   resize: none;
   overflow: hidden;
   min-height: calc(2lh + 22px);
@@ -412,7 +499,7 @@
 }
 /* A field in use brightens inside a soft gold halo. The clear outline appears
    only in high-contrast modes, which drop shadows. */
-#rsvp :is(input, textarea) {
+#reply :is(input, textarea) {
   outline: 2px solid transparent;
   outline-offset: 2px;
   caret-color: var(--accent);
@@ -421,17 +508,17 @@
     background-color 0.3s ease,
     box-shadow 0.3s ease;
 }
-#rsvp :is(input, textarea):focus {
+#reply :is(input, textarea):focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px var(--halo);
 }
-#rsvp :is(input:not([type="radio"]), textarea):focus {
+#reply :is(input:not([type="radio"], [type="checkbox"]), textarea):focus {
   background: var(--field);
 }
-#rsvp input[type="radio"] {
+#reply input[type="radio"] {
   border-radius: 50%;
 }
-#rsvp .hint {
+#reply .hint {
   text-wrap: balance;
   font-size: 0.91em;
   margin-bottom: 18px;

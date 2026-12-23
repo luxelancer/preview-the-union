@@ -24,6 +24,20 @@ export function useInvitationMotion() {
   }, []);
 }
 
+// The monogram that src/lib/stamp.ts strikes onto the closing page. Each box
+// has one part of the movement, so the artwork inside is never changed.
+export function ClosingStamp({ l }: { l: Language }) {
+  return (
+    <div className="stamp">
+      <div className="stamp-impact">
+        <div className="stamp-motion">
+          <OrbitMonogram l={l} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function OrbitMonogram({ l }: { l: Language }) {
   const id = useId();
   const { bride, groom, wedding, zone, first } = invitation;

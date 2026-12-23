@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Photo, Theme } from "@/config/types";
 import { format } from "@/lib/dates";
@@ -6,6 +6,8 @@ import { flushSync } from "react-dom";
 import { Picture, Icon } from "./shared";
 import { Envelope } from "./Envelope";
 import { Monogram } from "./Monogram";
+import { FittedName } from "./FittedName";
+import { fitNames } from "@/lib/names";
 import { OpeningGlass, type GlassHandle } from "./OpeningGlass";
 
 export function Opening({
@@ -26,11 +28,20 @@ export function Opening({
     glass = useRef<GlassHandle>(null);
   const en = l === "en";
   const { bride, groom } = i;
-  const longest = Math.max(bride.name.en.length, groom.name.en.length);
+  const names = fitNames([bride.name[l], groom.name[l]], {
+    room: 5.5,
+    height: 3.2,
+  });
   return (
     <section
       id="home"
       className={(closed ? "sealed" : "inside") + (photo ? "" : " engraved")}
+      style={
+        {
+          "--wide": names.wide.toFixed(2),
+          "--rows": names.lines.flat().length,
+        } as CSSProperties
+      }
     >
       <div className="opening-photo">
         {photo ? (
@@ -77,14 +88,10 @@ export function Opening({
       {!closed && (
         <>
           <div className="headline">
-            <h1
-              ref={title}
-              tabIndex={-1}
-              style={{ fontSize: Math.min(1, 7 / longest) + "em" }}
-            >
-              <span>{bride.name[l]}</span>
+            <h1 ref={title} tabIndex={-1}>
+              <FittedName lines={names.lines[0]} />
               <i>&amp;</i>
-              <span>{groom.name[l]}</span>
+              <FittedName lines={names.lines[1]} />
             </h1>
             <p className="label">{i.first.tagline[l]}</p>
             <time dateTime={i.wedding}>{format(i.wedding, i.zone, l)}</time>

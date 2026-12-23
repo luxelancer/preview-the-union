@@ -9,15 +9,21 @@ import { Picture, Icon } from "./shared";
 import { Controls } from "./Controls";
 import { Opening } from "./Opening";
 import { Wedding } from "./Wedding";
-import { RSVP } from "./RSVP";
+import { Reply } from "./Reply";
 import { useGuest, Families, Travel } from "./Guest";
 import { Gallery } from "./Gallery";
+import { FittedName } from "./FittedName";
+import { fitNames } from "@/lib/names";
 import { VenueMap } from "./VenueMap";
-import { OrbitMonogram, useInvitationMotion } from "./InvitationMotion";
+import { ClosingStamp, useInvitationMotion } from "./InvitationMotion";
 
 function FamilyPair({ l }: { l: Language }) {
   const en = l === "en";
-  const people = [i.bride, i.groom].map((person) => {
+  const fit = fitNames([i.bride.name[l], i.groom.name[l]], {
+    room: 6.6,
+    height: 9,
+  });
+  const people = [i.bride, i.groom].map((person, n) => {
     const lines = person.parents[l].split("\n");
     const relation =
       lines.length > 1 ? (en ? lines.shift() : lines.pop()) : null;
@@ -26,7 +32,9 @@ function FamilyPair({ l }: { l: Language }) {
       .replace(en ? " & " : ", ", en ? "\n& " : ",\n");
     return (
       <div key={person.name.en}>
-        <h3>{person.name[l]}</h3>
+        <h3>
+          <FittedName lines={fit.lines[n]} wide={fit.wide} />
+        </h3>
         <p>
           {en && relation && <em>{relation}</em>}
           {names}
@@ -109,7 +117,8 @@ export function Invitation({
   menu.push(["wedding", wedding], ["venue", place]);
   if (show.gallery && i.gallery?.length)
     menu.push(["gallery", t("Photo album", "చిత్రాలు")]);
-  if (show.rsvp && i.rsvp) menu.push(["rsvp", t("RSVP", "మీ రాక")]);
+  if (show.reply && i.reply)
+    menu.push(["reply", t("Confirm your presence", "మీ రాక")]);
   const portraits = (
     <>
       {show.couple && (
@@ -384,15 +393,15 @@ export function Invitation({
         {show.gallery && !!i.gallery?.length && (
           <Gallery photos={i.gallery} shapes={shapes} l={l} />
         )}
-        {show.rsvp && i.rsvp && (
-          <RSVP l={l} options={i.rsvp} demo={i.mode === "demo"} />
+        {show.reply && i.reply && (
+          <Reply l={l} options={i.reply} demo={i.mode === "demo"} />
         )}
       </main>
       <footer id="keepsake">
         <div className="farewell">
           <Picture l={l} photo={closing.photo} sizes="100vw" />
           <div>
-            <OrbitMonogram l={l} />
+            <ClosingStamp l={l} />
             <h2>{i.first.closing[l]}</h2>
             <p className="label">
               {bride.name[l]} &amp; {groom.name[l]}

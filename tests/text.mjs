@@ -73,7 +73,7 @@ try {
         "wedding",
         "venue article",
         "gallery",
-        "rsvp",
+        "reply",
       ]) {
         const title = id === "invitation" ? ".salutation" : `#${id} h2`;
         // A short section may have played beside the one before it.
@@ -98,7 +98,8 @@ try {
           .locator(title)
           .evaluate((el) => el.getBoundingClientRect().height);
         assert.ok(Math.max(...drawn.map((b) => b.height)) >= own / 4, id);
-        await page.waitForTimeout(5400);
+        // The words of the story wait for its photograph.
+        await page.waitForTimeout(id.startsWith("story") ? 7000 : 5400);
         assert.deepEqual(
           await unseen(page, "#" + id),
           rested,
@@ -239,7 +240,7 @@ try {
   await page.waitForTimeout(200);
   await page.locator(".travel button").last().click();
   assert.equal(await page.locator("#venue [data-waiting]").count(), 0);
-  await show(page, "#rsvp");
+  await show(page, "#reply");
   await page.waitForSelector(".title-copies", { state: "attached" });
   await page.evaluate(() => {
     document.documentElement.dataset.theme = "midnight";

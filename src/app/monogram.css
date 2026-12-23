@@ -97,10 +97,21 @@
   filter: none;
 }
 /* Above the names on upright screens, in the height they leave free. */
+@media (orientation: portrait) {
+  .engraved {
+    --full: clamp(72px, 10.5vw, 118px);
+    /* What names on more than two lines need beyond the usual height. */
+    --letters: min(var(--full), 88vw / (var(--wide) * 0.9));
+    --more: max(
+      0px,
+      var(--letters) * (var(--rows) * 0.86 + 0.76) - var(--full) * 2.48
+    );
+  }
+}
 @media (max-width: 980px) and (orientation: portrait) {
   .engraved {
     --names: calc(
-      clamp(120px, 12vh, 170px) + 2.7 * clamp(72px, 10.5vw, 118px) + 90px
+      clamp(120px, 12vh, 170px) + 2.7 * var(--full) + 90px + var(--more)
     );
     --free: calc(100svh - 84px - var(--names));
     --crest: min(72vw, var(--free));
@@ -110,7 +121,8 @@
 }
 @media (max-width: 680px) and (orientation: portrait) {
   .engraved {
-    --names: calc(86px + 2.6 * clamp(44px, 13.8vw, 78px) + 84px);
+    --full: clamp(44px, 13.8vw, 78px);
+    --names: calc(86px + 2.6 * var(--full) + 84px + var(--more));
     --free: calc(100svh - 72px - env(safe-area-inset-top) - var(--names));
     --crest: min(86vw, var(--free));
     --crest-y: calc(72px + env(safe-area-inset-top) + var(--free) / 2);
@@ -138,8 +150,8 @@
 /* Large upright screens, where the names sit lower down. */
 @media (min-width: 981px) and (orientation: portrait) {
   .engraved {
-    --crest: min(58vw, 44svh);
+    --crest: min(58vw, 44svh - var(--more));
     --crest-x: 50%;
-    --crest-y: 33%;
+    --crest-y: calc(33% - var(--more) / 2);
   }
 }
