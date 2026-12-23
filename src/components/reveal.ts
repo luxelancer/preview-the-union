@@ -1,15 +1,18 @@
+import { followRim, type Circle } from "@/lib/menu-names";
 import { gold } from "@/lib/theme";
 
 // Opens the menu as a circle growing from its button, with a gold rim on the
-// edge, and closes it by playing the same movement backwards.
-const ease = "cubic-bezier(0.62, 0.04, 0.28, 1)";
+// edge that leads the names in, and closes it by playing the same movement
+// backwards.
+const curve: Circle["curve"] = [0.62, 0.04, 0.28, 1];
+const ease = `cubic-bezier(${curve})`;
 const time = 800;
 const rim = 4;
 const running = new WeakMap<HTMLDialogElement, Animation[]>();
 
 const tint = (backgroundColor?: string) =>
   backgroundColor ? { backgroundColor } : {};
-function build(dialog: HTMLDialogElement) {
+function build(dialog: HTMLDialogElement, chosen?: Element) {
   const sheet = dialog.querySelector<HTMLElement>(".drawer-sheet")!,
     button = dialog.querySelector(".dismiss")!.getBoundingClientRect(),
     box = dialog.getBoundingClientRect();
@@ -36,38 +39,25 @@ function build(dialog: HTMLDialogElement) {
       fill: "both",
       pseudoElement: "::backdrop",
     }),
-    ...[...dialog.querySelectorAll("nav a")].map((link, i) =>
-      link.animate(
-        [
-          { opacity: 0, transform: "translateY(10px)" },
-          { opacity: 1, transform: "none" },
-        ],
-        {
-          duration: time * 0.4,
-          delay: time * (0.3 + i * 0.03),
-          easing: "ease-out",
-          fill: "both",
-        },
-      ),
-    ),
+    ...followRim(dialog, { x, y, radius, time, curve }, chosen),
   ];
 }
 
 // Resolves to false if another movement took over before this one ended.
-async function run(dialog: HTMLDialogElement, forwards: boolean) {
-  const moves = running.get(dialog) ?? build(dialog);
+async function run(
+  dialog: HTMLDialogElement,
+  forwards: boolean,
+  chosen?: Element,
+) {
+  const moves = running.get(dialog) ?? build(dialog, chosen);
   const fresh = !running.has(dialog);
   running.set(dialog, moves);
   for (const move of moves) {
-    // Without a shared length the links would lead when played backwards.
-    const { endTime, activeDuration, delay } = move.effect!.getComputedTiming();
-    if (fresh) {
-      move.effect!.updateTiming({
-        endDelay: time - Number(activeDuration) - Number(delay),
-      });
-      move.currentTime = forwards ? 0 : Math.max(time, Number(endTime));
-    }
-    move.playbackRate = forwards ? 1 : -1.15;
+    // The names take a little longer to settle than the circle does to open,
+    // but all of them leave together.
+    const length = Number(move.effect!.getComputedTiming().endTime);
+    if (fresh) move.currentTime = forwards ? 0 : length;
+    move.playbackRate = forwards ? 1 : (-1.15 * length) / time;
     move.play();
   }
   // A stalled animation must not leave the menu stuck.
@@ -93,9 +83,9 @@ export async function openMenu(dialog: HTMLDialogElement, from: Element) {
   dialog.showModal();
   if (!still() && (await run(dialog, true))) clear(dialog);
 }
-export async function closeMenu(dialog: HTMLDialogElement) {
+export async function closeMenu(dialog: HTMLDialogElement, chosen?: Element) {
   if (!dialog.open) return;
-  if (!still() && !(await run(dialog, false))) return;
+  if (!still() && !(await run(dialog, false, chosen))) return;
   dialog.close();
   clear(dialog);
 }

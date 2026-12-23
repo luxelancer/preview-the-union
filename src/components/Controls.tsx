@@ -4,6 +4,7 @@ import { invitation as i } from "@/config/demo";
 import { Icon } from "./shared";
 import { RecordPlate } from "./RecordPlate";
 import { ThemePicker } from "./ThemePicker";
+import { nameAt } from "@/lib/menu-names";
 import { closeMenu, openMenu } from "./reveal";
 import { envelopeOpened } from "./Envelope";
 
@@ -198,11 +199,11 @@ export function Controls({
             if (!nav.current?.open || event.ctrlKey || event.metaKey) return;
             event.preventDefault();
             const link = event.currentTarget;
-            await closeMenu(nav.current);
+            await closeMenu(nav.current, link);
             if (!nav.current?.open) link.click();
           }}
         >
-          {label}
+          <span>{label}</span>
         </a>
       ))}
     </nav>
@@ -254,7 +255,10 @@ export function Controls({
         ref={nav}
         aria-label={en ? "Menu" : "మెనూ"}
         onClick={(e) => {
-          if (e.target === nav.current) dismiss();
+          if (e.target !== nav.current) return;
+          const name = nameAt(nav.current, e.clientX, e.clientY);
+          if (name) name.click();
+          else dismiss();
         }}
         onCancel={(event) => {
           event.preventDefault();

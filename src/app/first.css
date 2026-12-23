@@ -450,7 +450,7 @@ html:lang(te) .jasmine-pair em {
 }
 .drawer-sheet {
   height: 100%;
-  overflow: auto;
+  overflow: hidden auto;
   scrollbar-width: none;
 }
 .first-edition .drawer nav {
@@ -460,7 +460,6 @@ html:lang(te) .jasmine-pair em {
   isolation: isolate;
   padding-block: 106px 88px;
   min-height: 100%;
-  animation: none;
 }
 .first-edition .drawer .dismiss {
   top: var(--y);

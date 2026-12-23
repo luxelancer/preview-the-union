@@ -378,6 +378,22 @@ try {
     await moving.goto(url + "/?lang=en&cover=0");
     assert.equal(await moving.locator(".envelope").count(), 0);
   }
+  // The corner flowers are multiplied onto the paper, so any tint in the
+  // picture's background would show as a square around them.
+  const flower = sharp("public/images/sculpted-jasmine.webp");
+  const { width: side } = await flower.metadata();
+  for (const edge of [
+    { left: side - 40, top: 0, width: 40, height: side },
+    { left: 0, top: side - 40, width: side, height: 40 },
+  ]) {
+    const { channels } = await sharp(
+      await flower.clone().extract(edge).png().toBuffer(),
+    ).stats();
+    assert.ok(
+      channels.every((channel) => channel.min === 255),
+      "flower edge",
+    );
+  }
   // The menu grows from its button, shrinks back, then follows the link.
   const menu = moving.locator("dialog.drawer");
   const middle = (selector) =>
@@ -429,6 +445,36 @@ try {
         Math.abs(document.querySelector("#venue").getBoundingClientRect().top) <
         5,
     );
+    // The names come to rest in their own places.
+    await moving.click(".hamburger");
+    await moving.waitForFunction(
+      () =>
+        !document
+          .getAnimations()
+          .some((move) => move.effect.target.closest("dialog.drawer")),
+    );
+    assert.ok(
+      await menu.locator("nav a span").evaluateAll((all) =>
+        all.every((name) => {
+          const { opacity, transform } = getComputedStyle(name);
+          return opacity === "1" && transform === "none";
+        }),
+      ),
+    );
+    await moving.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden", timeout: 2000 });
+    // A name can be tapped as soon as it shows, while the circle still grows.
+    await moving.click(".hamburger");
+    // On a short screen the list is still where the last tap left it.
+    await menu.locator(".drawer-sheet").evaluate((el) => el.scrollTo(0, 0));
+    await moving.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector(".drawer a[href='#home'] span"))
+          .opacity > 0.4,
+    );
+    await moving.mouse.click(...(await middle(".drawer a[href='#home'] span")));
+    await menu.waitFor({ state: "hidden", timeout: 2000 });
+    await moving.waitForFunction(() => scrollY < 5);
   }
   // The portraits, the celebrations and the venue strip open once each.
   for (const [section, photo, count] of [
