@@ -1,6 +1,6 @@
 import { invitation } from "@/config/demo";
 import { drawTogether } from "./ampersand";
-import { drawHeart, untilOpen } from "./gold-heart";
+import { drawHeart, heartGrows, untilOpen } from "./gold-heart";
 import { drawBack, fadeIn, slideOut } from "./text-motion";
 import { hit, ring, strike } from "./stamp";
 import { thud } from "./thud";
@@ -30,11 +30,19 @@ interface Cue {
   began?: number;
   // How much of it has to show, if less than usual: of itself, or of the screen.
   enough?: Share;
+  // With less than this share of it on the screen it keeps waiting, even for a
+  // guest who has stopped.
+  least?: number;
+  // For this long only its middle has something to show. With the middle off
+  // the screen it starts from there.
+  middle?: () => number;
   // Hidden until its turn.
   parts: (HTMLElement | SVGElement)[];
   // A photograph whose own movement is in the stylesheet.
   photo?: HTMLElement;
   play?: (delay: number) => Animation[];
+  // What else it sets on the page, also when it only fades in.
+  mark?: () => void;
 }
 interface Scene {
   section: HTMLElement;
@@ -66,13 +74,25 @@ const signing = 2150;
 const over = 1e6;
 // A guest who has not moved for this long has stopped.
 const stop = 650;
+// Two sections that a guest has stopped between start this far apart, so that a
+// weak phone does not have to begin everything at once.
+const apart = 500;
+// With this much of it on the screen, by its own height or the screen's, it
+// plays its movement for a guest who has stopped. Any less only fades in.
+const quarter: Share = [0.25, 0.25];
+// Less than this many pixels of it, at an edge of the screen, is not missed.
+const sliver = 32;
 
 // Tells a photograph that runs its own movement that the guest has reached it.
-// The detail is the time it still has to wait.
 export const reached = "reached";
-function tell(element: Element, delay = 0) {
-  element.dispatchEvent(new CustomEvent(reached, { detail: delay }));
-  return [];
+export interface Arrival {
+  // The time it still has to wait.
+  delay: number;
+  // It takes its place without the movement.
+  still?: boolean;
+}
+function tell(element: Element, arrival: Arrival = { delay: 0 }) {
+  element.dispatchEvent(new CustomEvent<Arrival>(reached, { detail: arrival }));
 }
 
 function box(element: Element) {
@@ -240,6 +260,7 @@ function plan(page: Element): Scene[] {
             // Its lines are on their way while the rest of its place comes up,
             // so the guest does not look at an empty one.
             enough: [0.62, 0.5],
+            middle: () => heartGrows,
             parts: [picture],
             play: (delay) =>
               (drawing = drawHeart(
@@ -282,37 +303,36 @@ function plan(page: Element): Scene[] {
         })),
         ...all("li", section).map((event) => {
           const words = all(".event-text > *", event);
+          // The build may write a time in either unit.
+          const time = (name: string) => {
+            const value = getComputedStyle(event).getPropertyValue(name);
+            return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000) || 0;
+          };
           return {
             stage: event,
             lead: 800,
+            middle: () => time("--rest"),
             photo: event,
             parts: [],
-            // The words leave the timeline once their photograph has moved off
-            // it, so they follow the pace set in the stylesheet.
-            play: (delay: number) => {
-              // The line reaches as far as the last event that has come.
+            // The line reaches as far as the last event that has come.
+            mark: () => {
               const list = event.parentElement!,
                 place = [...list.children].indexOf(event);
               list.style.setProperty(
                 "--drawn",
                 String(place / Math.max(1, list.children.length - 1)),
               );
-              const style = getComputedStyle(event);
-              // The build may write a time in either unit.
-              const time = (name: string) => {
-                const value = style.getPropertyValue(name);
-                return (
-                  parseFloat(value) * (value.endsWith("ms") ? 1 : 1000) || 0
-                );
-              };
-              return slideOut(words, {
+            },
+            // The words leave the timeline once their photograph has moved off
+            // it, so they follow the pace set in the stylesheet.
+            play: (delay: number) =>
+              slideOut(words, {
                 behind: event.querySelector(".event-image"),
                 gap: 0.5,
                 column: words[0]?.parentElement,
                 delay: delay + time("--rest") + time("--lag") + 450,
                 step: 60,
-              });
-            },
+              }),
           };
         }),
         ...fade(all(".celebration-actions", section)),
@@ -369,7 +389,7 @@ function plan(page: Element): Scene[] {
                 parts: [map],
                 play: (delay) => signal(map, delay),
               }
-            : { stage: photo, lead: 0, photo, parts: [] },
+            : { stage: photo, lead: 0, middle: () => 1250, photo, parts: [] },
           {
             stage: article,
             lead: settled,
@@ -400,7 +420,7 @@ function plan(page: Element): Scene[] {
         lead: 850,
         parts: [album],
         play: (delay) => {
-          tell(album, delay);
+          tell(album, { delay });
           return [fadeIn(album, delay)];
         },
       })),
@@ -453,6 +473,7 @@ function plan(page: Element): Scene[] {
             stage,
             // The date is coming to rest. The stamp signs under it all.
             lead: signing,
+            least: 0.75,
             parts: all(".stamp-motion", stamp),
             // It keeps its own time: a strike that is hurried has no weight.
             play: (delay) => {
@@ -483,12 +504,16 @@ export function expected(element: Element) {
 const time = (scene: Scene) =>
   scene.clock + (performance.now() - scene.mark) * scene.rate;
 
+type Extent = Pick<DOMRect, "top" | "bottom">;
+const seen = ({ top, bottom }: Extent) =>
+  Math.min(bottom, window.innerHeight) - Math.max(top, 0);
 // How much of it shows, against its own height and against the screen.
-function shown(element: Element) {
-  const { top, bottom, height } = box(element);
-  const seen = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
-  return (own: number, screen: number) =>
-    seen > 0 && seen >= Math.min(height * own, window.innerHeight * screen);
+function shown(extent: Extent, [own, screen]: Share) {
+  const height = extent.bottom - extent.top;
+  return (
+    seen(extent) > 0 &&
+    seen(extent) >= Math.min(height * own, window.innerHeight * screen)
+  );
 }
 // The guest has reached it when nearly all of it shows, or when it fills most
 // of the screen. Half of it is enough for a guest who has stopped there.
@@ -497,16 +522,39 @@ function arrived(
   stopped: boolean,
   share: Share = [0.8, 0.6],
 ) {
-  const enough = shown(element);
-  return enough(...share) || (stopped && enough(0.5, 0.42));
+  const extent = box(element);
+  return shown(extent, share) || (stopped && shown(extent, [0.5, 0.42]));
 }
 
-const whole = (part: Element) => shown(part)(1, 1);
-// A guest who has stopped with some of these words in view is waiting for them,
-// and for the photograph that they follow.
+const whole = (part: Element) => shown(box(part), [1, 1]);
+// Enough of it is on the screen to be missed while it is hidden.
+const missed = (part: Element) => {
+  const extent = box(part);
+  return seen(extent) >= Math.min(extent.bottom - extent.top, sliver);
+};
+const hides = ({ photo, parts }: Cue): Element[] => (photo ? [photo] : parts);
+// All that a cue hides, from its top to its foot.
+function hidden(cue: Cue) {
+  const boxes = hides(cue).map(box);
+  return {
+    top: Math.min(...boxes.map(({ top }) => top)),
+    bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+  };
+}
+// A guest who has stopped sees everything that is on the screen. That includes
+// the photograph that some words in view are waiting for.
 const waitedOn = (cue: Cue, cues: Cue[]) =>
-  cue.parts.some(whole) ||
-  cues.some(({ follows, parts }) => follows === cue && parts.some(whole));
+  cue.least
+    ? shown(hidden(cue), [cue.least, 1])
+    : [cue, ...cues.filter(({ follows }) => follows === cue)].some((cue) =>
+        hides(cue).some(missed),
+      );
+// Too little of it shows for its movement.
+const barely = (cue: Cue) =>
+  !cue.least &&
+  !arrived(cue.stage, true, cue.enough) &&
+  !shown(hidden(cue), quarter) &&
+  !cue.parts.some(whole);
 
 // Runs all that a scene plays at another speed, so that it stays in step.
 function pace(scene: Scene, rate: number) {
@@ -554,14 +602,24 @@ function playTitle(scene: Scene, { parts, stage, room, most, delay }: Title) {
   });
 }
 
-function playCue(scene: Scene, cue: Cue) {
-  const { stage, lead, follows, parts, photo, play } = cue;
+function playCue(scene: Scene, cue: Cue, stopped = false) {
+  const { stage, lead, follows, parts, photo, play, mark, middle } = cue;
   start(scene);
   const now = time(scene);
   const due = follows ? (follows.began ?? 0) + lead : lead;
-  const delay = Math.max(0, due - now);
+  let delay = Math.max(0, due - now);
+  if (stopped && barely(cue)) {
+    showCue(scene, cue, delay);
+    return;
+  }
+  if (stopped && middle) {
+    const { top, bottom } = hidden(cue),
+      centre = (top + bottom) / 2;
+    if (centre < 0 || centre > window.innerHeight) delay -= middle();
+  }
   cue.began = now + delay;
   parts.forEach((part) => delete part.dataset.waiting);
+  mark?.();
   const words = play?.(delay) ?? [];
   const photos: Animation[] = [];
   if (photo) {
@@ -582,6 +640,23 @@ function playCue(scene: Scene, cue: Cue) {
   for (const movement of [...words, ...photos])
     if (scene.rate !== 1) movement.updatePlaybackRate(scene.rate);
   scene.playing.push({ stage, words, photos });
+}
+
+// Fades in what a guest has stopped at the edge of. A large movement would be
+// lost there.
+function showCue(scene: Scene, cue: Cue, delay: number) {
+  const { stage, parts, photo, mark } = cue;
+  // Words that follow it have nothing to wait for.
+  cue.began = -Infinity;
+  parts.forEach((part) => delete part.dataset.waiting);
+  photo?.classList.remove("motion-ready");
+  mark?.();
+  tell(stage, { delay: 0, still: true });
+  scene.playing.push({
+    stage,
+    words: [],
+    photos: hides(cue).map((part) => fadeIn(part, delay)),
+  });
 }
 
 /* Plays each section once, as the guest reaches it. All of it is plain, visible
@@ -618,6 +693,17 @@ export function playScenes(page: Element) {
     time(scene) < turn &&
     arrived(scene.title.stage, true);
 
+  // The sections that have started since the guest stopped, and when the last
+  // of them did.
+  const joined = new Set<Scene>();
+  let last = -Infinity;
+  const held = (scene: Scene, now: number) =>
+    !joined.has(scene) && now - last < apart;
+  function join(scene: Scene, now: number) {
+    if (!joined.has(scene)) last = now;
+    joined.add(scene);
+  }
+
   let frame = 0;
   function look() {
     frame = 0;
@@ -627,6 +713,10 @@ export function playScenes(page: Element) {
     const flying = speed(now) > 1.3,
       stopped = now - moved > stop;
     let waits = !stopped;
+    if (!stopped) {
+      joined.clear();
+      last = -Infinity;
+    }
     for (const scene of scenes) {
       const { title } = scene;
       if (title && !scene.began) {
@@ -635,28 +725,37 @@ export function playScenes(page: Element) {
         else if (
           !flying &&
           (arrived(title.stage, stopped) ||
-            (stopped && title.parts.every(whole)))
+            (stopped && title.parts.some(missed)))
         ) {
           // Where two sections share the screen, their titles take turns.
-          if (scenes.some(opening)) waits = true;
-          else playTitle(scene, title);
+          if (scenes.some(opening) || held(scene, now)) waits = true;
+          else {
+            playTitle(scene, title);
+            if (stopped) join(scene, now);
+          }
         }
       }
       if (!flying) {
+        // Its title may still be below the screen when a guest stops.
+        const untitled = stopped && !title?.parts.some(missed);
         const ready = scene.cues.filter((cue, _, cues) => {
           const { stage, lead, follows, enough } = cue;
           return (
-            (scene.began || !lead) &&
+            (scene.began || !lead || untitled) &&
             (!follows || follows.began !== undefined) &&
             (arrived(stage, stopped, enough) ||
               (stopped && waitedOn(cue, cues)))
           );
         });
+        if (ready.length && held(scene, now)) {
+          waits = true;
+          ready.length = 0;
+        } else if (ready.length && stopped) join(scene, now);
         // The two portraits part from one line, so they start together.
         const pair = ready.some(({ photo }) => photo?.matches(".portrait"));
         scene.cues = scene.cues.filter((cue) => {
           if (!ready.includes(cue) && !(pair && cue.photo)) return true;
-          playCue(scene, cue);
+          playCue(scene, cue, stopped);
           // The words that belong to it may be in view already.
           waits = true;
           return false;

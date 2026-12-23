@@ -1,4 +1,4 @@
-import { expected, reached } from "./scenes";
+import { expected, reached, type Arrival } from "./scenes";
 
 // The album hangs as one wall of uncropped photographs. A view of the wall
 // moves in on one of them, across to the next and back again.
@@ -486,7 +486,12 @@ export class Album {
       (event) => {
         this.seen?.disconnect();
         near();
-        this.arrive((event as CustomEvent<number>).detail);
+        const { delay, still } = (event as CustomEvent<Arrival>).detail;
+        if (!still) void this.arrive(delay);
+        else if (this.phase === "waiting") {
+          this.arrived();
+          this.rest();
+        }
       },
       { signal, once: true },
     );

@@ -91,8 +91,11 @@ try {
         content: ".hamburger { visibility: hidden !important }",
       });
 
-      await enter(page, 0.25);
-      await page.waitForTimeout(1200);
+      // It waits while the guest is on the way.
+      for (let j = 0; j < 8; j++) {
+        await enter(page, 0.2 + j / 100);
+        await page.waitForTimeout(150);
+      }
       assert.equal(await canvas(page).count(), 0, name + " waits");
       assert.equal((await picture(page))[0], "0", name + " waits unseen");
 
@@ -152,6 +155,33 @@ try {
       assert.equal(await canvas(page).count(), 0, name + " plays once");
       assert.deepEqual(await picture(page), ["1", true]);
       await page.close();
+    }),
+  );
+
+  // A guest who stops half way up to it gets the heart as it opens, because the
+  // lines would be off the screen. At its very edge the photograph fades in.
+  await Promise.all(
+    sizes.map(async (viewport) => {
+      const page = await open({ viewport });
+      await enter(page, 0.35);
+      await canvas(page).waitFor({ state: "attached", timeout: 3000 });
+      const from = await canvas(page).evaluate(
+        (el) => el.getAnimations()[0].effect.getTiming().delay,
+      );
+      assert.ok(from < -1400, `${viewport.width} opens at once: ${from}`);
+      await gone(page);
+      assert.deepEqual(await picture(page), ["1", true]);
+      await page.close();
+
+      const edge = await open({ viewport });
+      await enter(edge, 0.15);
+      await edge.waitForFunction(
+        () =>
+          getComputedStyle(document.querySelector(".story-photo > img"))
+            .opacity === "1",
+      );
+      assert.equal(await canvas(edge).count(), 0, viewport.width + " fades");
+      await edge.close();
     }),
   );
 

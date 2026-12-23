@@ -8,11 +8,13 @@ import { afterwards } from "./text-motion";
 export const heartTime = 3500;
 // The picture nearly fills its place, and the words can come out beside it.
 export const heartOpen = 2420;
+// The heart starts to grow. Until then the edges of its place are empty.
+export const heartGrows = 1850;
 // When each part of the movement starts and ends.
 const drawn = [0, 1400],
   gathered = [1000, 1800],
   filled = [950, 1950],
-  grown = [1850, heartTime],
+  grown = [heartGrows, heartTime],
   settled = [950, heartTime];
 
 // The longest that the finished lines wait for a slow connection.

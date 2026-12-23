@@ -34,6 +34,8 @@ Checked on 22 December 2026 against a production build with Chrome. `tests/first
 
 `tests/text.mjs` covers the text motion at 1440×900, 820×1180 and 390×844: every title opening wholly on the screen, all words resting where they stand with reduced motion, the guest's name in the title, a race to the end of the page, a button or a theme change part way, and an animation that never runs.
 
+`tests/stops.mjs` scrolls down the whole page at 1440×900, 820×1180 and 390×844, stops at every tenth of a screen, and checks that nothing on the screen stays hidden.
+
 `tests/stamp.mjs` covers the closing stamp at 1440×900, 820×1180 and 390×844: a still moment first, the fall, the strike and the press, the same artwork and picture at rest as with reduced motion, the ring gathering speed without a jump, striking once, a turned phone, a new theme, a link or reduced motion part way, and the thud only while the music plays. Not tried on a real phone or in Safari.
 
 `tests/first.mjs` also changes the visible height as a phone's address bar does, on five phone sizes, and checks that nothing on the page moves. Give sections `svh` heights rather than `dvh`, and avoid height queries that a phone can cross while scrolling.

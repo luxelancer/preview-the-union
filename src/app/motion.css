@@ -91,14 +91,15 @@
     --travel: cubic-bezier(0.66, 0, 0.16, 1);
   }
   .first-edition #venue .scene.entered {
-    animation: strip-open 1.6s var(--travel) 1.25s backwards;
+    animation: strip-open 1.6s var(--travel) calc(1.25s + var(--after, 0s))
+      backwards;
   }
   .first-edition #venue .scene.entered .strip {
-    animation: strip-run 1.6s var(--travel) backwards;
+    animation: strip-run 1.6s var(--travel) var(--after, 0s) backwards;
   }
   .first-edition #venue .scene.entered .photo {
     transform-origin: 50% 47%;
-    animation: strip-settle 2.85s var(--travel) backwards;
+    animation: strip-settle 2.85s var(--travel) var(--after, 0s) backwards;
   }
 
   @media (min-width: 901px) {

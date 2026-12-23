@@ -253,7 +253,7 @@ export function slideOut(
   return movements;
 }
 
-export function fadeIn(part: HTMLElement, delay: number) {
+export function fadeIn(part: Element, delay: number) {
   return part.animate(
     { opacity: [0, 1] },
     {
