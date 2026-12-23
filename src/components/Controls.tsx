@@ -4,8 +4,8 @@ import { invitation as i } from "@/config/demo";
 import { Icon } from "./shared";
 import { RecordPlate } from "./RecordPlate";
 import { ThemePicker } from "./ThemePicker";
-import { nameAt } from "@/lib/menu-names";
-import { closeMenu, openMenu } from "./reveal";
+import { crossing, heart, mark } from "@/lib/heart";
+import { closeMenu, nameAt, openMenu } from "./reveal";
 import { envelopeOpened } from "./Envelope";
 import { allowThud } from "@/lib/thud";
 
@@ -170,6 +170,27 @@ function followPage(button: HTMLButtonElement) {
   };
 }
 
+// The heart on the menu button, and the cross that its two halves become.
+const symbol = [heart(mark.x, mark.y, mark.size)];
+const cross = crossing(1);
+function Heart({ paths }: { paths: string[] }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {paths.map((d, i) => (
+        <path key={i} d={d} />
+      ))}
+    </svg>
+  );
+}
+
 export function Controls({
   l,
   switchLanguage,
@@ -188,22 +209,19 @@ export function Controls({
   useEffect(() => followPage(button.current!), []);
   const en = l === "en";
   const close = en ? "Close" : "మూసివేయండి";
-  const dismiss = () => closeMenu(nav.current!);
+  const dismiss = () => closeMenu(nav.current!, button.current!);
   const list = (
     <nav>
-      <button className="dismiss" onClick={dismiss} aria-label={close}>
-        <Icon name="close" />
-      </button>
       {menu.map(([id, label]) => (
         <a
           key={id}
           href={"#" + id}
           onClick={async (event) => {
-            // Let the circle close, then follow the link.
+            // Let the menu close, then follow the link.
             if (!nav.current?.open || event.ctrlKey || event.metaKey) return;
             event.preventDefault();
             const link = event.currentTarget;
-            await closeMenu(nav.current, link);
+            await closeMenu(nav.current, button.current!, link);
             if (!nav.current?.open) link.click();
           }}
         >
@@ -250,7 +268,7 @@ export function Controls({
               openMenu(nav.current!, event.currentTarget);
             }}
           >
-            <Icon name="menu" />
+            <Heart paths={symbol} />
           </button>
         </div>
       </header>
@@ -269,6 +287,12 @@ export function Controls({
           dismiss();
         }}
       >
+        <button className="dismiss" onClick={dismiss} aria-label={close}>
+          <Heart paths={cross} />
+        </button>
+        <svg className="drawer-wave" aria-hidden="true">
+          <path />
+        </svg>
         <div className="drawer-sheet paper">{list}</div>
       </dialog>
     </>

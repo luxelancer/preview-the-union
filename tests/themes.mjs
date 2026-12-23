@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 });
 const themes = ["olive", "burgundy", "sand", "midnight"];
 const own = {
-  olive: [],
+  olive: ["satin"],
   burgundy: ["emboss", "satin", "velvet"],
   sand: ["linen", "stone"],
   midnight: ["satin"],

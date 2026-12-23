@@ -242,7 +242,7 @@ header > * {
   position: fixed;
   top: var(--top);
   right: calc(var(--side) - 8px);
-  /* Controls.tsx darkens the lines over paper. */
+  /* Controls.tsx darkens the heart over paper. */
   color: #fffdf6;
   transition:
     color 0.35s ease,
@@ -264,9 +264,12 @@ header > * {
 .utilities {
   padding-right: 52px;
 }
+:is(.hamburger, .dismiss) svg {
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+}
 .hamburger svg {
-  width: 28px;
-  height: 28px;
   filter: drop-shadow(0 1px 3px #0009);
   transition: filter 0.35s ease;
 }
@@ -451,8 +454,9 @@ html:lang(te) .headline .label {
   .hamburger {
     right: calc(var(--side) - 9px);
   }
-  .hamburger svg {
-    width: 24px;
+  :is(.hamburger, .dismiss) svg {
+    width: 27px;
+    height: 27px;
   }
   .photo {
     object-position: var(--mobile, 50% 50%);

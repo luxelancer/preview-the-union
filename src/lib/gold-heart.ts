@@ -5,17 +5,17 @@
 import type { Face } from "@/config/types";
 import { afterwards } from "./text-motion";
 
-export const heartTime = 4500;
+export const heartTime = 3500;
 // The picture nearly fills its place, and the words can come out beside it.
-export const heartOpen = 3350;
+export const heartOpen = 2420;
 // When each part of the movement starts and ends.
-const drawn = [0, 2100],
-  gathered = [1650, 2650],
-  filled = [1800, 2900],
-  grown = [2750, heartTime],
-  settled = [1800, heartTime];
+const drawn = [0, 1400],
+  gathered = [1000, 1800],
+  filled = [950, 1950],
+  grown = [1850, heartTime],
+  settled = [950, heartTime];
 
-// The longest that a slow connection holds the lines back.
+// The longest that the finished lines wait for a slow connection.
 const patience = 2500;
 // The melt from the canvas to the photograph.
 const melt = 350;
@@ -42,7 +42,8 @@ function curve(x1: number, y1: number, x2: number, y2: number) {
     return along(y1, y2, low);
   };
 }
-const pen = curve(0.4, 0.05, 0.25, 1),
+// The lines come in from outside the picture, already moving.
+const pen = curve(0.3, 0.35, 0.3, 1),
   glide = curve(0.5, 0, 0.2, 1);
 
 /* The heart, one unit from its middle to its sides. `side` is 1 for the half on
@@ -231,31 +232,45 @@ export function drawHeart(
   // with the words.
   const clock = canvas.animate(null, timing);
   const movements = [clock, photo.animate({ opacity: [0, 0] }, timing)];
+  // The lines need no picture. Without it they stop just before it would open.
+  let ready = photo.complete,
+    held = false;
   let frame = 0;
   function draw() {
+    if (
+      !ready &&
+      !held &&
+      clock.playState === "running" &&
+      Number(clock.currentTime) >= delay + filled[0]
+    ) {
+      held = true;
+      movements.forEach((movement) => movement.pause());
+    }
     pose(clock.effect?.getComputedTiming().progress ?? 1);
     frame = requestAnimationFrame(draw);
   }
   draw();
 
   const loaded = photo.complete;
-  if (!loaded) {
-    photo.loading = "eager";
-    movements.forEach((movement) => movement.pause());
+  photo.loading = "eager";
+  // Unpacked ahead of time, it does not hold up the frame that first shows it.
+  const unpacked = photo.decode().then(
+    () => true,
+    () => false,
+  );
+  if (!loaded)
     void Promise.race([
-      photo.decode().then(
-        () => true,
-        () => false,
+      unpacked,
+      new Promise<boolean>((done) =>
+        setTimeout(done, delay + filled[0] + patience, false),
       ),
-      new Promise<boolean>((done) => setTimeout(done, patience, false)),
-    ]).then((ready) => {
+    ]).then((shows) => {
+      ready = true;
       for (const movement of movements)
-        if (movement.playState === "paused")
-          // Without a picture, the section simply shows what it has.
-          if (ready) movement.play();
-          else movement.finish();
+        // Without a picture, the section simply shows what it has.
+        if (!shows) movement.finish();
+        else if (movement.playState === "paused") movement.play();
     });
-  }
   afterwards(movements, delay + heartTime + (loaded ? 0 : patience), () => {
     cancelAnimationFrame(frame);
     const gone = () => {

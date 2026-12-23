@@ -437,16 +437,13 @@ html:lang(te) .jasmine-pair em {
   animation-duration: 0.7s;
   animation-timing-function: ease-in-out;
 }
-/* The menu opens as a circle. The dialog behind the paper is its gold rim;
-   reveal.ts moves both. */
 .first-edition dialog.drawer {
   height: 100%;
   max-height: none;
   overflow: hidden;
-  background: var(--sheet);
 }
 .drawer-sheet {
-  height: 100%;
+  background: var(--sheet);
   overflow: hidden auto;
   scrollbar-width: none;
 }
@@ -457,10 +454,6 @@ html:lang(te) .jasmine-pair em {
   isolation: isolate;
   padding-block: 106px 88px;
   min-height: 100%;
-}
-.first-edition .drawer .dismiss {
-  top: var(--y);
-  right: var(--x);
 }
 .first-edition :is(#story summary, .celebration-map, #wedding .btn) {
   min-height: 50px;
@@ -670,117 +663,248 @@ html:lang(te) .jasmine-pair em {
 .first-edition #wedding .count div {
   border: 0;
 }
+/* A flip clock: each card is split across the middle, hangs from two pins and
+   has the cards still to come packed behind it. */
 .first-edition #wedding .press-card {
+  --pack: max(1px, var(--card-width) * 0.011);
+  --face:
+    linear-gradient(transparent 36%, var(--card-shade) 50%, transparent 50%),
+    linear-gradient(transparent 50%, var(--card-shade) 50%, transparent 56%),
+    var(--card);
   position: relative;
   width: var(--card-width);
   height: var(--card-height);
   margin: auto;
   border-radius: var(--card-radius);
   color: var(--card-text);
-  background: var(--card);
-  font-size: calc(var(--card-width) * 0.61);
+  background: var(--face);
+  font-size: calc(var(--card-width) * 0.64);
   line-height: var(--card-height);
   letter-spacing: -0.045em;
+  /* Takes back the space after the last figure, to centre the number. */
+  text-indent: -0.045em;
   text-shadow: var(--card-press);
-  box-shadow: var(--card-edge);
+  box-shadow:
+    var(--card-rim),
+    0 var(--pack) var(--card-gap),
+    0 calc(var(--pack) * 2) var(--card-pack),
+    0 calc(var(--pack) * 3) var(--card-gap),
+    0 calc(var(--pack) * 4) var(--card-pack),
+    0 calc(var(--pack) * 5) var(--card-gap),
+    var(--card-cast);
 }
 .first-edition #wedding .press-card[data-length="3"] {
-  font-size: calc(var(--card-width) * 0.43);
+  font-size: calc(var(--card-width) * 0.45);
 }
-/* The crease lies over the turning halves and stops inside the card's edges. */
+.first-edition #wedding .count small {
+  margin-top: calc(10px + var(--card-width) * 0.055);
+}
+/* The split and its two pins lie over the turning card and stop inside its
+   edges. */
 .press-card::after {
+  --pin: calc(var(--card-width) * 0.022) calc(var(--card-width) * 0.085);
   content: "";
   position: absolute;
-  inset: 50% 1px auto;
-  height: 1px;
-  background: var(--card-split);
-  box-shadow: 0 1px var(--card-split-light);
+  inset: 0 1px;
+  background:
+    linear-gradient(var(--card-split), var(--card-split)) 0 50% / var(--pin),
+    linear-gradient(var(--card-split), var(--card-split)) 100% 50% / var(--pin),
+    linear-gradient(var(--card-split), var(--card-split)) 50% / 100%
+      max(1px, var(--card-width) * 0.009),
+    linear-gradient(var(--card-split-light), var(--card-split-light)) 50%
+      calc(50% + max(1px, var(--card-width) * 0.009)) / 100% 1px;
+  background-repeat: no-repeat;
 }
 .press-turn {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .press-turn {
+    --fall: 620ms;
     display: block;
     position: absolute;
     inset: 0;
-    /* A half grows wider as it swings forward. Keep it within the card. */
+    /* A card grows wider as it swings forward. Keep it within its place. */
     overflow: hidden;
     border-radius: inherit;
     font-style: normal;
-    perspective: calc(var(--card-width) * 4);
-    animation: press-clear 560ms step-end forwards;
+    perspective: calc(var(--card-width) * 6);
+    animation: press-clear var(--fall) var(--wait, 0ms) step-end forwards;
   }
-  /* The halves overlap by a pixel. Otherwise a second line shows beside the
-     crease on screens where the middle falls between two pixels. */
+  /* When several numbers change together, each one sets off the next. */
+  .count div:nth-child(3) {
+    --wait: 70ms;
+  }
+  .count div:nth-child(2) {
+    --wait: 140ms;
+  }
+  .count div:nth-child(1) {
+    --wait: 210ms;
+  }
   .press-turn i {
     position: absolute;
-    inset: calc(50% - 1px) 0 0;
-    overflow: hidden;
-    border-bottom-left-radius: inherit;
-    border-bottom-right-radius: inherit;
+    inset: 0;
     font-style: normal;
-    transform-origin: 50% 1px;
-    /* Drawn alike, so that the halves of a number stay in line. */
-    will-change: transform;
   }
-  .press-turn i::before {
+  /* The halves overlap by a pixel. Otherwise a second line shows beside the
+     split on screens where the middle falls between two pixels. */
+  .press-turn :is(.press-upper, .press-front) {
+    bottom: calc(50% - 1px);
+    overflow: hidden;
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+  }
+  .press-turn :is(.press-lower, .press-back) {
+    top: calc(50% - 1px);
+    overflow: hidden;
+    border-radius: 0 0 var(--card-radius) var(--card-radius);
+  }
+  .press-turn [data-number]::before {
     content: attr(data-number);
     position: absolute;
-    inset: auto 0 0;
-    height: var(--card-height);
-    border-radius: var(--card-radius);
-    background: var(--card);
-    box-shadow: var(--card-edge);
-  }
-  .press-turn .press-front {
-    inset: 0 0 calc(50% - 1px);
-    border-radius: inherit;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    transform-origin: 50% calc(100% - 1px);
-    animation: press-fall 240ms cubic-bezier(0.44, 0, 0.8, 0.52) forwards;
-  }
-  .press-turn .press-front::before {
     inset: 0 0 auto;
+    height: var(--card-height);
+    background: var(--face);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-rim);
+  }
+  .press-turn :is(.press-lower, .press-back)::before {
+    inset: auto 0 0;
+  }
+  /* One card with a number on each side, turning in a single fall. */
+  .press-leaf {
+    transform-style: preserve-3d;
+    will-change: transform;
+    animation: press-fall var(--fall) var(--wait, 0ms) linear both;
+  }
+  .press-leaf i {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
   .press-turn .press-back {
-    animation: press-land 320ms 240ms both;
+    transform: rotateX(180deg);
+    /* It hangs behind the upper half until the card comes over. */
+    transform-origin: 50% 1px;
+  }
+  /* Light comes from above. The number behind the falling card is in its
+     shade, the face that tips forward darkens, the side that comes over is
+     lit as it levels, and its shadow runs ahead of it down the lower half. */
+  .press-upper,
+  .press-turn :is(.press-front, .press-back, .press-lower)::after {
+    background: var(--card-split);
+    opacity: 0;
+    animation: var(--fall) var(--wait, 0ms) linear both;
+  }
+  .press-turn [data-number]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .press-upper {
+    animation-name: press-uncover;
+  }
+  .press-turn .press-front::after {
+    animation-name: press-tip;
+  }
+  .press-turn .press-back::after {
+    background: #fff;
+    animation-name: press-catch;
+  }
+  .press-turn .press-lower::after {
+    background: linear-gradient(var(--card-split), transparent 130%);
+    animation-name: press-shadow;
   }
 }
-/* Each half fades while it stands on edge, where it would look like a line. */
+/* The angles of a card let go at the top: slow to start, fastest as it lands,
+   then two small bounces. */
 @keyframes press-fall {
-  55% {
-    opacity: 1;
+  0% {
+    transform: rotateX(0);
   }
-  90%,
-  to {
-    opacity: 0;
+  9.7% {
+    transform: rotateX(-13deg);
+  }
+  19.4% {
+    transform: rotateX(-27deg);
+  }
+  27.4% {
+    transform: rotateX(-41deg);
+  }
+  33.9% {
+    transform: rotateX(-56deg);
+  }
+  39.5% {
+    transform: rotateX(-73deg);
+  }
+  45.2% {
+    transform: rotateX(-92deg);
+  }
+  50% {
+    transform: rotateX(-111deg);
+  }
+  54.8% {
+    transform: rotateX(-133deg);
+  }
+  59.7% {
+    transform: rotateX(-156deg);
+  }
+  64.5% {
+    transform: rotateX(-180deg);
+  }
+  69.7% {
+    transform: rotateX(-172deg);
+  }
+  75% {
+    transform: rotateX(-169deg);
+  }
+  80.3% {
+    transform: rotateX(-172deg);
+  }
+  85.5% {
+    transform: rotateX(-180deg);
+  }
+  92.7% {
+    transform: rotateX(-177deg);
   }
   to {
-    transform: rotateX(-90deg);
-    filter: brightness(0.8);
+    transform: rotateX(-180deg);
   }
 }
-@keyframes press-land {
-  from {
-    transform: rotateX(90deg);
-    filter: brightness(0.84);
+@keyframes press-uncover {
+  0% {
+    opacity: 0.34;
+  }
+  58% {
     opacity: 0;
   }
-  8% {
-    opacity: 0;
-  }
-  34% {
-    opacity: 1;
-  }
-  68%,
+}
+@keyframes press-tip {
+  45.2%,
   to {
-    transform: rotateX(0);
-    filter: brightness(1);
+    opacity: 0.4;
   }
-  82% {
-    transform: rotateX(3deg);
+}
+@keyframes press-catch {
+  0%,
+  45% {
+    opacity: 0.16;
+  }
+  64.5% {
+    opacity: 0;
+  }
+}
+@keyframes press-shadow {
+  20% {
+    opacity: 0;
+  }
+  58%,
+  64.5% {
+    opacity: 0.5;
+  }
+  75% {
+    opacity: 0.2;
+  }
+  85.5% {
+    opacity: 0;
   }
 }
 @keyframes press-clear {

@@ -4,11 +4,33 @@ html:has(dialog[open]) {
 dialog::backdrop {
   background: rgb(var(--shade, 24 22 8) / 54.9%);
 }
+/* The menu's dialog covers the page and shades it. The menu itself is the sheet
+   on the right. reveal.ts moves its parts. */
 dialog.drawer {
-  margin-left: auto;
-  min-height: 100%;
-  width: min(92vw, 460px);
+  max-width: none;
+  width: 100%;
   text-align: left;
+  background: rgb(var(--shade, 24 22 8) / 54.9%);
+}
+dialog.drawer::backdrop {
+  background: none;
+}
+/* The close button stands in its place. */
+html:has(dialog.drawer[open]) .hamburger {
+  visibility: hidden;
+}
+.drawer-sheet,
+.drawer-wave {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(92vw, 460px);
+  height: 100%;
+  overflow: hidden;
+}
+.drawer-wave {
+  fill: var(--accent);
+  pointer-events: none;
 }
 .drawer nav {
   display: flex;
@@ -25,8 +47,8 @@ dialog.drawer {
 .drawer nav a span {
   display: block;
 }
-/* The line under a name, and the gold that runs along it from the side the rim
-   came from. menu-names.ts moves the names and the lines as the menu opens. */
+/* The line under a name, and the gold that runs along it from the side the
+   names came from. */
 .drawer nav a::before,
 .drawer nav a::after {
   content: "";
@@ -34,6 +56,7 @@ dialog.drawer {
   inset: auto 0 0;
   height: 1px;
   background: var(--hairline);
+  transform: scaleX(var(--line, 1));
   transform-origin: right;
 }
 .drawer nav a::before {
@@ -51,11 +74,12 @@ dialog.drawer {
 }
 .dismiss {
   position: absolute;
-  right: 20px;
-  top: max(20px, env(safe-area-inset-top));
+  right: var(--x);
+  top: var(--y);
   display: grid;
   place-items: center;
   z-index: 2;
+  transition: transform 0.18s;
 }
 @keyframes reveal {
   from {
@@ -73,7 +97,28 @@ dialog.drawer {
     transform: scale(1.075) translateY(3%);
   }
 }
+@keyframes heartbeat {
+  0%,
+  60%,
+  to {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.13);
+  }
+  32% {
+    transform: scale(0.98);
+  }
+  44% {
+    transform: scale(1.07);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .hamburger:hover svg {
+      animation: heartbeat 0.9s cubic-bezier(0.4, 0, 0.3, 1);
+    }
+  }
   .drawer nav a::before {
     transition: transform 0.45s var(--silk);
   }

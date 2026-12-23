@@ -17,7 +17,7 @@ export const themes: Record<Theme, Look> = {
     name: { en: "Olive & Ivory", te: "ఆలివ్ & ఐవరీ" },
     swatch: ["#393d31", "#faf2e4"],
     bar: "#f5f3ee",
-    materials: ["wax-olive"],
+    materials: ["wax-olive", "satin"],
   },
   burgundy: {
     name: { en: "Burgundy & Champagne", te: "బర్గండీ & షాంపేన్" },

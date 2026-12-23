@@ -395,8 +395,22 @@ try {
       "flower edge",
     );
   }
-  // The menu grows from its button, shrinks back, then follows the link.
-  const menu = moving.locator("dialog.drawer");
+  // The menu opens out of the heart, closes back into it, then follows the link.
+  const menu = moving.locator("dialog.drawer"),
+    sheet = menu.locator(".drawer-sheet");
+  const rested = () =>
+    moving.waitForFunction(
+      () => {
+        const menu = document.querySelector("dialog.drawer[open]");
+        return (
+          menu &&
+          !menu.querySelector(".drawer-sheet").style.clipPath &&
+          !menu.querySelector(".drawer-wave path").getAttribute("d")
+        );
+      },
+      null,
+      { timeout: 3000 },
+    );
   const middle = (selector) =>
     moving.locator(selector).evaluate((el) => {
       const box = el.getBoundingClientRect();
@@ -413,18 +427,25 @@ try {
     });
     const button = await middle(".hamburger");
     await moving.click(".hamburger");
-    await moving.waitForTimeout(250);
+    await moving.waitForTimeout(350);
     assert.match(
-      await menu.evaluate((el) => getComputedStyle(el).clipPath),
-      /^circle/,
+      await sheet.evaluate((el) => getComputedStyle(el).clipPath),
+      /^path/,
+    );
+    // The heart around the paper is in the theme's own colour.
+    assert.ok(
+      await menu.locator(".drawer-wave path").evaluate((el) => {
+        const paint = document.createElement("i");
+        paint.style.color = "var(--accent)";
+        el.closest("dialog").append(paint);
+        const accent = getComputedStyle(paint).color;
+        paint.remove();
+        return el.getAttribute("d") && getComputedStyle(el).fill === accent;
+      }),
     );
     const cross = await middle(".drawer .dismiss");
     assert.ok(Math.hypot(cross[0] - button[0], cross[1] - button[1]) < 2);
-    await moving.waitForTimeout(900);
-    assert.equal(
-      await menu.evaluate((el) => getComputedStyle(el).clipPath),
-      "none",
-    );
+    await rested();
     // Escape, the cross and the page behind all close it. The first also
     // interrupts an opening that is still running.
     await moving.keyboard.press("Escape");
@@ -435,7 +456,7 @@ try {
     await moving.keyboard.press("Escape");
     await menu.waitFor({ state: "hidden", timeout: 2000 });
     await moving.click(".hamburger");
-    await moving.waitForTimeout(900);
+    await rested();
     await moving.mouse.click(8, height / 2);
     await menu.waitFor({ state: "hidden", timeout: 2000 });
     await moving.click(".hamburger");
@@ -448,12 +469,7 @@ try {
     );
     // The names come to rest in their own places.
     await moving.click(".hamburger");
-    await moving.waitForFunction(
-      () =>
-        !document
-          .getAnimations()
-          .some((move) => move.effect.target.closest("dialog.drawer")),
-    );
+    await rested();
     assert.ok(
       await menu.locator("nav a span").evaluateAll((all) =>
         all.every((name) => {
@@ -464,7 +480,7 @@ try {
     );
     await moving.keyboard.press("Escape");
     await menu.waitFor({ state: "hidden", timeout: 2000 });
-    // A name can be tapped as soon as it shows, while the circle still grows.
+    // A name can be tapped as soon as it shows, while the paper still grows.
     await moving.click(".hamburger");
     // On a short screen the list is still where the last tap left it.
     await menu.locator(".drawer-sheet").evaluate((el) => el.scrollTo(0, 0));

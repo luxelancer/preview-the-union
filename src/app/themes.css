@@ -62,11 +62,13 @@
   --wax: url("/images/wax-olive.webp");
 
   /* The wedding date. */
-  --date: #393d31;
-  --date-blend: normal;
-  --date-leaves: url("/images/paper.webp") center/cover;
+  --date:
+    radial-gradient(ellipse 80% 60% at 50% 32%, #9a9a5240, transparent 70%),
+    radial-gradient(ellipse at 50% 45%, transparent 45%, #0d1003b3),
+    url("/images/satin.webp") center/cover, #3a4020;
+  --date-blend: normal, normal, soft-light, normal;
   --date-text: #fffaf1;
-  --date-label: #fffaf1;
+  --date-label: #ead3a9;
   --date-accent: #f1dfbd;
   --metal: #ead3a9;
   --metal-lit: #debe86;
@@ -74,12 +76,16 @@
   --metal-text: #302e20;
   --metal-edge: inset 0 0 0 1px #f5e2bf, 0 3px 8px #15140638;
   --card: linear-gradient(#fffaf0, #eee6d7 50%, #fffaf0 50%, #f5eedf);
-  --card-text: #36392e;
+  --card-text: #30351d;
   --card-press: 0 1px #fff;
-  --card-edge:
-    0 1px 0 #cfc5af, 0 3px 0 #afa58f, 0 5px 6px #171a1466, 0 12px 18px #12140c38;
-  --card-split: #372c2080;
-  --card-split-light: #fff8;
+  /* The rim of a card, the cards packed behind it, and what they cast. */
+  --card-rim: inset 0 1px #fff;
+  --card-pack: #efe6d3;
+  --card-gap: #8d8265;
+  --card-cast: 0 14px 22px #0a0d0366;
+  --card-split: #2b25148c;
+  --card-split-light: #fffc;
+  --card-shade: #4a3f2438;
 
   /* The letter in “Our story”. */
   --letter: linear-gradient(145deg, #e5d9c5, #d5c1a3);
@@ -147,7 +153,6 @@
     radial-gradient(ellipse at 50% 45%, transparent 45%, #14000699),
     url("/images/velvet.webp") 0 0/420px, #560f20;
   --date-blend: normal, normal, soft-light, normal;
-  --date-leaves: none;
   --date-text: #fbeed8;
   --date-label: #ecd2a4;
   --date-accent: #ecd2a4;
@@ -159,10 +164,13 @@
   --card: linear-gradient(#74202f, #53101e 50%, #6a1a2a 50%, #460b18);
   --card-text: #f5dfb6;
   --card-press: none;
-  --card-edge:
-    inset 0 0 0 1px #dcb77c99, inset 0 1px 1px #ffd9c44d, 0 10px 22px #14000699;
-  --card-split: #1c0208cc;
-  --card-split-light: #d2788040;
+  --card-rim: inset 0 0 0 1px #dcb77c99, inset 0 1px 1px #ffd9c44d;
+  --card-pack: #6d1c2c;
+  --card-gap: #24030b;
+  --card-cast: 0 14px 24px #14000699;
+  --card-split: #150106;
+  --card-split-light: #d2788059;
+  --card-shade: #14000673;
 
   --letter: linear-gradient(145deg, #6d1a2b, #4f0e1d);
   --letter-pocket: linear-gradient(90deg, #6d1a2b, #560f1f 50%, #6d1a2b);
@@ -228,7 +236,6 @@
     linear-gradient(155deg, transparent 45%, #4a3a282b),
     url("/images/stone.webp") 0 0/480px, #cfc3b0;
   --date-blend: normal, normal, soft-light, normal;
-  --date-leaves: none;
   --date-text: #1f1b17;
   --date-label: #443a30;
   --date-accent: #443a30;
@@ -239,9 +246,13 @@
   --card: linear-gradient(#35302b, #1e1b18 50%, #2c2824 50%, #171412);
   --card-text: #f1e8da;
   --card-press: none;
-  --card-edge: inset 0 1px #ffffff2b, 0 1px 1px #0005, 0 12px 22px #3a2c1c59;
-  --card-split: #000c;
-  --card-split-light: #ffffff21;
+  --card-rim: inset 0 1px #ffffff2b;
+  --card-pack: #3b3530;
+  --card-gap: #0b0908;
+  --card-cast: 0 14px 24px #3a2c1c66;
+  --card-split: #000;
+  --card-split-light: #ffffff30;
+  --card-shade: #0007;
 
   --letter: linear-gradient(145deg, #d9cdbc, #c4b6a2);
   --letter-pocket: linear-gradient(90deg, #ded3c3, #cabda9 50%, #e3d9ca);
@@ -308,7 +319,6 @@
     radial-gradient(ellipse at 50% 45%, transparent 45%, #02050fb3),
     url("/images/satin.webp") center/cover, #131f3b;
   --date-blend: normal, normal, soft-light, normal;
-  --date-leaves: none;
   --date-text: #f5f2ee;
   --date-label: #d9bd8a;
   --date-accent: #d9d5d2;
@@ -321,10 +331,13 @@
     linear-gradient(#fbfaf8, #dfdfe4 50%, #f8f6f4 50%, #e8e7ea);
   --card-text: #17223f;
   --card-press: 0 1px #fff;
-  --card-edge:
-    inset 0 0 0 1px #ffffffb0, 0 0 0 1px #b8945c66, 0 10px 24px #02050fa6;
-  --card-split: #24304f8c;
+  --card-rim: inset 0 0 0 1px #ffffffb0, 0 0 0 1px #b8945c66;
+  --card-pack: #e4e3e8;
+  --card-gap: #7d8297;
+  --card-cast: 0 14px 24px #02050fa6;
+  --card-split: #17213d8c;
   --card-split-light: #fff;
+  --card-shade: #1d294730;
 
   --letter: linear-gradient(145deg, #24345b, #14203d);
   --letter-pocket: linear-gradient(90deg, #22325a, #182545 50%, #263761);

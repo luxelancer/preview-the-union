@@ -96,22 +96,24 @@ try {
       assert.equal(await canvas(page).count(), 0, name + " waits");
       assert.equal((await picture(page))[0], "0", name + " waits unseen");
 
+      // It starts while the last of its place is still coming up.
+      await enter(page, 0.7);
+      await canvas(page).waitFor({ state: "attached", timeout: 600 });
       await enter(page, 1);
-      await canvas(page).waitFor({ state: "attached" });
       assert.equal(await canvas(page).getAttribute("aria-hidden"), "true");
 
       // First only the lines, then a heart with the picture, then all of it.
-      const lines = await hold(page, 1600);
+      const lines = await hold(page, 850);
       assert.equal(lines.middle, 0, name + " starts with the lines");
       assert.ok(lines.drawn > 0.001 && lines.drawn < 0.05, name + " lines");
-      const heart = await hold(page, 2740);
+      const heart = await hold(page, 1840);
       assert.equal(heart.middle, 255, name + " fills the heart");
       assert.ok(
         heart.corners.every((value) => value === 0),
         name + " keeps to the heart",
       );
       assert.ok(!heart.covers);
-      const full = await hold(page, 4000);
+      const full = await hold(page, 3100);
       assert.ok(
         full.corners.every((value) => value === 255) && full.drawn === 1,
         name + " covers the picture",
@@ -119,7 +121,7 @@ try {
       assert.ok(full.covers);
 
       // The last drawing is the photograph itself.
-      await hold(page, 4499);
+      await hold(page, 3499);
       const photo = page.locator(".story-photo");
       const last = await photo.screenshot();
       await page.evaluate(() =>
@@ -153,10 +155,11 @@ try {
     }),
   );
 
-  // A slow connection holds the lines back until there is something to show.
+  // On a slow connection the lines set out at once, and the heart waits for
+  // something to show.
   const slow = await browser.newPage({ viewport: sizes[2] });
   await slow.route(/story\.webp/, async (route) => {
-    await new Promise((done) => setTimeout(done, 1500));
+    await new Promise((done) => setTimeout(done, 3000));
     await route.continue();
   });
   await slow.goto(url + "/?cover=0", { waitUntil: "domcontentloaded" });
@@ -164,11 +167,20 @@ try {
     .locator("#story")
     .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
   await canvas(slow).waitFor({ state: "attached" });
-  const early = await slow.evaluate(() => [
-    document.querySelector(".story-photo > img").complete,
-    document.querySelector(".gold-heart").getAnimations()[0].playState,
-  ]);
-  if (!early[0]) assert.equal(early[1], "paused");
+  await slow.waitForFunction(
+    () => document.querySelector(".gold-heart").getAnimations()[0].currentTime,
+  );
+  const waits = await slow.evaluate(async () => {
+    const [clock] = document.querySelector(".gold-heart").getAnimations();
+    const photo = document.querySelector(".story-photo > img");
+    let last = 0;
+    while (!photo.complete) {
+      last = clock.currentTime;
+      await new Promise(requestAnimationFrame);
+    }
+    return last;
+  });
+  assert.ok(waits > 0 && waits < 1100, `held at ${waits}`);
   await gone(slow);
   assert.deepEqual(await picture(slow), ["1", true]);
   await slow.close();

@@ -1,91 +1,250 @@
-import { followRim, type Circle } from "@/lib/menu-names";
-import { gold } from "@/lib/theme";
+import { covering, crossing, heart, inHeart, mark } from "@/lib/heart";
 
-// Opens the menu as a circle growing from its button, with a gold rim on the
-// edge that leads the names in, and closes it by playing the same movement
-// backwards.
-const curve: Circle["curve"] = [0.62, 0.04, 0.28, 1];
-const ease = `cubic-bezier(${curve})`;
-const time = 800;
-const rim = 4;
-const running = new WeakMap<HTMLDialogElement, Animation[]>();
+/* The menu opens out of the heart on its button. The heart beats once and sends
+   out a heart in the theme's colour, and the paper of the menu opens inside it.
+   Everything is drawn from one number, the time, so the movement can turn back
+   at any moment, and closing is the same movement backwards. */
+const beat = [0, 330],
+  colour = [110, 960],
+  // The paper follows the colour by this much, which leaves an even band.
+  after = 70,
+  // The colour and the paper travel from the button to the middle together.
+  travel = [110, 860],
+  straighten = [330, 860],
+  arrive = 420;
+// Closing is a little quicker.
+const back = 1.2;
 
-const tint = (backgroundColor?: string) =>
-  backgroundColor ? { backgroundColor } : {};
-function build(dialog: HTMLDialogElement, chosen?: Element) {
-  const sheet = dialog.querySelector<HTMLElement>(".drawer-sheet")!,
-    button = dialog.querySelector(".dismiss")!.getBoundingClientRect(),
-    box = dialog.getBoundingClientRect();
-  const x = button.left + button.width / 2 - box.left,
-    y = button.top + button.height / 2 - box.top;
-  const radius =
-    Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y)) + 2;
-  const circle = (r: number) => `circle(${r}px at ${x}px ${y}px)`;
-  const grow = (element: Element, extra: number, color?: string) =>
-    element.animate(
-      [
-        { clipPath: circle(extra), easing: ease, ...tint(color) },
-        { clipPath: circle(radius + extra), ...tint(color) },
-      ],
-      { duration: time, fill: "both" },
-    );
-  return [
-    grow(sheet, 0),
-    // The dialog turns gold while it moves, and shows only beyond the paper.
-    grow(dialog, rim, gold()),
-    dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: time,
-      easing: "ease-out",
-      fill: "both",
-      pseudoElement: "::backdrop",
-    }),
-    ...followRim(dialog, { x, y, radius, time, curve }, chosen),
-  ];
+const between = (low: number, value: number, high: number) =>
+  Math.max(low, Math.min(high, value));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const part = (time: number, [from, to]: number[]) =>
+  between(0, (time - from) / (to - from), 1);
+
+// The same curves that a stylesheet names with cubic-bezier.
+function curve(x1: number, y1: number, x2: number, y2: number) {
+  const along = (a: number, b: number, u: number) =>
+    3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+  return (x: number) => {
+    if (x <= 0 || x >= 1) return between(0, x, 1);
+    let low = 0,
+      high = 1;
+    for (let i = 0; i < 16; i++) {
+      const middle = (low + high) / 2;
+      if (along(x1, x2, middle) < x) low = middle;
+      else high = middle;
+    }
+    return along(y1, y2, low);
+  };
 }
+const glide = curve(0.5, 0, 0.18, 1),
+  even = curve(0.45, 0, 0.35, 1),
+  settle = curve(0.2, 0.76, 0.22, 1);
+
+type Film = { time: number; pose: (time: number) => void };
+
+function film(
+  dialog: HTMLDialogElement,
+  button: HTMLElement,
+  chosen?: Element,
+): Film {
+  const sheet = dialog.querySelector<HTMLElement>(".drawer-sheet")!,
+    wave = dialog.querySelector<SVGPathElement>(".drawer-wave path")!,
+    dismiss = dialog.querySelector<HTMLElement>(".dismiss")!,
+    icon = dismiss.querySelector("svg")!,
+    bars = dismiss.querySelectorAll("path");
+  const box = sheet.getBoundingClientRect(),
+    symbol = button.querySelector("svg")!,
+    place = symbol.getBoundingClientRect(),
+    look = getComputedStyle(button),
+    shadow = getComputedStyle(symbol).filter;
+
+  // Measured from the corner of the sheet, as are the shapes below.
+  const unit = Math.min(place.width, place.height) / 24;
+  const home = {
+    x: place.left + place.width / 2 + (mark.x - 12) * unit - box.left,
+    y: place.top + place.height / 2 + (mark.y - 12) * unit - box.top,
+    size: mark.size * unit,
+  };
+  const middle = { x: box.width / 2, y: box.height * 0.46 };
+  const full = covering(middle.x, middle.y, box.width, box.height) * 1.06;
+  // Each moment enlarges it by the same share, which looks even.
+  const at = (time: number, late: number, start: number) => {
+    const way = even(part(time, travel)),
+      growth = glide(part(time - late, colour));
+    return {
+      x: mix(home.x, middle.x, way),
+      y: mix(home.y, middle.y, way),
+      size: start * (full / start) ** growth,
+    };
+  };
+  const colourAt = (time: number) => at(time, 0, home.size * 0.96),
+    paperAt = (time: number) => at(time, after, home.size * 0.6);
+
+  // From when on a heart lies under all of these points.
+  const covered = (points: number[][], shape = paperAt) => {
+    for (let time = colour[1] + after; time > 0; time -= 16) {
+      const { x, y, size } = shape(time);
+      if (!points.every(([u, v]) => inHeart((u - x) / size, (v - y) / size)))
+        return time;
+    }
+    return 0;
+  };
+  const icons = [-7, 7].flatMap((u) =>
+    [-7, 7].map((v) => [home.x + u, home.y + v]),
+  );
+  const onColour = covered(icons, colourAt),
+    onPaper = covered(icons);
+  const words = document.createRange();
+  const names = [...dialog.querySelectorAll<HTMLElement>("nav a")].map(
+    (link) => {
+      const name = link.firstElementChild as HTMLElement;
+      words.selectNodeContents(name);
+      const { left, right, top, bottom } = words.getBoundingClientRect();
+      // Names below the edge of a short screen arrive with the last visible one.
+      const y = Math.min((top + bottom) / 2 - box.top, box.height - 4);
+      const start = covered(
+        [left, (left + right) / 2, right].map((x) => [x - box.left, y]),
+      );
+      return { link, name, start: start - 40 };
+    },
+  );
+
+  return {
+    time: Math.max(
+      colour[1] + after,
+      ...names.map(({ start }) => start + arrive),
+    ),
+    pose(time) {
+      const outer = colourAt(time),
+        inner = paperAt(time);
+      wave.setAttribute("d", heart(outer.x, outer.y, outer.size));
+      wave.style.opacity = String(part(time, [60, 150]));
+      sheet.style.clipPath = `path("${heart(inner.x, inner.y, inner.size)}")`;
+      sheet.style.opacity = String(part(time, [170, 290]));
+      dialog.style.backgroundColor = `rgb(var(--shade, 24 22 8) / ${(54.9 * even(part(time, [120, 900]))).toFixed(1)}%)`;
+
+      // It draws in, and swells as the heart leaves it.
+      const pulse = part(time, beat) * beat[1];
+      icon.style.scale = String(
+        1 -
+          0.16 * Math.sin(Math.PI * part(pulse, [0, 130])) +
+          0.2 * Math.sin(Math.PI * part(pulse, [110, 330])),
+      );
+      crossing(even(part(time, straighten))).forEach((d, i) =>
+        bars[i].setAttribute("d", d),
+      );
+      // It stays clear over the page, then the colour, then the paper.
+      dismiss.style.color =
+        time < onColour ? look.color : time < onPaper ? "#fffdf6" : "";
+      icon.style.filter = time < onColour ? shadow : "";
+
+      for (const { link, name, start } of names) {
+        // The name a guest has chosen keeps its place while the others leave.
+        if (link === chosen) continue;
+        const progress = settle(part(time, [start, start + arrive]));
+        name.style.opacity = String(part(time, [start, start + arrive * 0.45]));
+        name.style.transform = `translateX(${(26 * (1 - progress)).toFixed(2)}px)`;
+        link.style.setProperty("--line", progress.toFixed(4));
+      }
+    },
+  };
+}
+
+// Leaves the menu as the stylesheet has it.
+function clear(dialog: HTMLDialogElement) {
+  dialog.style.backgroundColor = "";
+  dialog.querySelector(".drawer-wave path")!.removeAttribute("d");
+  const moved = [
+    "clip-path",
+    "opacity",
+    "transform",
+    "scale",
+    "color",
+    "filter",
+    "--line",
+  ];
+  for (const part of dialog.querySelectorAll<HTMLElement | SVGElement>(
+    ".drawer-sheet, .dismiss, .dismiss svg, nav a, nav a span",
+  ))
+    for (const name of moved) part.style.removeProperty(name);
+}
+
+type Run = { film: Film; time: number; frame: number; stop?: () => void };
+const running = new WeakMap<HTMLDialogElement, Run>();
 
 // Resolves to false if another movement took over before this one ended.
-async function run(
-  dialog: HTMLDialogElement,
-  forwards: boolean,
-  chosen?: Element,
-) {
-  const moves = running.get(dialog) ?? build(dialog, chosen);
-  const fresh = !running.has(dialog);
-  running.set(dialog, moves);
-  for (const move of moves) {
-    // The names take a little longer to settle than the circle does to open,
-    // but all of them leave together.
-    const length = Number(move.effect!.getComputedTiming().endTime);
-    if (fresh) move.currentTime = forwards ? 0 : length;
-    move.playbackRate = forwards ? 1 : (-1.15 * length) / time;
-    move.play();
-  }
-  // A stalled animation must not leave the menu stuck.
-  await Promise.race([
-    Promise.all(moves.map((move) => move.finished)).catch(() => {}),
-    new Promise((done) => setTimeout(done, time * 1.6)),
-  ]);
-  if (moves[0].playbackRate > 0 !== forwards || !running.has(dialog))
-    return false;
-  return true;
-}
-function clear(dialog: HTMLDialogElement) {
-  running.get(dialog)?.forEach((move) => move.cancel());
-  running.delete(dialog);
+function play(dialog: HTMLDialogElement, run: Run, pace: number) {
+  run.stop?.();
+  cancelAnimationFrame(run.frame);
+  running.set(dialog, run);
+  return new Promise<boolean>((done) => {
+    run.stop = () => done(false);
+    let last: number | undefined;
+    const step = (now: number) => {
+      // After a stall it carries on from where it was, without a leap.
+      run.time += Math.min(50, now - (last ?? now)) * pace;
+      last = now;
+      run.time = between(0, run.time, run.film.time);
+      run.film.pose(run.time);
+      if (pace > 0 ? run.time < run.film.time : run.time > 0)
+        run.frame = requestAnimationFrame(step);
+      else {
+        running.delete(dialog);
+        done(true);
+      }
+    };
+    run.film.pose(run.time);
+    run.frame = requestAnimationFrame(step);
+  });
 }
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export async function openMenu(dialog: HTMLDialogElement, from: Element) {
-  const box = from.getBoundingClientRect();
-  // The close button takes the place of the menu button.
+// The close button takes the place of the menu button.
+function align(dialog: HTMLDialogElement, button: HTMLElement) {
+  const box = button.getBoundingClientRect();
   dialog.style.setProperty("--x", innerWidth - box.right + "px");
   dialog.style.setProperty("--y", Math.max(8, box.top) + "px");
-  dialog.showModal();
-  if (!still() && (await run(dialog, true))) clear(dialog);
 }
-export async function closeMenu(dialog: HTMLDialogElement, chosen?: Element) {
+
+export async function openMenu(dialog: HTMLDialogElement, button: HTMLElement) {
+  align(dialog, button);
+  dialog.showModal();
+  if (still()) return;
+  const run = { film: film(dialog, button), time: 0, frame: 0 };
+  if (await play(dialog, run, 1)) clear(dialog);
+}
+export async function closeMenu(
+  dialog: HTMLDialogElement,
+  button: HTMLElement,
+  chosen?: Element,
+) {
   if (!dialog.open) return;
-  if (!still() && !(await run(dialog, false, chosen))) return;
+  if (!still()) {
+    let run = running.get(dialog);
+    if (!run) {
+      // The screen may have been turned since the menu opened.
+      align(dialog, button);
+      const closing = film(dialog, button, chosen);
+      run = { film: closing, time: closing.time, frame: 0 };
+    }
+    if (!(await play(dialog, run, -back))) return;
+  }
   dialog.close();
   clear(dialog);
+}
+
+// The name under a tap. While the paper is still growing, browsers can take a
+// name that already shows for the page behind the menu.
+export function nameAt(dialog: HTMLElement, x: number, y: number) {
+  return [...dialog.querySelectorAll<HTMLElement>("nav a")].find((link) => {
+    const box = link.getBoundingClientRect();
+    return (
+      x >= box.left &&
+      x <= box.right &&
+      y >= box.top &&
+      y <= box.bottom &&
+      Number(getComputedStyle(link.firstElementChild!).opacity) > 0
+    );
+  });
 }

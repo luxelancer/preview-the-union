@@ -55,9 +55,12 @@ export function Countdown({ l }: { l: Language }) {
                 {current}
                 {old && old !== current && (
                   <i className="press-turn" key={current} aria-hidden="true">
+                    <i className="press-upper" />
                     <i className="press-lower" data-number={old} />
-                    <i className="press-front" data-number={old} />
-                    <i className="press-back" data-number={current} />
+                    <i className="press-leaf">
+                      <i className="press-front" data-number={old} />
+                      <i className="press-back" data-number={current} />
+                    </i>
                   </i>
                 )}
               </span>

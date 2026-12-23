@@ -19,6 +19,7 @@ interface Title {
   most?: number;
   delay?: number;
 }
+type Share = [own: number, screen: number];
 interface Cue {
   // What has to be in view first.
   stage: Element;
@@ -27,8 +28,8 @@ interface Cue {
   follows?: Cue;
   // When it began, by the clock of its scene.
   began?: number;
-  // Starts as it comes into view, for what only fades in.
-  soft?: boolean;
+  // How much of it has to show, if less than usual: of itself, or of the screen.
+  enough?: Share;
   // Hidden until its turn.
   parts: (HTMLElement | SVGElement)[];
   // A photograph whose own movement is in the stylesheet.
@@ -161,7 +162,8 @@ function plan(page: Element): Scene[] {
   const fade = (parts: HTMLElement[], lead = settled): Cue[] =>
     parts.map((part) => ({
       stage: part,
-      soft: true,
+      // What only fades in can start as it comes into view.
+      enough: [0.45, 0.35],
       lead,
       parts: [part],
       play: (delay) => [fadeIn(part, delay)],
@@ -234,7 +236,10 @@ function plan(page: Element): Scene[] {
         cues: [
           {
             stage: photo,
-            lead: beside ? 700 : 0,
+            lead: beside ? 350 : 0,
+            // Its lines are on their way while the rest of its place comes up,
+            // so the guest does not look at an empty one.
+            enough: [0.62, 0.5],
             parts: [picture],
             play: (delay) =>
               (drawing = drawHeart(
@@ -487,11 +492,13 @@ function shown(element: Element) {
 }
 // The guest has reached it when nearly all of it shows, or when it fills most
 // of the screen. Half of it is enough for a guest who has stopped there.
-function arrived(element: Element, stopped: boolean, soft = false) {
+function arrived(
+  element: Element,
+  stopped: boolean,
+  share: Share = [0.8, 0.6],
+) {
   const enough = shown(element);
-  return soft
-    ? enough(0.45, 0.35)
-    : enough(0.8, 0.6) || (stopped && enough(0.5, 0.42));
+  return enough(...share) || (stopped && enough(0.5, 0.42));
 }
 
 const whole = (part: Element) => shown(part)(1, 1);
@@ -637,11 +644,12 @@ export function playScenes(page: Element) {
       }
       if (!flying) {
         const ready = scene.cues.filter((cue, _, cues) => {
-          const { stage, lead, follows, soft } = cue;
+          const { stage, lead, follows, enough } = cue;
           return (
             (scene.began || !lead) &&
             (!follows || follows.began !== undefined) &&
-            (arrived(stage, stopped, soft) || (stopped && waitedOn(cue, cues)))
+            (arrived(stage, stopped, enough) ||
+              (stopped && waitedOn(cue, cues)))
           );
         });
         // The two portraits part from one line, so they start together.
