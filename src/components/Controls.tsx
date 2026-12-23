@@ -108,7 +108,7 @@ const backdrops = {
   dark: "#home",
   date: "#wedding",
   photo:
-    ".story-photo, #venue .scene, .portrait, .album button:not([data-quiet]), .event-image",
+    ".story-photo, #venue .scene:not(.mapped), .portrait, .album button:not([data-quiet]), .event-image",
 };
 // Tells the button what is behind it, so that its lines stay clear.
 function followPage(button: HTMLButtonElement) {

@@ -1,6 +1,7 @@
 import { drawTogether } from "./ampersand";
 import { assemble } from "./assembly";
 import { drawBack, fadeIn, slideOut } from "./text-motion";
+import { signal } from "./venue-map";
 
 // Sent once the envelope has gone and the opening screen shows its words.
 export const openingShown = "opening-shown";
@@ -26,7 +27,7 @@ interface Cue {
   // Starts as it comes into view, for what only fades in.
   soft?: boolean;
   // Hidden until its turn.
-  parts: HTMLElement[];
+  parts: (HTMLElement | SVGElement)[];
   // A photograph whose own movement is in the stylesheet.
   photo?: HTMLElement;
   play?: (delay: number) => Animation[];
@@ -326,6 +327,8 @@ function plan(page: Element): Scene[] {
       const article = all("article", section)[0],
         photo = all(".scene", section)[0];
       const words = all(".words > *", article);
+      // The map that stands in for a missing photograph.
+      const map = photo.querySelector<SVGSVGElement>(".venue-map");
       return {
         title: {
           parts: all("h2", article),
@@ -333,14 +336,27 @@ function plan(page: Element): Scene[] {
           room: () => inside(article, 1),
         },
         cues: [
-          { stage: photo, lead: 0, photo, parts: [] },
+          map
+            ? {
+                stage: photo,
+                lead: 0,
+                parts: [map],
+                play: (delay) => signal(map, delay),
+              }
+            : { stage: photo, lead: 0, photo, parts: [] },
           {
             stage: article,
             lead: settled,
             parts: words,
+            // The signal of the map sends them out as it reaches its edge.
             play: (delay) =>
               slideOut(words, {
-                ...neighbour(photo, article.querySelector("h2"), delay, 650),
+                ...neighbour(
+                  photo,
+                  article.querySelector("h2"),
+                  delay,
+                  map ? 780 : 650,
+                ),
                 column: all(".words", article)[0],
               }),
           },

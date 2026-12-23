@@ -1,0 +1,125 @@
+/* The venue without a photograph: a pin on a quiet map. Nothing here applies
+   with a photograph. The streets and the movement are in src/lib/venue-map.ts. */
+.scene.mapped {
+  --map-ground: #e3dfd2;
+  --map-street: #faf8f4;
+  --map-quarter: #d8d3c3;
+  --map-garden: #c9cbb2;
+  --map-trees: #9aa07c;
+  --map-river: #c4cdc4;
+  background: var(--map-ground);
+}
+/* Light falls on the middle, and the sheet has the grain of the envelope. */
+.scene.mapped::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 46%, transparent 40%, #3a2a1430 135%),
+    url("/images/paper-grain.webp") 0 0/230px;
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  pointer-events: none;
+}
+[data-theme="burgundy"] .scene.mapped {
+  --map-ground: #ecdcc8;
+  --map-street: #fdf8f0;
+  --map-quarter: #e2ccb3;
+  --map-garden: #e3c4b2;
+  --map-trees: #c08f7d;
+  --map-river: #d9bd8c;
+}
+[data-theme="sand"] .scene.mapped {
+  --map-ground: #e6ddd0;
+  --map-street: #f8f4ed;
+  --map-quarter: #dbcfbe;
+  --map-garden: #cfc3b0;
+  --map-trees: #a39580;
+  --map-river: #c5bbad;
+}
+[data-theme="midnight"] .scene.mapped {
+  --map-ground: #dfe1e8;
+  --map-street: #fbfaf9;
+  --map-quarter: #d0d4df;
+  --map-garden: #e2d8c2;
+  --map-trees: #bfae8c;
+  --map-river: #bcc6dd;
+}
+.venue-map {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(720px, 68vw, 1900px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  overflow: visible;
+  fill: none;
+}
+.venue-map > path,
+.venue-map [data-part="lanes"] {
+  stroke: var(--map-street);
+}
+.venue-map [data-part="lanes"] {
+  stroke-width: 2.6;
+}
+.venue-map [data-part="quarters"] {
+  fill: var(--map-quarter);
+}
+.venue-map [data-part="gardens"] {
+  fill: var(--map-garden);
+}
+.venue-map path.trees {
+  fill: url("#map-trees");
+}
+.venue-map pattern {
+  fill: var(--map-trees);
+}
+.venue-map [data-part="river"] {
+  stroke: var(--map-river);
+  stroke-width: 46;
+}
+.venue-map path.current {
+  stroke: var(--map-street);
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+.venue-map [data-part="streets"] {
+  stroke-width: 6;
+}
+.venue-map [data-part="roads"] {
+  stroke-width: 10;
+}
+.venue-map [data-part="avenues"] {
+  stroke-width: 15;
+}
+.venue-map .place {
+  fill: var(--map-street);
+}
+.venue-map :is(.halo, .signal) {
+  stroke: var(--accent);
+  vector-effect: non-scaling-stroke;
+}
+.venue-map .halo {
+  opacity: calc(0.5 * var(--shown, 1));
+}
+.venue-map .halo + .halo {
+  opacity: calc(0.32 * var(--shown, 1));
+}
+.venue-map .halo + .halo + .halo {
+  opacity: calc(0.18 * var(--shown, 1));
+}
+.venue-map .shadow {
+  fill: var(--accent-deep);
+  opacity: 0.22;
+}
+.venue-map .pin path {
+  fill: var(--accent);
+}
+.venue-map .pin circle {
+  fill: var(--map-street);
+}
+.venue-map .pin .rim {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.4;
+}

@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ cover?: string; photo?: string }>;
+  searchParams: Promise<{ cover?: string; photo?: string; venue?: string }>;
 }) {
   const [l, look, p, shapes] = await Promise.all([
     language(),
@@ -46,6 +46,8 @@ export default async function Page({
       look={look}
       // A demo can be seen as it looks without an opening photograph.
       hero={i.mode === "demo" && p.photo === "0" ? undefined : i.hero}
+      // And without one of the venue.
+      scenery={i.mode === "demo" && p.venue === "0" ? null : i.venue.photo}
       shapes={shapes}
       cover={p.cover === undefined ? i.opening : p.cover === "1"}
     />

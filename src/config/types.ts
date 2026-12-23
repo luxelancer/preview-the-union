@@ -55,7 +55,8 @@ export type Invitation = {
     photo: Photo;
   };
   events: Celebration[];
-  venue: Place & { photo: Photo; city: Copy; space?: Copy };
+  // Without a photo, a pin on a drawn map takes its place.
+  venue: Place & { photo?: Photo; city: Copy; space?: Copy };
   gallery?: Photo[];
   // The label is the picture on a record that turns with the music.
   music?: { src: string; label?: string };

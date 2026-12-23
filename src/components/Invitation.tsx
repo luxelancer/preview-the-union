@@ -12,6 +12,7 @@ import { Wedding } from "./Wedding";
 import { RSVP } from "./RSVP";
 import { useGuest, Families, Travel } from "./Guest";
 import { Gallery } from "./Gallery";
+import { VenueMap } from "./VenueMap";
 import { OrbitMonogram, useInvitationMotion } from "./InvitationMotion";
 
 function FamilyPair({ l }: { l: Language }) {
@@ -71,6 +72,7 @@ export function Invitation({
   hero,
   shapes,
   cover,
+  scenery = i.venue.photo,
 }: {
   initial: Language;
   look: Theme;
@@ -78,6 +80,8 @@ export function Invitation({
   // The album photographs, width against height.
   shapes?: number[];
   cover: boolean;
+  // The venue's photograph. Null shows the map that stands in for it.
+  scenery?: Photo | null;
 }) {
   const guest = useGuest();
   useInvitationMotion();
@@ -291,15 +295,21 @@ export function Invitation({
   const ceremony = <Wedding l={l} title={wedding} />;
   const locationSection = (
     <section id="venue" className="split paper">
-      <div className="scene">
-        <div className="strip">
-          <Picture
-            photo={venue.photo}
-            l={l}
-            sizes="(max-width:680px) 100vw,50vw"
-          />
+      {scenery ? (
+        <div className="scene">
+          <div className="strip">
+            <Picture
+              photo={scenery}
+              l={l}
+              sizes="(max-width:680px) 100vw,50vw"
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="scene mapped">
+          <VenueMap />
+        </div>
+      )}
       <article>
         <h2 className="label">{place}</h2>
         <div className="words">
