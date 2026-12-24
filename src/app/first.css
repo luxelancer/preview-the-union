@@ -1268,6 +1268,11 @@ html:lang(te) .first-edition #story .letter-copy p {
   margin: 14px auto 0;
   color: var(--date-accent);
 }
+/* The day and the hour stand out like the seating time below them. */
+.first-edition #wedding .hour b {
+  font-weight: 550;
+  color: var(--date-accent);
+}
 .first-edition #venue .strip {
   position: absolute;
   inset: 0;

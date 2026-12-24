@@ -32,7 +32,7 @@
     },
     "slug": {
       "$ref": "#/definitions/slug",
-      "description": "The name of the calendar file guests download."
+      "description": "The name of the calendar page that an iPhone opens."
     },
     "bride": { "$ref": "#/definitions/person" },
     "groom": { "$ref": "#/definitions/person" },

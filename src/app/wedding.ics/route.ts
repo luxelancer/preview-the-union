@@ -8,7 +8,8 @@ export function GET(req: Request) {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition":
-        'attachment; filename="' +
+        // Shown by the calendar of an iPhone, not kept as a file.
+        'inline; filename="' +
         invitation.slug +
         (all ? "-celebrations" : "") +
         '.ics"',

@@ -106,10 +106,19 @@ try {
   assert.equal(await p.locator("html").getAttribute("lang"), languages.at(-1));
   if (telugu) await p.locator(".language").click();
   assert.equal(await p.locator("html").getAttribute("lang"), "en");
-  const d = p.waitForEvent("download");
-  await p.locator("#wedding [download]").click();
-  assert.ok((await d).suggestedFilename().endsWith(".ics"));
-  const maps = p.locator('a[target=_blank][href*="google.com"]');
+  // The date opens in a calendar, filled in. Nothing is downloaded.
+  assert.equal(await p.locator("[download]").count(), 0);
+  const save = p.locator("#wedding .actions a");
+  const date = new URL(await save.getAttribute("href"));
+  assert.equal(date.origin, "https://calendar.google.com");
+  assert.equal(
+    date.searchParams.get("dates"),
+    "20270216T031500Z/20270216T051500Z",
+  );
+  assert.equal(date.searchParams.get("text"), "Ananya & Rishi · Wedding");
+  assert.match(date.searchParams.get("location"), /^Main Lawns, .+Hyderabad/);
+  assert.match(date.searchParams.get("details"), /seated by 8:15 AM/);
+  const maps = p.locator('a[target=_blank][href*="google.com/maps"]');
   assert.ok((await maps.count()) > 0);
   for (const link of await maps.all())
     assert.match(
@@ -127,7 +136,7 @@ try {
       .map((el) => el.outerHTML.slice(0, 86)),
   );
   assert.deepEqual(flashes, []);
-  await p.locator("#wedding [download]").focus();
+  await save.focus();
   await p.keyboard.press("Tab");
   await p.keyboard.press("Shift+Tab");
   assert.notEqual(

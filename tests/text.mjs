@@ -49,12 +49,13 @@ const unseen = (page, within = "main, footer") =>
 const rested = { waiting: 0, copies: 0, cuts: 0 };
 const places = (page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll("main :is(h2, h3, p, time, .btn)")].map(
-      (el) => {
+    // A closed popover has no place on the page.
+    [...document.querySelectorAll("main :is(h2, h3, p, time, .btn)")]
+      .filter((el) => !el.closest("[popover]:not(:popover-open)"))
+      .map((el) => {
         const { left, top, width, height } = el.getBoundingClientRect();
         return [left, top + scrollY, width, height];
-      },
-    ),
+      }),
   );
 
 try {

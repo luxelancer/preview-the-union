@@ -11,6 +11,8 @@ import { Opening } from "./Opening";
 import { Wedding } from "./Wedding";
 import { Reply } from "./Reply";
 import { useGuest, Families, Travel } from "./Guest";
+import { useShortAddress } from "./address";
+import { SaveAll } from "./Calendar";
 import { Gallery } from "./Gallery";
 import { FittedName, WholeWords } from "./FittedName";
 import { fitNames, widestWord } from "@/lib/names";
@@ -92,6 +94,7 @@ export function Invitation({
   scenery?: Photo | null;
 }) {
   const guest = useGuest();
+  useShortAddress();
   useInvitationMotion();
   const [l, setLanguage] = useState(initial),
     [theme, setTheme] = useState(look);
@@ -300,14 +303,7 @@ export function Invitation({
       </div>
       <div className="celebration-actions">
         {sharedVenue && mapLink("celebration-map btn")}
-        <a
-          className="save-all btn"
-          href={"/wedding.ics?all=1&lang=" + l}
-          download
-        >
-          <Icon name="calendar" />
-          {t("Save all celebrations", "అన్ని వేడుకలను క్యాలెండర్‌లో చేర్చండి")}
-        </a>
+        <SaveAll l={l} />
       </div>
     </section>
   );

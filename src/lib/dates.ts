@@ -74,81 +74,92 @@ function fold(line: string) {
   }
   return result;
 }
+// What a calendar needs to know about each celebration, the wedding last.
+export function occasions(i: Invitation, l: Language, all = false) {
+  const couple = i.bride.name[l] + " & " + i.groom.name[l] + " · ";
+  const place = (...parts: (string | null | undefined)[]) =>
+    parts.filter(Boolean).join(", ");
+  const start = Date.parse(i.wedding);
+  return [
+    ...(all && i.show.events
+      ? i.events
+          .filter((e) => e.enabled !== false && !e.ceremony)
+          .map((e) => {
+            const from = Date.parse(e.start);
+            return {
+              id: i.id + "-" + from,
+              name: e.title[l],
+              title: couple + e.title[l],
+              from,
+              to: from + 60000 * (e.minutes ?? 120),
+              place: place(
+                e.venue.name[l],
+                e.venue.address[l] === i.venue.address[l]
+                  ? i.venue.name[l]
+                  : null,
+                e.venue.address[l],
+              ),
+              note: "",
+              map: e.venue.map,
+            };
+          })
+      : []),
+    {
+      id: i.id,
+      name:
+        i.events.find((e) => e.ceremony)?.title[l] ??
+        (l === "en" ? "Wedding" : "వివాహం"),
+      title: couple + (l === "en" ? "Wedding" : "వివాహం"),
+      from: start,
+      to: start + 60000 * i.durationMinutes,
+      place: place(i.venue.space?.[l], i.venue.name[l], i.venue.address[l]),
+      note: i.arrival
+        ? (l === "en" ? "Please be seated by " : "దయచేసి ") +
+          time(i.arrival, i.zone, l) +
+          (l === "en" ? "." : " కల్లా కూర్చోండి.")
+        : "",
+      map: undefined,
+    },
+  ];
+}
+type Occasion = ReturnType<typeof occasions>[number];
+const stamp = (ms: number) =>
+  new Date(ms).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+// Opens Google Calendar with everything filled in. The guest only saves it.
+export function googleCalendar(e: Occasion, zone: string) {
+  const query = new URLSearchParams({
+    action: "TEMPLATE",
+    text: e.title,
+    dates: stamp(e.from) + "/" + stamp(e.to),
+    ctz: zone,
+    location: e.place,
+  });
+  const details = [e.note, e.map].filter(Boolean).join("\n\n");
+  if (details) query.set("details", details);
+  return "https://calendar.google.com/calendar/render?" + query;
+}
+
+// The same for an iPhone, which opens it in its own calendar.
 export function calendar(i: Invitation, l: Language, all = false) {
-  const stamp = (ms: number) =>
-    new Date(ms).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   const esc = (s: string) =>
     s.replace(/([\\;,])/g, "\\$1").replace(/\r\n|\n|\r/g, "\\n");
-  const start = Date.parse(i.wedding);
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Luxelancer//The Union//EN",
-    ...(all && i.show.events
-      ? i.events
-          .filter((e) => e.enabled !== false && !e.ceremony)
-          .flatMap((e) => {
-            const ms = Date.parse(e.start);
-            return [
-              "BEGIN:VEVENT",
-              "UID:" + i.id + "-" + ms + "@the-union.luxelancer",
-              "DTSTAMP:" + stamp(Date.now()),
-              "DTSTART:" + stamp(ms),
-              "DTEND:" + stamp(ms + 60000 * (e.minutes ?? 120)),
-              "SUMMARY:" +
-                esc(
-                  i.bride.name[l] +
-                    " & " +
-                    i.groom.name[l] +
-                    " · " +
-                    e.title[l],
-                ),
-              "LOCATION:" +
-                esc(
-                  [
-                    e.venue.name[l],
-                    e.venue.address[l] === i.venue.address[l]
-                      ? i.venue.name[l]
-                      : null,
-                    e.venue.address[l],
-                  ]
-                    .filter(Boolean)
-                    .join(", "),
-                ),
-              ...(e.venue.map ? ["URL:" + e.venue.map] : []),
-              "END:VEVENT",
-            ];
-          })
-      : []),
-    "BEGIN:VEVENT",
-    "UID:" + i.id + "@the-union.luxelancer",
-    "DTSTAMP:" + stamp(Date.now()),
-    "DTSTART:" + stamp(start),
-    "DTEND:" + stamp(start + 60000 * i.durationMinutes),
-    "SUMMARY:" +
-      esc(
-        i.bride.name[l] +
-          " & " +
-          i.groom.name[l] +
-          (l === "en" ? " · Wedding" : " · వివాహం"),
-      ),
-    "LOCATION:" +
-      esc(
-        [i.venue.space?.[l], i.venue.name[l], i.venue.address[l]]
-          .filter(Boolean)
-          .join(", "),
-      ),
-    ...(i.arrival
-      ? [
-          "DESCRIPTION:" +
-            esc(
-              (l === "en" ? "Please be seated by " : "దయచేసి ") +
-                time(i.arrival, i.zone, l) +
-                (l === "en" ? "." : " కల్లా కూర్చోండి."),
-            ),
-        ]
-      : []),
-    "END:VEVENT",
+    ...occasions(i, l, all).flatMap((e) => [
+      "BEGIN:VEVENT",
+      "UID:" + e.id + "@the-union.luxelancer",
+      "DTSTAMP:" + stamp(Date.now()),
+      "DTSTART:" + stamp(e.from),
+      "DTEND:" + stamp(e.to),
+      "SUMMARY:" + esc(e.title),
+      "LOCATION:" + esc(e.place),
+      ...(e.note ? ["DESCRIPTION:" + esc(e.note)] : []),
+      ...(e.map ? ["URL:" + e.map] : []),
+      "END:VEVENT",
+    ]),
     "END:VCALENDAR",
     "",
   ]

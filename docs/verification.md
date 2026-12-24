@@ -4,15 +4,15 @@ Checked on 22 December 2026 with installed Chrome through Playwright, against a 
 
 ## Results
 
-| Check | Result |
-| --- | --- |
-| Production build, TypeScript and ESLint | Passed. |
-| Automated tests | Six passed. They cover India time formatting, countdown values, wedding-day rollover, iCalendar folding and UTC times, full and minimal configuration, asset presence, reply validation, demo refusal and mocked storage receipts. |
-| Responsive layout | No horizontal overflow in either language at eleven sizes from 320×568 to 1920×1080. |
-| Accessibility | Axe WCAG A and AA checks, including 2.1 and 2.2, reported no violations on the sealed page, the opened page and the reply form. |
-| Interaction | Language memory, calendar downloads, map links, photo album by tap, swipe, mouse and keyboard, reply validation, the choice of celebrations and the reply written for WhatsApp, guest link maker, earlier `design` links and the sharing image. |
-| Touch and keyboard | Links, buttons and photographs show no tap highlight. Keyboard focus keeps its outline. |
-| Media | No page errors, console errors or HTTP failures. No audio is requested before a tap. |
+| Check                                   | Result                                                                                                                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production build, TypeScript and ESLint | Passed.                                                                                                                                                                                                                                     |
+| Automated tests                         | Six passed. They cover India time formatting, countdown values, wedding-day rollover, iCalendar folding and UTC times, full and minimal configuration, asset presence, reply validation, demo refusal and mocked storage receipts.          |
+| Responsive layout                       | No horizontal overflow in either language at eleven sizes from 320×568 to 1920×1080.                                                                                                                                                        |
+| Accessibility                           | Axe WCAG A and AA checks, including 2.1 and 2.2, reported no violations on the sealed page, the opened page and the reply form.                                                                                                             |
+| Interaction                             | Language memory, calendar links, map links, photo album by tap, swipe, mouse and keyboard, reply validation, the choice of celebrations and the reply written for WhatsApp, guest link maker, earlier `design` links and the sharing image. |
+| Touch and keyboard                      | Links, buttons and photographs show no tap highlight. Keyboard focus keeps its outline.                                                                                                                                                     |
+| Media                                   | No page errors, console errors or HTTP failures. No audio is requested before a tap.                                                                                                                                                        |
 
 The wedding time is 08:45 in Hyderabad on 16 February 2027. The calendar encodes 03:15 UTC through 05:15 UTC. The fictional booking uses a two-hour calendar slot. Guests are asked to be seated at 08:15 local time on the Main Lawns. The configurable seating time is included in the event description.
 

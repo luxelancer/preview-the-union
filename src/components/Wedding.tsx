@@ -1,7 +1,7 @@
 import { invitation as i } from "@/config/demo";
 import type { Language } from "@/config/types";
 import { format, time } from "@/lib/dates";
-import { Icon } from "./shared";
+import { SaveTheDate } from "./Calendar";
 import { Countdown } from "./Countdown";
 
 export function Wedding({ l, title }: { l: Language; title: string }) {
@@ -13,9 +13,9 @@ export function Wedding({ l, title }: { l: Language; title: string }) {
         <div className="announcement">
           <h2 className="label">{title}</h2>
           <time dateTime={wedding}>{format(wedding, zone, l)}</time>
-          <p>
-            {format(wedding, zone, l, { weekday: "long" })} ·{" "}
-            {time(wedding, zone, l)} · {venue.name[l]}
+          <p className="hour">
+            <b>{format(wedding, zone, l, { weekday: "long" })}</b> ·{" "}
+            <b>{time(wedding, zone, l)}</b> · {venue.name[l]}
           </p>
           {arrival && (
             <p className="arrival">
@@ -25,10 +25,7 @@ export function Wedding({ l, title }: { l: Language; title: string }) {
             </p>
           )}
           <div className="actions">
-            <a className="btn" href={"/wedding.ics?lang=" + l} download>
-              <Icon name="calendar" />
-              {en ? "Save the date" : "క్యాలెండర్‌లో చేర్చండి"}
-            </a>
+            <SaveTheDate l={l} />
           </div>
         </div>
         {i.show.countdown && <Countdown l={l} />}

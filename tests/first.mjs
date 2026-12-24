@@ -1,8 +1,7 @@
-import { chromium } from "playwright-core";
+import { chromium, devices } from "playwright-core";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { readFile } from "node:fs/promises";
 import { languages, telugu } from "./languages.mjs";
 const url = process.env.TEST_URL || "http://127.0.0.1:3000";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -301,14 +300,29 @@ try {
         all.map((im) => new URL(im.src).search.split("&")[0]),
       );
     assert.equal(new Set(photos).size, photos.length, "repeated photo");
-    const download = p.waitForEvent("download");
+    // Each celebration opens in Google Calendar from a list.
     await p.click("#events .save-all");
-    assert.equal(
-      (await readFile(await (await download).path(), "utf8")).split(
-        "BEGIN:VEVENT",
-      ).length,
-      5,
-    );
+    const list = p.locator("#calendar");
+    assert.ok(await list.isVisible());
+    const links = await list
+      .locator("li a")
+      .evaluateAll((all) =>
+        all.map((a) => new URL(a.href).searchParams.get("dates").slice(0, 16)),
+      );
+    assert.deepEqual(links, [
+      "20270214T043000Z",
+      "20270214T103000Z",
+      "20270215T133000Z",
+      "20270216T031500Z",
+    ]);
+    const panel = await new AxeBuilder({ page: p })
+      .include("#calendar")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    for (const v of panel.violations)
+      issues.push([l, "calendar", v.id, v.nodes.map((n) => n.target)]);
+    await p.keyboard.press("Escape");
+    assert.equal(await list.isVisible(), false);
     // With reduced motion the menu opens and closes at once.
     await p.click(".hamburger");
     assert.ok(await p.locator("dialog.drawer").isVisible());
@@ -437,6 +451,28 @@ try {
     assert.ok(open.foot <= height, `${width} words ${open.foot}`);
     await page.close();
   }
+  // An iPhone is taken to its own calendar, with one celebration or with all.
+  const apple = await browser.newContext({
+    ...devices["iPhone 15"],
+    reducedMotion: "reduce",
+  });
+  const phone = await apple.newPage();
+  await apple.route("**/wedding.ics**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "calendar" }),
+  );
+  for (const [button, asked] of [
+    ["#wedding .actions a", ""],
+    [".save-all", "&all=1"],
+  ]) {
+    await phone.goto(url + "/?cover=0", { waitUntil: "networkidle" });
+    await phone.click(button);
+    await phone.waitForURL(url + "/wedding.ics?lang=en" + asked);
+  }
+  await apple.close();
+  const page = await fetch(url + "/wedding.ics?all=1");
+  assert.match(page.headers.get("content-type"), /^text\/calendar/);
+  assert.match(page.headers.get("content-disposition"), /^inline/);
+  assert.equal((await page.text()).split("BEGIN:VEVENT").length, 5);
   // The menu opens out of the heart, closes back into it, then follows the link.
   const menu = moving.locator("dialog.drawer"),
     sheet = menu.locator(".drawer-sheet");
@@ -592,7 +628,7 @@ try {
     ["#events", ".event-image", 4],
     ["#venue", ".scene", 1],
   ]) {
-    await moving.reload({ waitUntil: "networkidle" });
+    await moving.goto(url + "/?cover=0", { waitUntil: "networkidle" });
     const show = (name) =>
       moving.evaluate((selector) => {
         const top = selector
@@ -651,6 +687,32 @@ try {
     0,
     "",
   ]);
+  // Wherever a guest has been, a refresh starts again at the envelope, with the
+  // guest's name on it.
+  for (const visit of ["/#to=Ravi", "/?lang=en&theme=olive&cover=0#to=Ravi"]) {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    await page.goto(url + visit, { waitUntil: "networkidle" });
+    if (await page.locator(".envelope").count()) await page.click(".envelope");
+    await page.waitForSelector("#home.inside");
+    for (const link of ["#reply", "#venue"]) {
+      await page.click(".hamburger");
+      await page.click(`dialog.drawer a[href='${link}']`);
+      await page.waitForFunction(
+        (link) =>
+          Math.abs(document.querySelector(link).getBoundingClientRect().top) <
+          5,
+        link,
+      );
+      await page.waitForFunction(() => location.hash === "#to=Ravi");
+    }
+    assert.equal(page.url(), url + "/#to=Ravi");
+    await page.reload({ waitUntil: "networkidle" });
+    assert.ok(await page.locator("#home.sealed").isVisible());
+    await page.waitForFunction(
+      () => document.querySelector(".addressee").textContent === "Ravi",
+    );
+    await page.close();
+  }
   // A stalled animation still opens the invitation.
   await moving.goto("about:blank");
   await moving.goto(url + "/?lang=en", { waitUntil: "networkidle" });
