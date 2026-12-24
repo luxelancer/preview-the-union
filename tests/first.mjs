@@ -395,6 +395,48 @@ try {
       "flower edge",
     );
   }
+  // The envelope sinks as it opens. The tip of its flap stays on the screen, also
+  // behind the photograph, and the words on it are whole or gone.
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [844, 390],
+    [1440, 900],
+    [1911, 968],
+  ]) {
+    const page = await browser.newPage();
+    await page.setViewportSize({ width, height });
+    await page.goto(url, { waitUntil: "networkidle" });
+    await page.waitForTimeout(1200);
+    const at = () =>
+      page.evaluate(() => {
+        const box = (part) => part.getBoundingClientRect();
+        const flap = [...document.querySelectorAll(".flap")].find(
+            (part) => part.getClientRects().length,
+          ),
+          words = document.querySelector(".addressee"),
+          written = document.createRange();
+        written.selectNodeContents(words);
+        return {
+          envelope: box(flap.parentElement.querySelector(".pocket")).toJSON(),
+          tip: box(flap).top,
+          foot: Number(getComputedStyle(words).opacity)
+            ? written.getBoundingClientRect().bottom
+            : 0,
+        };
+      });
+    const before = await at();
+    await page.click(".envelope");
+    await page.waitForSelector("#home[data-print]");
+    await page.waitForTimeout(700);
+    const open = await at();
+    assert.ok(open.envelope.top > before.envelope.top + 20, `${width} sinks`);
+    assert.equal(open.envelope.width, before.envelope.width);
+    assert.equal(open.envelope.height, before.envelope.height);
+    assert.ok(open.tip >= 0, `${width} flap ${open.tip}`);
+    assert.ok(open.foot <= height, `${width} words ${open.foot}`);
+    await page.close();
+  }
   // The menu opens out of the heart, closes back into it, then follows the link.
   const menu = moving.locator("dialog.drawer"),
     sheet = menu.locator(".drawer-sheet");
@@ -443,6 +485,22 @@ try {
         return el.getAttribute("d") && getComputedStyle(el).fill === accent;
       }),
     );
+    // A small heart first goes to the middle of the screen, and spreads there.
+    await moving.waitForFunction(
+      () => {
+        const box = document
+          .querySelector(".drawer-wave path")
+          .getBoundingClientRect();
+        return (
+          Math.abs(box.left + box.width / 2 - innerWidth / 2) < 3 &&
+          Math.abs(box.top + box.height / 2 - innerHeight / 2) < 12 &&
+          box.width > 60 &&
+          box.width < Math.min(innerWidth, innerHeight)
+        );
+      },
+      null,
+      { timeout: 2000 },
+    );
     const cross = await middle(".drawer .dismiss");
     assert.ok(Math.hypot(cross[0] - button[0], cross[1] - button[1]) < 2);
     await rested();
@@ -467,9 +525,44 @@ try {
         Math.abs(document.querySelector("#venue").getBoundingClientRect().top) <
         5,
     );
-    // The names come to rest in their own places.
+    // The names come to rest in their own places, on paper that fills the
+    // screen, and the section on show is the one that is marked.
     await moving.click(".hamburger");
     await rested();
+    assert.deepEqual(
+      await menu
+        .locator("a[aria-current]")
+        .evaluateAll((all) => all.map((link) => link.hash)),
+      ["#venue"],
+    );
+    // Its name is in the gold script, and only there.
+    assert.deepEqual(
+      await menu
+        .locator("nav a")
+        .evaluateAll((all) =>
+          all.map((link) =>
+            [...link.querySelectorAll("i")]
+              .map((words) => Math.round(getComputedStyle(words).opacity * 100))
+              .join(),
+          ),
+        ),
+      await menu
+        .locator("nav a")
+        .evaluateAll((all) =>
+          all.map((link) => (link.hash === "#venue" ? "0,100" : "100,0")),
+        ),
+    );
+    assert.deepEqual(
+      await sheet.evaluate((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return [
+          width - innerWidth,
+          height - innerHeight,
+          el.scrollWidth - width,
+        ];
+      }),
+      [0, 0, 0],
+    );
     assert.ok(
       await menu.locator("nav a span").evaluateAll((all) =>
         all.every((name) => {

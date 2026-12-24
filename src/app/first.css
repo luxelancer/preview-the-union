@@ -448,11 +448,12 @@ html:lang(te) .jasmine-pair em {
   scrollbar-width: none;
 }
 .first-edition .drawer nav {
-  --jasmine-size: min(37%, 154px);
+  --jasmine-size: min(38vw, 40svh, 380px);
   background-color: inherit;
   position: relative;
   isolation: isolate;
-  padding-block: 106px 88px;
+  padding: calc(64px + env(safe-area-inset-top)) 8px
+    calc(48px + env(safe-area-inset-bottom));
   min-height: 100%;
 }
 .first-edition :is(#story summary, .celebration-map, #wedding .btn) {
@@ -1573,12 +1574,14 @@ html:lang(te) .first-edition #story .letter-copy p {
 
 /* Small lettering stays readable for older guests. The reply form keeps its own sizes. */
 @media (min-width: 681px) {
-  .first-edition section:not(#reply, .sealed) :is(.label, .scroll):lang(en) {
+  .first-edition
+    section:not(#reply, .sealed)
+    :is(.label:not(h2), .scroll):lang(en) {
     font-size: clamp(13px, 0.96vw, 18px);
   }
 }
 @media (max-width: 680px) {
-  .first-edition section:not(#reply, .sealed) .label:lang(en) {
+  .first-edition section:not(#reply, .sealed) .label:not(h2):lang(en) {
     font-size: 13px;
   }
   .first-edition .headline .label:lang(en),
@@ -1692,4 +1695,23 @@ html:lang(te) .first-edition #story .letter-copy p {
   .greeting .whole {
     font-size: min(1em, 34vw / var(--wide));
   }
+}
+
+/* The theme's gold for handwriting, dark enough to read on paper at its size. */
+.first-edition {
+  --gilding: color-mix(in srgb, var(--knot-dark) 58%, var(--knot-light));
+}
+/* The small headings of the sections are written like the blessing. */
+.first-edition main section h2.label {
+  font:
+    400 clamp(46px, 4.1vw, 78px)/1 Italianno,
+    NTR,
+    cursive;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gilding);
+}
+html:lang(te) .first-edition main section h2.label {
+  font-size: clamp(32px, 2.9vw, 56px);
+  line-height: 1.25;
 }

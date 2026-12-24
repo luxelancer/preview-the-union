@@ -25,7 +25,26 @@ async function play(home: HTMLElement, onRise: () => void) {
       (part) => part.getClientRects().length,
     )!;
   const page = home.getBoundingClientRect(),
-    box = envelope.getBoundingClientRect();
+    box = envelope.getBoundingClientRect(),
+    // The open flap stands above the envelope by its own height.
+    tip = flap.getBoundingClientRect().height;
+  const words = document.createRange();
+  words.selectNodeContents(find(".addressee"));
+  const written = words.getBoundingClientRect().bottom;
+  // As it opens, the envelope sinks until all of the flap has room above it. Its
+  // foot may leave a short screen, but the words on it stay in sight. Only where
+  // both cannot be had do they fade, and the flap is shown.
+  const upTo = (room: number) => tip + room - (box.top - page.top);
+  const least = Math.min(upTo(6), page.bottom - box.bottom + box.height * 0.3);
+  const most = page.bottom - written - 10;
+  const sink =
+    Math.round(
+      Math.max(
+        0,
+        least,
+        Math.min(upTo(Math.max(18, page.height * 0.035)), most),
+      ) * devicePixelRatio,
+    ) / devicePixelRatio;
   const width = box.width * 0.82,
     // Behind a tall envelope a slightly shorter print keeps the faces large.
     height = box.height * (box.height > box.width ? 1.05 : 1.2);
@@ -43,13 +62,13 @@ async function play(home: HTMLElement, onRise: () => void) {
   const top = spareY * 0.12;
   const x = box.left - page.left + (box.width - width) / 2 - left * scale;
   const y = (from: number) =>
-    box.top - page.top + from * box.height - top * scale;
+    box.top - page.top + sink + from * box.height - top * scale;
   const crop = (shown: number) =>
     `inset(${top}px ${spareX - left}px ${page.height - top - shown / scale}px ${left}px)`;
   const place = (from: number) =>
     `translate(${x}px, ${y(from)}px) scale(${scale})`;
-  // On a short screen the print stops just inside the top edge.
-  const risen = Math.max(-0.68, (page.top + 16 - box.top) / box.height);
+  // The print stops below the tip of the flap, which stays in sight behind it.
+  const risen = (-0.62 * tip) / box.height;
   const run = (
     element: Element,
     frames: Keyframe[],
@@ -63,6 +82,24 @@ async function play(home: HTMLElement, onRise: () => void) {
       delay: delay * pace,
       fill: "both",
     }).finished;
+
+  // The parts move side by side: moving the envelope itself would make it one
+  // layer, and the photograph lies between its lining and its pocket.
+  const parts = envelope.querySelectorAll(".envelope-paper svg, .addressee");
+  const lower = (part: Element, from: string, to: string) =>
+    run(
+      part,
+      [{ translate: from }, { translate: to }],
+      830,
+      "cubic-bezier(0.45, 0, 0.2, 1)",
+      150,
+    );
+  for (const part of parts) lower(part, "0px 0px", `0px ${sink}px`);
+  lower(find(".envelope .wax"), "-50% -50%", `-50% calc(-50% + ${sink}px)`);
+  if (sink > most + 4)
+    run(find(".addressee"), [{ opacity: 1 }, { opacity: 0 }], 420);
+  // The mark of the keyboard would stay behind.
+  envelope.style.outline = "none";
 
   run(find(".greeting"), [{ opacity: 1 }, { opacity: 0 }], 300);
   run(find(".open-hint"), [{ opacity: 1 }, { opacity: 0 }], 200);
@@ -106,11 +143,12 @@ async function play(home: HTMLElement, onRise: () => void) {
     ],
     820,
   );
-  for (const part of envelope.querySelectorAll(
-    ".envelope-paper svg, .addressee",
-  ))
+  for (const part of parts)
     part.animate(
-      [{ opacity: 1 }, { opacity: 0, translate: `0 ${box.height * 0.4}px` }],
+      [
+        { translate: `0px ${sink}px` },
+        { opacity: 0, translate: `0px ${sink + box.height * 0.4}px` },
+      ],
       {
         duration: 520 * pace,
         easing: "ease-in",

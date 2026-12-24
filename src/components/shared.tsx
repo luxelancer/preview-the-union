@@ -8,6 +8,7 @@ export function Picture({
   sizes,
   hero = false,
   eager = hero,
+  whole = false,
 }: {
   photo: Photo;
   l: Language;
@@ -15,6 +16,9 @@ export function Picture({
   hero?: boolean;
   // Loads the picture now instead of when it is about to be seen.
   eager?: boolean;
+  // For a picture whose file changes while it shows: the old one stays until the
+  // new one is ready, where a browser may otherwise leave the place empty a moment.
+  whole?: boolean;
 }) {
   return (
     <Image
@@ -26,6 +30,7 @@ export function Picture({
       quality={hero ? 85 : 75}
       fetchPriority={hero ? "high" : "auto"}
       loading={eager ? "eager" : "lazy"}
+      decoding={whole ? "sync" : "async"}
       style={
         {
           "--pos": p.position,

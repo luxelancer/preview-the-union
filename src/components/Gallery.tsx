@@ -112,6 +112,7 @@ export function Gallery({
               l={l}
               photo={photo}
               eager={near}
+              whole
               sizes={
                 large.has(j)
                   ? "(max-width:900px) 100vw, 65vw"

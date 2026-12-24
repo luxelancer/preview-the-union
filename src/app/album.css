@@ -4,10 +4,6 @@
   max-width: none;
   padding-inline: 0;
 }
-html:lang(te) .first-edition #gallery h2 {
-  font-size: clamp(20px, 1.5vw, 30px);
-  letter-spacing: 0;
-}
 .album {
   position: relative;
   display: flex;

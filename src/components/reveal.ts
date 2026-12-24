@@ -1,19 +1,24 @@
 import { covering, crossing, heart, inHeart, mark } from "@/lib/heart";
 
 /* The menu opens out of the heart on its button. The heart beats once and sends
-   out a heart in the theme's colour, and the paper of the menu opens inside it.
-   Everything is drawn from one number, the time, so the movement can turn back
-   at any moment, and closing is the same movement backwards. */
+   out a small heart in the theme's colour, with the paper of the menu inside it.
+   That heart floats to the middle of the screen, beats once there, and spreads
+   until the paper covers everything. All of it is drawn from one number, the
+   time, so the movement can turn back at any moment, and closing is the same
+   movement backwards. */
 const beat = [0, 330],
-  colour = [110, 960],
+  travel = [90, 670],
+  // The second beat, in the middle of the screen.
+  pause = [590, 840],
+  spread = [750, 1410],
   // The paper follows the colour by this much, which leaves an even band.
-  after = 70,
-  // The colour and the paper travel from the button to the middle together.
-  travel = [110, 860],
-  straighten = [330, 860],
-  arrive = 420;
+  after = 80,
+  straighten = [650, 1160],
+  arrive = 420,
+  // How long after its start the name of the current section turns to gold.
+  gild = [260, 860];
 // Closing is a little quicker.
-const back = 1.2;
+const back = 1.6;
 
 const between = (low: number, value: number, high: number) =>
   Math.max(low, Math.min(high, value));
@@ -39,6 +44,9 @@ function curve(x1: number, y1: number, x2: number, y2: number) {
 }
 const glide = curve(0.5, 0, 0.18, 1),
   even = curve(0.45, 0, 0.35, 1),
+  // Sideways first, then down: together they bend the way to the middle.
+  aside = curve(0.36, 0, 0.3, 1),
+  fall = curve(0.58, 0, 0.36, 1),
   settle = curve(0.2, 0.76, 0.22, 1);
 
 type Film = { time: number; pose: (time: number) => void };
@@ -66,24 +74,28 @@ function film(
     y: place.top + place.height / 2 + (mark.y - 12) * unit - box.top,
     size: mark.size * unit,
   };
-  const middle = { x: box.width / 2, y: box.height * 0.46 };
-  const full = covering(middle.x, middle.y, box.width, box.height) * 1.06;
+  const middle = { x: box.width / 2, y: box.height / 2 };
+  const small = between(46, Math.min(box.width, box.height) * 0.15, 104),
+    full = covering(middle.x, middle.y, box.width, box.height) * 1.06;
   // Each moment enlarges it by the same share, which looks even.
-  const at = (time: number, late: number, start: number) => {
-    const way = even(part(time, travel)),
-      growth = glide(part(time - late, colour));
+  const at = (time: number, late: number, start: number, rest: number) => {
+    const way = part(time, travel);
     return {
-      x: mix(home.x, middle.x, way),
-      y: mix(home.y, middle.y, way),
-      size: start * (full / start) ** growth,
+      x: mix(home.x, middle.x, aside(way)),
+      y: mix(home.y, middle.y, fall(way)),
+      size:
+        start *
+        (rest / start) ** even(way) *
+        (1 + 0.13 * Math.sin(Math.PI * even(part(time, pause)))) *
+        (full / rest) ** glide(part(time - late, spread)),
     };
   };
-  const colourAt = (time: number) => at(time, 0, home.size * 0.96),
-    paperAt = (time: number) => at(time, after, home.size * 0.6);
+  const colourAt = (time: number) => at(time, 0, home.size * 0.96, small),
+    paperAt = (time: number) => at(time, after, home.size * 0.55, small * 0.64);
 
   // From when on a heart lies under all of these points.
   const covered = (points: number[][], shape = paperAt) => {
-    for (let time = colour[1] + after; time > 0; time -= 16) {
+    for (let time = spread[1] + after; time > 0; time -= 16) {
       const { x, y, size } = shape(time);
       if (!points.every(([u, v]) => inHeart((u - x) / size, (v - y) / size)))
         return time;
@@ -99,21 +111,24 @@ function film(
   const names = [...dialog.querySelectorAll<HTMLElement>("nav a")].map(
     (link) => {
       const name = link.firstElementChild as HTMLElement;
-      words.selectNodeContents(name);
+      words.selectNodeContents(name.firstElementChild!);
       const { left, right, top, bottom } = words.getBoundingClientRect();
       // Names below the edge of a short screen arrive with the last visible one.
       const y = Math.min((top + bottom) / 2 - box.top, box.height - 4);
       const start = covered(
         [left, (left + right) / 2, right].map((x) => [x - box.left, y]),
       );
-      return { link, name, start: start - 40 };
+      const current = link.hasAttribute("aria-current");
+      return { link, name, current, start: start - 40 };
     },
   );
 
   return {
     time: Math.max(
-      colour[1] + after,
-      ...names.map(({ start }) => start + arrive),
+      spread[1] + after,
+      ...names.map(
+        ({ start, current }) => start + (current ? gild[1] : arrive),
+      ),
     ),
     pose(time) {
       const outer = colourAt(time),
@@ -122,7 +137,7 @@ function film(
       wave.style.opacity = String(part(time, [60, 150]));
       sheet.style.clipPath = `path("${heart(inner.x, inner.y, inner.size)}")`;
       sheet.style.opacity = String(part(time, [170, 290]));
-      dialog.style.backgroundColor = `rgb(var(--shade, 24 22 8) / ${(54.9 * even(part(time, [120, 900]))).toFixed(1)}%)`;
+      dialog.style.backgroundColor = `rgb(var(--shade, 24 22 8) / ${(54.9 * even(part(time, [120, 800]))).toFixed(1)}%)`;
 
       // It draws in, and swells as the heart leaves it.
       const pulse = part(time, beat) * beat[1];
@@ -139,13 +154,19 @@ function film(
         time < onColour ? look.color : time < onPaper ? "#fffdf6" : "";
       icon.style.filter = time < onColour ? shadow : "";
 
-      for (const { link, name, start } of names) {
+      for (const { link, name, start, current } of names) {
         // The name a guest has chosen keeps its place while the others leave.
         if (link === chosen) continue;
         const progress = settle(part(time, [start, start + arrive]));
         name.style.opacity = String(part(time, [start, start + arrive * 0.45]));
-        name.style.transform = `translateX(${(26 * (1 - progress)).toFixed(2)}px)`;
-        link.style.setProperty("--line", progress.toFixed(4));
+        name.style.transform = `translateY(${(16 * (1 - progress)).toFixed(2)}px)`;
+        if (!current) continue;
+        // It arrives like the others, and turns to gold once it is there.
+        link.style.transition = "none";
+        link.style.setProperty(
+          "--gilt",
+          even(part(time - start, gild)).toFixed(4),
+        );
       }
     },
   };
@@ -162,7 +183,8 @@ function clear(dialog: HTMLDialogElement) {
     "scale",
     "color",
     "filter",
-    "--line",
+    "transition",
+    "--gilt",
   ];
   for (const part of dialog.querySelectorAll<HTMLElement | SVGElement>(
     ".drawer-sheet, .dismiss, .dismiss svg, nav a, nav a span",
@@ -199,6 +221,12 @@ function play(dialog: HTMLDialogElement, run: Run, pace: number) {
   });
 }
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// A short wait in which a guest sees the chosen name turn to gold.
+export const turned = () =>
+  still()
+    ? Promise.resolve()
+    : new Promise<void>((done) => setTimeout(done, 340));
 
 // The close button takes the place of the menu button.
 function align(dialog: HTMLDialogElement, button: HTMLElement) {

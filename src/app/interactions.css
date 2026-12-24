@@ -4,8 +4,8 @@ html:has(dialog[open]) {
 dialog::backdrop {
   background: rgb(var(--shade, 24 22 8) / 54.9%);
 }
-/* The menu's dialog covers the page and shades it. The menu itself is the sheet
-   on the right. reveal.ts moves its parts. */
+/* The menu's dialog covers the page and shades it. The menu itself is the sheet,
+   which fills the screen. reveal.ts moves its parts. */
 dialog.drawer {
   max-width: none;
   width: 100%;
@@ -22,9 +22,8 @@ html:has(dialog.drawer[open]) .hamburger {
 .drawer-sheet,
 .drawer-wave {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: min(92vw, 460px);
+  inset: 0;
+  width: 100%;
   height: 100%;
   overflow: hidden;
 }
@@ -33,43 +32,82 @@ html:has(dialog.drawer[open]) .hamburger {
   pointer-events: none;
 }
 .drawer nav {
+  --name: clamp(22px, min(7.4vw, 4.5svh), 46px);
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 80px 10% 48px;
 }
 .drawer nav a {
   display: block;
-  position: relative;
-  padding: 12px 0 13px;
-  font: 400 28px/1.25 var(--serif);
+  font: 400 var(--name) / 1.2 var(--serif);
+  text-align: center;
+}
+/* A name is written twice, one over the other: softly in the serif, and in the
+   gold script of the section headings. --gilt goes from the first to the second. */
+@property --gilt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.drawer nav a[aria-current] {
+  --gilt: 1;
 }
 .drawer nav a span {
-  display: block;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: calc(var(--name) * 0.3) calc(var(--name) * 0.8);
 }
-/* The line under a name, and the gold that runs along it from the side the
-   names came from. */
-.drawer nav a::before,
-.drawer nav a::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: var(--hairline);
-  transform: scaleX(var(--line, 1));
-  transform-origin: right;
+.drawer nav a i {
+  grid-area: 1 / 1;
+  font-style: inherit;
+  color: color-mix(in srgb, var(--ink) 66%, var(--sheet));
+  opacity: calc(1 - 1.35 * var(--gilt));
+  transform: scale(calc(1 + 0.1 * var(--gilt)));
 }
-.drawer nav a::before {
-  z-index: 1;
-  background: var(--gold);
-  transform: scaleX(0);
+.drawer nav a .script {
+  --script: 1.62;
+  margin-block: -0.4em;
+  font:
+    400 calc(var(--name) * var(--script)) / 1 Italianno,
+    NTR,
+    cursive;
+  color: var(--gilding);
+  opacity: calc(1.35 * var(--gilt) - 0.35);
+  transform: scale(calc(0.86 + 0.14 * var(--gilt)));
 }
-.drawer nav a:is(:active, :focus-visible)::before {
-  transform: none;
+/* Half way the letters run together like ink, so that they never show double. */
+.drawer nav a[data-turning] i {
+  filter: blur(calc(var(--gilt) * 0.16em));
+}
+.drawer nav a[data-turning] .script {
+  filter: blur(calc((1 - var(--gilt)) * 0.1em));
+}
+.drawer nav a .script:lang(te) {
+  --script: 1.16;
+}
+.drawer nav a:is(:active, :focus-visible) i {
+  color: var(--gilding);
 }
 @media (hover: hover) {
-  .drawer nav a:hover::before {
-    transform: none;
+  .drawer nav a:hover i {
+    color: var(--gilding);
+  }
+}
+/* On a phone held sideways the names stand in columns, so that all of them show. */
+@media (max-height: 540px) and (min-width: 560px) {
+  .drawer nav {
+    --name: clamp(20px, min(6.8svh, 3.2vw), 32px);
+    display: grid;
+    grid: repeat(3, auto) / auto-flow auto;
+    place-content: center;
+    justify-items: center;
+    gap: 10px 0;
+    white-space: nowrap;
+  }
+  .drawer nav a span {
+    padding-inline: calc(var(--name) * 0.4);
   }
 }
 .dismiss {
@@ -119,8 +157,11 @@ html:has(dialog.drawer[open]) .hamburger {
       animation: heartbeat 0.9s cubic-bezier(0.4, 0, 0.3, 1);
     }
   }
-  .drawer nav a::before {
-    transition: transform 0.45s var(--silk);
+  .drawer nav a {
+    transition: --gilt 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .drawer nav a i {
+    transition: color 0.4s ease;
   }
   .language span {
     transition: color 0.2s;

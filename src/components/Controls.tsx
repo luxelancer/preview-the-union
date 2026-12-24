@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Language, Theme } from "@/config/types";
 import { invitation as i } from "@/config/demo";
 import { Icon } from "./shared";
 import { RecordPlate } from "./RecordPlate";
 import { ThemePicker } from "./ThemePicker";
 import { crossing, heart, mark } from "@/lib/heart";
-import { closeMenu, nameAt, openMenu } from "./reveal";
+import { closeMenu, nameAt, openMenu, turned } from "./reveal";
 import { envelopeOpened } from "./Envelope";
 import { allowThud } from "@/lib/thud";
 
@@ -170,6 +171,14 @@ function followPage(button: HTMLButtonElement) {
   };
 }
 
+// The section a guest is reading: the last one to have reached the middle.
+function sectionInView(ids: string[]) {
+  return ids.findLast((id) => {
+    const box = document.getElementById(id)?.getBoundingClientRect();
+    return box && box.top <= innerHeight / 2;
+  });
+}
+
 // The heart on the menu button, and the cross that its two halves become.
 const symbol = [heart(mark.x, mark.y, mark.size)];
 const cross = crossing(1);
@@ -206,6 +215,9 @@ export function Controls({
 }) {
   const nav = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  // The section in gold, and the one that was before it.
+  const [[here, was], setMarked] = useState<(string | undefined)[]>([]);
+  const setHere = (id?: string) => setMarked(([now]) => [id, now]);
   useEffect(() => followPage(button.current!), []);
   const en = l === "en";
   const close = en ? "Close" : "మూసివేయండి";
@@ -216,16 +228,26 @@ export function Controls({
         <a
           key={id}
           href={"#" + id}
+          aria-current={id === here ? "location" : undefined}
+          data-turning={id === here || id === was || undefined}
           onClick={async (event) => {
             // Let the menu close, then follow the link.
             if (!nav.current?.open || event.ctrlKey || event.metaKey) return;
             event.preventDefault();
             const link = event.currentTarget;
+            // The name turns to gold, and then the menu closes.
+            flushSync(() => setHere(id));
+            await turned();
             await closeMenu(nav.current, button.current!, link);
             if (!nav.current?.open) link.click();
           }}
         >
-          <span>{label}</span>
+          <span>
+            <i>{label}</i>
+            <i className="script" aria-hidden="true">
+              {label}
+            </i>
+          </span>
         </a>
       ))}
     </nav>
@@ -265,6 +287,9 @@ export function Controls({
             aria-label={en ? "Open menu" : "మెనూ తెరవండి"}
             aria-haspopup="dialog"
             onClick={(event) => {
+              const reading = sectionInView(menu.map(([id]) => id));
+              // The names are measured as the menu opens, so this comes first.
+              flushSync(() => setHere(reading));
               openMenu(nav.current!, event.currentTarget);
             }}
           >
@@ -277,8 +302,8 @@ export function Controls({
         ref={nav}
         aria-label={en ? "Menu" : "మెనూ"}
         onClick={(e) => {
-          if (e.target !== nav.current) return;
-          const name = nameAt(nav.current, e.clientX, e.clientY);
+          if ((e.target as Element).closest("a, button")) return;
+          const name = nameAt(nav.current!, e.clientX, e.clientY);
           if (name) name.click();
           else dismiss();
         }}
