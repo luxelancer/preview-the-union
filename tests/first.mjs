@@ -777,7 +777,77 @@ try {
     }
     await phone.close();
   }
-  // So does a page whose scripts are off, or never arrive.
+  // A tap that comes before the scripts, or before the photograph, is kept. The
+  // envelope then opens as usual, with its song and without loading the page again.
+  for (const late of ["scripts", "photograph"]) {
+    const slow = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+    });
+    const page = await slow.newPage();
+    page.on("pageerror", (error) => issues.push(error.message));
+    let release,
+      loads = 0,
+      songs = 0;
+    const held = new Promise((done) => (release = done));
+    const holding =
+      late === "scripts" ? /\/_next\/static\/.*\.js/ : /hero[^/]*\.webp/;
+    await page.route(holding, async (route) => {
+      await held;
+      await route.continue().catch(() => {});
+    });
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) loads++;
+      if (request.resourceType() === "media") songs++;
+    });
+    await page.goto(url + "/?lang=en#to=Ravi", { waitUntil: "commit" });
+    await page.waitForFunction(() => {
+      const hint = document.querySelector(".open-hint");
+      return hint && getComputedStyle(hint).opacity === "1";
+    });
+    if (late === "photograph")
+      await page.waitForSelector(".envelope-scene[data-ready]");
+    const seal = () =>
+      page.evaluate(
+        () => getComputedStyle(document.querySelector(".wax")).animationName,
+      );
+    assert.equal(await seal(), "none");
+    await page.tap(".envelope");
+    // A second tap while it waits changes nothing.
+    await page.tap(".envelope");
+    await page.waitForTimeout(600);
+    assert.equal(await seal(), "wax-waits", "the seal answers the tap");
+    assert.equal(
+      await page.locator("#home.sealed:not([data-flap])").count(),
+      1,
+    );
+    assert.equal(songs, 0, "the song does not compete with the page");
+    release();
+    await page.waitForSelector("#home[data-flap]", { timeout: 6000 });
+    await page.waitForSelector("#home[data-print]");
+    assert.ok(
+      await page.evaluate(
+        () => document.querySelector(".opening-photo img").naturalWidth,
+      ),
+      "the photograph is there to rise",
+    );
+    await page.waitForSelector("#home.inside");
+    await page.waitForFunction(() => !document.querySelector("audio").paused);
+    assert.equal(loads, 1, `waiting for the ${late}, the page loads once`);
+    await slow.close();
+  }
+  // A photograph that never comes does not keep the invitation closed.
+  {
+    const lost = await browser.newContext();
+    const page = await lost.newPage();
+    await page.route(/hero[^/]*\.webp/, () => {});
+    await page.goto(url + "/?lang=en", { waitUntil: "commit" });
+    await page.waitForSelector(".envelope-scene[data-ready]");
+    await page.click(".envelope");
+    await page.waitForSelector("#home.inside", { timeout: 12000 });
+    await lost.close();
+  }
+  // A page whose scripts are off, or never arrive, opens too.
   for (const scripts of [false, true]) {
     const bare = await browser.newContext({ javaScriptEnabled: scripts });
     const page = await bare.newPage();

@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Theme } from "@/config/types";
 import { openingShown } from "@/lib/scenes";
@@ -101,12 +101,17 @@ async function play(home: HTMLElement, onRise: () => void) {
   // The mark of the keyboard would stay behind.
   envelope.style.outline = "none";
 
+  // The seal and the hint go on from where a tap that had to wait left them.
+  const wax = find(".envelope .wax"),
+    hint = find(".open-hint");
+  const { scale: pressed } = getComputedStyle(wax),
+    { opacity: dimmed } = getComputedStyle(hint);
   run(find(".greeting"), [{ opacity: 1 }, { opacity: 0 }], 300);
-  run(find(".open-hint"), [{ opacity: 1 }, { opacity: 0 }], 200);
+  run(hint, [{ opacity: dimmed }, { opacity: 0 }], 200);
   await run(
-    find(".envelope .wax"),
+    wax,
     [
-      { scale: 1, opacity: 1 },
+      { scale: pressed, opacity: 1 },
       { scale: 0.9, opacity: 1, offset: 0.45 },
       { scale: 1.12, opacity: 0 },
     ],
@@ -167,6 +172,60 @@ async function play(home: HTMLElement, onRise: () => void) {
   );
 }
 
+// How long a tap waits for the page's scripts, and then for the photograph.
+const patience = { scripts: 10000, photo: 4000 };
+
+/* Runs as soon as the envelope is on the page, long before the page's scripts.
+   A tap in between is kept as data-tapped, and Envelope opens it once it can. If
+   the scripts do not come in time, the form is sent after all and loads the
+   opened invitation, as it does without scripts.
+   An iPhone lets the song start later only if the tap itself has reached it, so
+   a tap that has to wait calls load(). The song's address is set aside for that,
+   or it would download now and hold up what the guest is waiting for. */
+const keepTap = `(form=>{
+const{dataset}=form;
+form.action=location.pathname+location.hash;
+form.onclick=event=>{
+const photo=document.querySelector(".opening-photo img"),song=document.querySelector("audio"),src=song?.getAttribute("src");
+if(!event.isTrusted||!src||!song.paused||song.currentTime||"ready"in dataset&&(!photo||photo.complete))return;
+song.removeAttribute("src");
+song.load();
+song.setAttribute("src",src);
+};
+form.onsubmit=event=>{
+if("late"in dataset)return;
+event.preventDefault();
+if("tapped"in dataset)return;
+dataset.tapped="";
+setTimeout(()=>{
+if("ready"in dataset)return;
+dataset.late="";
+form.querySelector(".envelope").click();
+},${patience.scripts});
+};
+})(document.currentScript.parentElement)`;
+
+// The photograph rises out of the envelope, so it has to be there first.
+const pictured = (photo: HTMLImageElement) =>
+  photo.complete && photo.naturalWidth > 0;
+const arrival = (photo: HTMLImageElement) =>
+  Promise.race([
+    photo.decode().catch(() => {}),
+    new Promise((done) => setTimeout(done, patience.photo)),
+  ]);
+
+// A guest who has gone to another tab meanwhile sees it open on returning.
+const present = () =>
+  new Promise<void>((done) => {
+    const look = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", look);
+      done();
+    };
+    document.addEventListener("visibilitychange", look);
+    look();
+  });
+
 export function Envelope({
   l,
   guest,
@@ -182,18 +241,28 @@ export function Envelope({
   onOpen: () => void;
 }) {
   const busy = useRef(false);
+  const form = useRef<HTMLFormElement>(null),
+    button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const { dataset } = form.current!;
+    // The form is already on its way to the opened invitation.
+    if ("late" in dataset) return;
+    dataset.ready = "";
+    if (!("tapped" in dataset)) return;
+    // Once the whole page is ready, so that the music hears of it too.
+    const soon = setTimeout(() => button.current?.click());
+    return () => clearTimeout(soon);
+  }, []);
   const { greeting, addressee, open } = i.first.envelope;
   return (
     // The rest of the page is hidden while this is sealed. Without a script the
     // button submits this form, which loads the opened invitation instead.
-    <form className="envelope-scene" suppressHydrationWarning>
+    <form ref={form} className="envelope-scene" suppressHydrationWarning>
       <input type="hidden" name="lang" value={l} />
       {i.show.themes && <input type="hidden" name="theme" value={theme} />}
       <script
         dangerouslySetInnerHTML={{
-          // Keeps the guest's name when tapped before the page is ready.
-          __html:
-            "document.currentScript.parentElement.action=location.pathname+location.hash",
+          __html: keepTap,
         }}
       />
       <div className="greeting">
@@ -218,6 +287,7 @@ export function Envelope({
         </h1>
       </div>
       <button
+        ref={button}
         name="cover"
         value="0"
         className="envelope"
@@ -228,6 +298,14 @@ export function Envelope({
           if (busy.current) return;
           busy.current = true;
           const home = currentTarget.closest<HTMLElement>("#home")!;
+          const photo =
+            home.querySelector<HTMLImageElement>(".opening-photo img");
+          if (photo && !pictured(photo)) {
+            form.current!.dataset.tapped = "";
+            await arrival(photo);
+          }
+          // Otherwise the song starts within the tap itself.
+          if (document.hidden) await present();
           window.dispatchEvent(new Event(envelopeOpened));
           window.scrollTo({ top: 0, behavior: "instant" });
           if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -249,7 +327,7 @@ export function Envelope({
       >
         <EnvelopePaper shape="wide" theme={theme} />
         <EnvelopePaper shape="tall" theme={theme} />
-        <Seal />
+        <Seal theme={theme} />
         <span
           className={guest.length > 26 ? "addressee long" : "addressee"}
           key={guest}

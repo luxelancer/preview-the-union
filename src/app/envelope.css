@@ -207,6 +207,11 @@ html:lang(te) #home.sealed {
     scale: 1.05;
   }
 }
+/* The tap is taken, but the page or its photograph is still on the way. */
+[data-tapped] .open-hint {
+  opacity: 0.45;
+  transition: opacity 0.4s;
+}
 .envelope .addressee.long {
   font-size: calc(var(--envelope) * 0.042);
 }
@@ -313,6 +318,9 @@ html:lang(te) .envelope .addressee.long {
   .envelope .addressee {
     animation: ink-in 0.7s 0.35s backwards;
   }
+  [data-tapped] .wax {
+    animation: wax-waits 1.5s ease-in-out infinite;
+  }
   .first-edition #home.inside:before,
   .first-edition #home.inside:after {
     animation: ink-in 0.7s;
@@ -328,6 +336,11 @@ html:lang(te) .envelope .addressee.long {
   }
   .first-edition:has(#home[data-opened]) .hamburger {
     animation: ink-in 1.4s 0.7s backwards;
+  }
+}
+@keyframes wax-waits {
+  35% {
+    scale: 0.92;
   }
 }
 @keyframes envelope-arrive {
