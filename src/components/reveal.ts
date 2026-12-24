@@ -49,6 +49,9 @@ const glide = curve(0.5, 0, 0.18, 1),
   fall = curve(0.58, 0, 0.36, 1),
   settle = curve(0.2, 0.76, 0.22, 1);
 
+// The names of the sections, and the line under them in the demo.
+const links = "nav a, .drawer-yours";
+
 type Film = { time: number; pose: (time: number) => void };
 
 function film(
@@ -108,20 +111,18 @@ function film(
   const onColour = covered(icons, colourAt),
     onPaper = covered(icons);
   const words = document.createRange();
-  const names = [...dialog.querySelectorAll<HTMLElement>("nav a")].map(
-    (link) => {
-      const name = link.firstElementChild as HTMLElement;
-      words.selectNodeContents(name.firstElementChild!);
-      const { left, right, top, bottom } = words.getBoundingClientRect();
-      // Names below the edge of a short screen arrive with the last visible one.
-      const y = Math.min((top + bottom) / 2 - box.top, box.height - 4);
-      const start = covered(
-        [left, (left + right) / 2, right].map((x) => [x - box.left, y]),
-      );
-      const current = link.hasAttribute("aria-current");
-      return { link, name, current, start: start - 40 };
-    },
-  );
+  const names = [...dialog.querySelectorAll<HTMLElement>(links)].map((link) => {
+    const name = link.firstElementChild as HTMLElement;
+    words.selectNodeContents(name.firstElementChild!);
+    const { left, right, top, bottom } = words.getBoundingClientRect();
+    // Names below the edge of a short screen arrive with the last visible one.
+    const y = Math.min((top + bottom) / 2 - box.top, box.height - 4);
+    const start = covered(
+      [left, (left + right) / 2, right].map((x) => [x - box.left, y]),
+    );
+    const current = link.hasAttribute("aria-current");
+    return { link, name, current, start: start - 40 };
+  });
 
   return {
     time: Math.max(
@@ -187,7 +188,7 @@ function clear(dialog: HTMLDialogElement) {
     "--gilt",
   ];
   for (const part of dialog.querySelectorAll<HTMLElement | SVGElement>(
-    ".drawer-sheet, .dismiss, .dismiss svg, nav a, nav a span",
+    ".drawer-sheet, .dismiss, .dismiss svg, nav a, nav a span, .drawer-yours span",
   ))
     for (const name of moved) part.style.removeProperty(name);
 }
@@ -265,7 +266,7 @@ export async function closeMenu(
 // The name under a tap. While the paper is still growing, browsers can take a
 // name that already shows for the page behind the menu.
 export function nameAt(dialog: HTMLElement, x: number, y: number) {
-  return [...dialog.querySelectorAll<HTMLElement>("nav a")].find((link) => {
+  return [...dialog.querySelectorAll<HTMLElement>(links)].find((link) => {
     const box = link.getBoundingClientRect();
     return (
       x >= box.left &&

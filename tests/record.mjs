@@ -36,6 +36,76 @@ const moves = async (page) => {
 };
 const apart = (a, b) => Math.min(Math.abs(a - b), 1 - Math.abs(a - b));
 
+// The guest goes to another tab, window or app, and comes back.
+async function leaving() {
+  const page = await open({ viewport: { width: 390, height: 844 } });
+  const go = (hidden, focused) =>
+    page.evaluate(
+      ([hidden, focused]) => {
+        const was = document.hidden;
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => hidden,
+        });
+        document.hasFocus = () => focused;
+        window.dispatchEvent(new Event(focused ? "focus" : "blur"));
+        if (hidden !== was)
+          document.dispatchEvent(new Event("visibilitychange"));
+      },
+      [hidden, focused],
+    );
+  const song = () =>
+    page
+      .locator("audio")
+      .evaluate((a) => ({ at: a.currentTime, volume: a.volume }));
+  // A page that is silent stays silent.
+  await go(true, false);
+  await go(false, true);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await paused(page), [true]);
+  await page.click(".vinyl");
+  await page.waitForTimeout(1000);
+  for (const hidden of [true, false]) {
+    await go(hidden, false);
+    // A hidden page stops at once, and one that still shows fades first.
+    if (!hidden) await page.waitForTimeout(600);
+    assert.deepEqual(await paused(page), [true], "stops, hidden " + hidden);
+    const left = await song();
+    await page.waitForTimeout(500);
+    await go(false, true);
+    await page.waitForTimeout(1300);
+    assert.deepEqual(await paused(page), [false], "goes on");
+    const now = await song();
+    assert.ok(now.at >= left.at && now.at < left.at + 2, "from where it was");
+    assert.ok(Math.abs(now.volume - 0.62) < 0.01, "volume " + now.volume);
+  }
+  // Leaving and returning in a hurry, even half way through a fade.
+  for (let k = 0; k < 6; k++) {
+    await go(k % 2 === 0, false);
+    await page.waitForTimeout(k * 40);
+    await go(false, true);
+  }
+  await page.waitForTimeout(1300);
+  assert.deepEqual(await paused(page), [false]);
+  assert.ok(Math.abs((await song()).volume - 0.62) < 0.01);
+  // The click on the record that brings the guest back does not stop it again.
+  await go(false, false);
+  await page.waitForTimeout(600);
+  await go(false, true);
+  await page.click(".vinyl");
+  await page.waitForTimeout(700);
+  assert.deepEqual(await paused(page), [false]);
+  // What the guest has paused stays paused.
+  await page.click(".vinyl");
+  await page.waitForTimeout(700);
+  await go(true, false);
+  await go(false, true);
+  await page.waitForTimeout(700);
+  assert.deepEqual(await paused(page), [true]);
+  assert.equal(await page.locator(".audio-error").count(), 0);
+  await page.close();
+}
+
 async function playing() {
   const page = await open({ viewport: { width: 1440, height: 900 } });
   assert.deepEqual(await paused(page), [true], "silent until asked");
@@ -223,6 +293,7 @@ try {
     envelope(),
     missing(),
     playing(),
+    leaving(),
     ...languages.map(layout),
     calm(),
   ]);

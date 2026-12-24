@@ -315,6 +315,12 @@ try {
       "20270215T133000Z",
       "20270216T031500Z",
     ]);
+    // The demo tells visitors where to ask for one: at its end, and in the menu.
+    for (const ask of [".yours a", ".drawer-yours"]) {
+      const link = new URL(await p.locator(ask).getAttribute("href"));
+      assert.equal(link.origin + link.pathname, "https://wa.me/916309831932");
+      assert.match(link.searchParams.get("text"), /Luxelancer.*The Union/);
+    }
     const panel = await new AxeBuilder({ page: p })
       .include("#calendar")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

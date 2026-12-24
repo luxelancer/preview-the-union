@@ -39,6 +39,19 @@ export function whatsappReply(
     ...(attending ? [line(en ? "Guests" : "మొత్తం అతిథులు", String(guests))] : []),
     ...(message.trim() ? [line(en ? "Message" : "సందేశం", message.trim())] : []),
   ].join("\n");
+  return link(number, text);
+}
+
+// Asks Luxelancer for an invitation like the demo that the visitor has seen.
+export const whatsappEnquiry = (number: string, l: Language) =>
+  link(
+    number,
+    l === "en"
+      ? "Hello Luxelancer! I saw The Union and would like an invitation like it for a wedding."
+      : "నమస్తే Luxelancer! The Union ఆహ్వానం చూశాను. మా పెళ్లికి కూడా ఇలాంటిది కావాలి.",
+  );
+
+function link(number: string, text: string) {
   // Unlike encodeURIComponent, this accepts an emoji cut in half by the limit.
   const query = new URLSearchParams({ text }).toString().replaceAll("+", "%20");
   return "https://wa.me/" + number.replace(/\D/g, "") + "?" + query;

@@ -5,7 +5,7 @@ import { invitation as i } from "@/config/demo";
 import type { Language, Photo, Theme } from "@/config/types";
 import { changeTheme } from "@/lib/theme";
 import { format, time } from "@/lib/dates";
-import { Picture, Icon } from "./shared";
+import { Picture, Icon, WhatsAppMark } from "./shared";
 import { Controls } from "./Controls";
 import { Opening } from "./Opening";
 import { Wedding } from "./Wedding";
@@ -16,6 +16,7 @@ import { SaveAll } from "./Calendar";
 import { Gallery } from "./Gallery";
 import { FittedName, WholeWords } from "./FittedName";
 import { fitNames, widestWord } from "@/lib/names";
+import { whatsappEnquiry } from "@/lib/whatsapp";
 import { VenueMap } from "./VenueMap";
 import { ClosingStamp, useInvitationMotion } from "./InvitationMotion";
 
@@ -339,6 +340,14 @@ export function Invitation({
       </article>
     </section>
   );
+  // Only the demo asks for new customers.
+  const enquiry =
+    i.mode === "demo" && closing.enquiry
+      ? whatsappEnquiry(closing.enquiry, l)
+      : undefined;
+  const sample = i.mode === "demo" && show.sampleLabel && (
+    <span className="label">{t("Sample invitation", "నమూనా ఆహ్వానం")}</span>
+  );
   function switchLanguage() {
     const next = en ? "te" : "en";
     const section = Array.from(
@@ -375,6 +384,7 @@ export function Invitation({
         theme={theme}
         switchTheme={switchTheme}
         menu={menu}
+        enquiry={enquiry}
       />
       <main>
         <Opening l={l} photo={hero} cover={cover} guest={guest} theme={theme} />
@@ -418,12 +428,25 @@ export function Invitation({
             )}
           </div>
         </div>
+        {enquiry && (
+          <div className="yours">
+            {sample}
+            <h2>
+              {t(
+                "Would you like an invitation like this?",
+                "మీ పెళ్లికి కూడా ఇలాంటి ఆహ్వానం కావాలా?",
+              )}
+            </h2>
+            <a className="btn" href={enquiry} target="_blank" rel="noreferrer">
+              <WhatsAppMark />
+              {t("Get yours on WhatsApp", "వాట్సాప్‌లో అడగండి")}
+            </a>
+          </div>
+        )}
         <div className="colophon">
-          {i.mode === "demo" && show.sampleLabel && (
-            <span>{t("Sample invitation", "నమూనా ఆహ్వానం")}</span>
-          )}
+          {!enquiry && sample}
           {closing.credit && (
-            <a href={closing.credit}>
+            <a href={closing.credit} target="_blank" rel="noreferrer">
               {t("Crafted by Luxelancer", "లక్సెలాన్సర్ రూపొందించినది")}
             </a>
           )}

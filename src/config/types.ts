@@ -68,6 +68,7 @@ export type Invitation = {
     photo: Photo;
     contact?: { label: Copy; href: string };
     credit?: string;
+    enquiry?: string;
   };
   // The wording of the page, in the order it appears.
   first: {

@@ -1720,3 +1720,77 @@ html:lang(te) .first-edition main section h2.label {
   font-size: clamp(32px, 2.9vw, 56px);
   line-height: 1.25;
 }
+
+/* Only the demo asks for new customers: here, and in a line under the menu. */
+.yours {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: clamp(44px, 5vw, 76px) 5vw;
+  background: var(--ground);
+  text-align: center;
+}
+.first-edition .yours h2 {
+  margin: 0;
+  font:
+    400 clamp(42px, 4.1vw, 78px)/1 Italianno,
+    NTR,
+    cursive;
+  letter-spacing: 0;
+  color: var(--gilding);
+  text-wrap: balance;
+}
+html:lang(te) .first-edition .yours h2 {
+  font-size: clamp(30px, 2.9vw, 56px);
+  line-height: 1.25;
+}
+.yours .label {
+  color: var(--botanical-soft);
+  font-size: 12px;
+}
+@media (max-width: 380px) {
+  .yours .btn:lang(en) {
+    padding-inline: 18px;
+    letter-spacing: 0.08em;
+  }
+}
+/* The line lies over the foot of the menu, which keeps its flower in the corner. */
+.drawer-sheet.asking {
+  --foot: 14px;
+  display: grid;
+}
+.first-edition .drawer-sheet.asking nav {
+  padding-bottom: calc(var(--foot) + 52px + env(safe-area-inset-bottom));
+}
+.drawer-sheet.asking > * {
+  grid-area: 1 / 1;
+}
+.drawer-yours {
+  place-self: end center;
+  position: relative;
+  margin-bottom: calc(var(--foot) + env(safe-area-inset-bottom));
+  font-size: 15px;
+}
+/* On a phone it stands above the reach of the leaves. */
+@media (max-width: 600px) {
+  .drawer-sheet.asking {
+    --foot: 14vw;
+  }
+}
+.drawer-yours span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 16px;
+}
+.drawer-yours i {
+  font-style: normal;
+}
+.drawer-yours b {
+  font-weight: 550;
+  /* The gold of the script is too light for letters this small. */
+  color: color-mix(in srgb, var(--gilding) 74%, var(--ink));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}

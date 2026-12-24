@@ -240,7 +240,13 @@
             }
           }
         },
-        "credit": { "$ref": "#/definitions/web" }
+        "credit": { "$ref": "#/definitions/web" },
+        "enquiry": {
+          "type": "string",
+          "description": "Optional. Luxelancer's WhatsApp number, with + and the country code. Only the demo shows it.",
+          "pattern": "^\\+?\\d[\\d ]{6,18}\\d$",
+          "patternErrorMessage": "needs only digits and spaces, such as +91 98765 43210"
+        }
       }
     },
     "reply": {

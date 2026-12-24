@@ -170,7 +170,7 @@ try {
             target.classList.contains("entered");
           if (!title && !photo) continue;
           const { seen, top } = share(
-            title ? target.closest("section, footer") : target,
+            title ? target.closest("section, .farewell") : target,
           );
           if (seen < 0.55 && top > 0)
             early.push(

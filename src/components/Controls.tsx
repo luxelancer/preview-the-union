@@ -24,13 +24,19 @@ function Music({
   const [playing, setPlaying] = useState(false),
     [error, setError] = useState(false);
   const frame = useRef(0);
+  // The song has stopped only because the guest is elsewhere.
+  const held = useRef(false);
+  const returned = useRef(-Infinity);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   function fade(start: boolean, duration: number) {
+    cancelAnimationFrame(frame.current);
     const player = audio.current!;
-    const then = performance.now();
+    const then = performance.now(),
+      from = player.volume,
+      to = start ? 0.62 : 0;
     const step = () => {
       const v = Math.min(1, (performance.now() - then) / duration);
-      player.volume = 0.62 * (start ? v : 1 - v);
+      player.volume = from + (to - from) * v;
       if (v < 1) frame.current = requestAnimationFrame(step);
       else if (!start) player.pause();
     };
@@ -43,12 +49,16 @@ function Music({
     player.volume = 0;
     allowThud();
     await player.play();
-    fade(true, duration);
+    // The guest may have left while the song was loading.
+    if (held.current) player.pause();
+    else fade(true, duration);
   }
   function toggle() {
-    cancelAnimationFrame(frame.current);
+    // The click that brings a guest back to this window has already done it.
+    if (performance.now() - returned.current < 500) return;
+    held.current = false;
     setError(false);
-    if (audio.current!.paused) start(400).catch(() => setError(true));
+    if (audio.current!.paused) start(400).catch(() => setError(!held.current));
     else fade(false, 400);
   }
   useEffect(() => {
@@ -60,6 +70,42 @@ function Music({
     };
     window.addEventListener(envelopeOpened, opened);
     return () => window.removeEventListener(envelopeOpened, opened);
+  });
+  useEffect(() => {
+    // The song stops while the guest is in another tab, window or app, and goes
+    // on from the same place when they return. A song they paused stays paused.
+    const player = audio.current!;
+    const leave = () => {
+      // A map or other frame on this page takes the focus without leaving it.
+      if (!document.hidden && document.hasFocus()) return;
+      if (!player.paused) held.current = true;
+      if (!held.current) return;
+      // A hidden page draws nothing, so there it could not fade.
+      if (document.hidden) {
+        cancelAnimationFrame(frame.current);
+        player.pause();
+      } else fade(false, 300);
+    };
+    const enter = () => {
+      if (!held.current || document.hidden || !document.hasFocus()) return;
+      held.current = false;
+      returned.current = performance.now();
+      // Where the browser wants a tap first, the record waits for one.
+      if (player.paused)
+        start(900).catch(() => {
+          returned.current = -Infinity;
+        });
+      else fade(true, 400);
+    };
+    const change = () => (document.hidden ? leave() : enter());
+    document.addEventListener("visibilitychange", change);
+    window.addEventListener("blur", leave);
+    window.addEventListener("focus", enter);
+    return () => {
+      document.removeEventListener("visibilitychange", change);
+      window.removeEventListener("blur", leave);
+      window.removeEventListener("focus", enter);
+    };
   });
   return (
     <>
@@ -206,12 +252,15 @@ export function Controls({
   theme,
   switchTheme,
   menu,
+  enquiry,
 }: {
   l: Language;
   switchLanguage: () => void;
   theme: Theme;
   switchTheme: (theme: Theme) => void;
   menu: [string, string][];
+  // Where a visitor to the demo asks for one like it.
+  enquiry?: string;
 }) {
   const nav = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -318,7 +367,25 @@ export function Controls({
         <svg className="drawer-wave" aria-hidden="true">
           <path />
         </svg>
-        <div className="drawer-sheet paper">{list}</div>
+        <div className={"drawer-sheet paper" + (enquiry ? " asking" : "")}>
+          {list}
+          {enquiry && (
+            <a
+              className="drawer-yours"
+              href={enquiry}
+              target="_blank"
+              rel="noreferrer"
+              onClick={dismiss}
+            >
+              <span>
+                <i>
+                  {en ? "Love this invitation?" : "ఈ ఆహ్వానం నచ్చిందా?"}{" "}
+                  <b>{en ? "Get yours" : "మీ కోసం అడగండి"}</b>
+                </i>
+              </span>
+            </a>
+          )}
+        </div>
       </dialog>
     </>
   );
