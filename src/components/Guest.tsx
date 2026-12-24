@@ -7,6 +7,7 @@ import {
 } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language } from "@/config/types";
+import { Arrow } from "./Arrow";
 import { Icon } from "./shared";
 
 export function useGuest() {
@@ -81,7 +82,8 @@ export function Travel({ l }: { l: Language }) {
               <p>{text}</p>
               {link && (
                 <a target="_blank" rel="noreferrer" href={link}>
-                  {en ? "Hotel information" : "హోటల్ వివరాలు"} ↗
+                  {en ? "Hotel information" : "హోటల్ వివరాలు"}
+                  <Arrow to="out" />
                 </a>
               )}
             </div>

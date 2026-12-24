@@ -17,6 +17,7 @@ import { Gallery } from "./Gallery";
 import { FittedName, WholeWords } from "./FittedName";
 import { fitNames, widestWord } from "@/lib/names";
 import { whatsappEnquiry } from "@/lib/whatsapp";
+import { Arrow } from "./Arrow";
 import { VenueMap } from "./VenueMap";
 import { ClosingStamp, useInvitationMotion } from "./InvitationMotion";
 
@@ -238,7 +239,7 @@ export function Invitation({
     <a className={className} target="_blank" rel="noreferrer" href={venue.map}>
       <Icon name="pin" />
       {t("Open in Maps", "మ్యాప్స్‌లో చూడండి")}
-      <Icon name="external" />
+      <Arrow to="out" />
     </a>
   );
   const sharedVenue =
@@ -289,7 +290,7 @@ export function Invitation({
                     rel="noreferrer"
                   >
                     {e.venue.name[l]}
-                    <Icon name="external" />
+                    <Arrow to="out" />
                   </a>
                 ) : (
                   <p className="event-space">{e.venue.name[l]}</p>
@@ -450,7 +451,10 @@ export function Invitation({
               {t("Crafted by Luxelancer", "లక్సెలాన్సర్ రూపొందించినది")}
             </a>
           )}
-          <a href="#home">{t("Back to top", "పైకి")} ↑</a>
+          <a href="#home">
+            {t("Back to top", "పైకి")}
+            <Arrow to="up" />
+          </a>
         </div>
       </footer>
     </div>

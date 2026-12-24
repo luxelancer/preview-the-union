@@ -86,7 +86,7 @@ export default function Personalise() {
             >
               Copy link
             </button>{" "}
-            · <a href={url}>Preview ↗</a>
+            · <a href={url}>Preview</a>
             <p role="status">{status}</p>
           </>
         )}

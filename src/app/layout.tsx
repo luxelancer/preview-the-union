@@ -6,7 +6,6 @@ import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "@fontsource/bodoni-moda/latin-400.css";
 import "@fontsource-variable/jost";
 import "@fontsource/italianno/latin-400.css";
-import "@fontsource/ntr/telugu-400.css";
 import "@fontsource/noto-serif-telugu/telugu-400.css";
 import "./globals.css";
 import "./first.css";
@@ -17,6 +16,7 @@ import "./celebrations.css";
 import "./monogram.css";
 import "./venue-map.css";
 import "./album.css";
+import "./arrow.css";
 export async function generateViewport(): Promise<Viewport> {
   return { viewportFit: "cover", themeColor: themes[await theme()].bar };
 }

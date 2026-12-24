@@ -1,0 +1,59 @@
+/* The small arrow after a link. The tip moves, and the line follows it. */
+.arrow {
+  width: 1.15em;
+  height: 1.15em;
+  overflow: visible;
+}
+.first-edition :is(.colophon, .answer) a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrow :is(.shaft, .tip) {
+    transform-box: view-box;
+    transform-origin: 12px 21px;
+  }
+  /* Not while the words beside it wait for their turn to appear. */
+  .arrow[data-seen=""]:not([data-waiting] *) :is(.shaft, .tip) {
+    animation-duration: 1.25s;
+    animation-delay: 0.7s;
+    animation-iteration-count: 2;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .arrow[data-seen=""]:not([data-waiting] *) .shaft {
+    animation-name: shaft-follows;
+  }
+  .arrow[data-seen=""]:not([data-waiting] *) .tip {
+    animation-name: tip-reaches;
+  }
+  /* Pointing at the link or pressing it holds the tip forward, once it rests. */
+  .arrow :is(.shaft, .tip) {
+    transition: transform 0.45s cubic-bezier(0.2, 0.76, 0.22, 1);
+  }
+  @media (hover: hover) {
+    a:hover > .arrow:not([data-seen]) .tip {
+      transform: translateY(-7px);
+    }
+    a:hover > .arrow:not([data-seen]) .shaft {
+      transform: scaleY(1.412);
+    }
+  }
+  a:is(:focus-visible, :active) > .arrow:not([data-seen]) .tip {
+    transform: translateY(-7px);
+  }
+  a:is(:focus-visible, :active) > .arrow:not([data-seen]) .shaft {
+    transform: scaleY(1.412);
+  }
+}
+@keyframes tip-reaches {
+  42% {
+    transform: translateY(-7px);
+  }
+}
+/* 24 / 17: the line grows by as much as the tip moves. */
+@keyframes shaft-follows {
+  42% {
+    transform: scaleY(1.412);
+  }
+}

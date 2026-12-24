@@ -126,6 +126,49 @@ try {
       /google.com\/maps.+Falaknuma/,
     );
 
+  // The arrow after a link reaches forward as a guest comes to it, each time,
+  // and then rests. With reduced motion it stays still.
+  for (const [reducedMotion, width, height] of [
+    ["no-preference", 390, 844],
+    ["no-preference", 1920, 1080],
+    ["reduce", 390, 844],
+  ]) {
+    const page = await browser.newPage({
+      reducedMotion,
+      viewport: { width, height },
+    });
+    const fonts = [];
+    page.on("request", (r) => {
+      if (r.resourceType() === "font") fonts.push(r.url());
+    });
+    await page.goto(url + "/?cover=0&lang=en", { waitUntil: "networkidle" });
+    const reach = () =>
+      page.evaluate(() => {
+        const tip = document.querySelector(".colophon .tip");
+        return -new DOMMatrix(getComputedStyle(tip).transform).f;
+      });
+    for (let visit = 0; visit < 2; visit++) {
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(300);
+      await page.evaluate(() => scrollTo({ top: 1e6, behavior: "instant" }));
+      let most = 0;
+      for (let k = 0; k < 60; k++) {
+        most = Math.max(most, await reach());
+        await page.waitForTimeout(30);
+      }
+      if (reducedMotion === "reduce") assert.equal(most, 0);
+      else assert.ok(most > 5, "the tip reaches forward, " + most);
+      await page.waitForTimeout(2500);
+      assert.ok(Math.abs(await reach()) < 0.01);
+    }
+    // A page in English has no use for the Telugu font.
+    assert.deepEqual(
+      fonts.filter((font) => /telugu/.test(font)),
+      [],
+    );
+    await page.close();
+  }
+
   // No coloured flash on a tap, and a clear outline from the keyboard.
   const flashes = await p.evaluate(() =>
     [...document.querySelectorAll("a,button,summary,label,input,select,img")]
