@@ -77,13 +77,13 @@ try {
     await p.waitForSelector("#home.inside h1:focus");
     assert.equal(await p.locator(".envelope").count(), 0);
     for (const shown of ["#invitation", "#reply", "#keepsake", ".hamburger"])
-      assert.ok(await p.locator(shown).isVisible(), shown);
+      await p.locator(shown).waitFor({ timeout: 1000 });
     // The layout targets below are for a link without a greeting.
     await p.goto("about:blank");
     await p.goto(url + "/?cover=0&lang=" + l, { waitUntil: "networkidle" });
     assert.deepEqual(
       await p
-        .locator("main>section")
+        .locator("main section")
         .evaluateAll((nodes) => nodes.map((n) => n.id)),
       [
         "home",
@@ -762,7 +762,7 @@ try {
             .map((el) => {
               const box = el.getBoundingClientRect();
               return [
-                el.closest("[id]").id,
+                el.closest("[id]")?.id,
                 el.tagName,
                 Math.round(box.top + scrollY),
                 el.offsetHeight,
@@ -846,6 +846,49 @@ try {
     await page.click(".envelope");
     await page.waitForSelector("#home.inside", { timeout: 12000 });
     await lost.close();
+  }
+  // The sections are laid out behind the sealed envelope, where nobody can see or
+  // reach them, and all of them are there once it has opened.
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    const page = await browser.newPage({ viewport });
+    await page.goto(url + "/?lang=en", { waitUntil: "load" });
+    await page.waitForFunction(() => {
+      const parts = [...document.querySelectorAll(".ahead > *")];
+      return parts.length > 8 && parts.every((part) => "laid" in part.dataset);
+    });
+    assert.deepEqual(
+      await page.evaluate(() => ({
+        // The page is no longer than the envelope's own screen.
+        longer:
+          document.documentElement.scrollHeight -
+          document.querySelector("#home").offsetHeight,
+        seen: [...document.querySelectorAll(".ahead > *")].filter((part) =>
+          part.checkVisibility(),
+        ).length,
+        reached: [...document.querySelectorAll(".ahead :is(a, button, input)")]
+          .filter((link) => {
+            link.focus();
+            return document.activeElement === link;
+          })
+          .map((link) => link.textContent),
+      })),
+      { longer: 0, seen: 0, reached: [] },
+    );
+    await page.click(".envelope");
+    await page.waitForSelector("#home.inside");
+    await page.waitForFunction(
+      () =>
+        !document.querySelector(".behind") &&
+        [...document.querySelectorAll(".ahead > *")].every((part) =>
+          part.checkVisibility(),
+        ),
+      undefined,
+      { timeout: 1500 },
+    );
+    await page.close();
   }
   // A page whose scripts are off, or never arrive, opens too.
   for (const scripts of [false, true]) {

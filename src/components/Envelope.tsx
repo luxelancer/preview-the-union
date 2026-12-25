@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Theme } from "@/config/types";
 import { openingShown } from "@/lib/scenes";
+import { bringBack } from "./ahead";
 import { EnvelopePaper } from "./EnvelopePaper";
 import { Seal } from "./Seal";
 import { width as widthOf } from "@/lib/names";
@@ -322,7 +323,13 @@ export function Envelope({
             if (!(animation instanceof CSSAnimation)) animation.cancel();
           delete home.dataset.flap;
           delete home.dataset.print;
-          window.dispatchEvent(new Event(openingShown));
+          // The photograph lands first, and the names set out just after it.
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              window.dispatchEvent(new Event(openingShown));
+              requestAnimationFrame(bringBack);
+            }),
+          );
         }}
       >
         <EnvelopePaper shape="wide" theme={theme} />

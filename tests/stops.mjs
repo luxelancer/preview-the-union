@@ -114,6 +114,7 @@ try {
       assert.deepEqual(await waiting(), all, "plays behind the envelope");
       await page.click(".envelope");
       await page.waitForSelector(".headline time:not([data-waiting])");
+      await page.waitForSelector(".behind", { state: "detached" });
       assert.deepEqual(await waiting(), all, "plays before the guest is there");
       for (const id of ids) {
         // One that shared the screen with the section before may have begun.

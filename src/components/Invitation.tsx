@@ -1,5 +1,5 @@
 "use client";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { invitation as i } from "@/config/demo";
 import type { Language, Photo, Theme } from "@/config/types";
@@ -12,6 +12,7 @@ import { Wedding } from "./Wedding";
 import { Reply } from "./Reply";
 import { useGuest, Families, Travel } from "./Guest";
 import { useShortAddress } from "./address";
+import { useLayoutAhead } from "./ahead";
 import { SaveAll } from "./Calendar";
 import { Gallery } from "./Gallery";
 import { FittedName, WholeWords } from "./FittedName";
@@ -100,6 +101,10 @@ export function Invitation({
   useInvitationMotion();
   const [l, setLanguage] = useState(initial),
     [theme, setTheme] = useState(look);
+  const page = useRef<HTMLDivElement>(null);
+  // Hidden until the envelope opens. See ahead.ts.
+  const ahead = cover ? "ahead behind" : "ahead";
+  useLayoutAhead(page, l, theme, guest);
   const en = l === "en",
     t = (english: string, telugu: string) => (en ? english : telugu);
   const { bride, groom, story, venue, closing, show } = i;
@@ -352,7 +357,7 @@ export function Invitation({
   function switchLanguage() {
     const next = en ? "te" : "en";
     const section = Array.from(
-      document.querySelectorAll("main > section,footer"),
+      document.querySelectorAll("main section,footer"),
     ).find((s) => s.getBoundingClientRect().bottom > 90);
     const top = section?.getBoundingClientRect().top ?? 0;
     document.documentElement.lang = next;
@@ -378,7 +383,7 @@ export function Invitation({
       "union-theme=" + next + "; Max-Age=31536000; Path=/; SameSite=Lax";
   }
   return (
-    <div className="first-edition">
+    <div className="first-edition" ref={page}>
       <Controls
         l={l}
         switchLanguage={switchLanguage}
@@ -389,74 +394,87 @@ export function Invitation({
       />
       <main>
         <Opening l={l} photo={hero} cover={cover} guest={guest} theme={theme} />
-        <section className="paper" id="invitation">
-          <div className="fold">
-            <div className="salutation">
-              <h2>{i.blessing[l]}</h2>
-              {guest && (
-                <p className="recipient">
-                  {en ? "Dear " + guest + "," : "ప్రియమైన " + guest + " గారికి,"}
-                </p>
-              )}
-              <p className="label original-welcome">{i.first.welcome[l]}</p>
+        <div className={ahead}>
+          <section className="paper" id="invitation">
+            <div className="fold">
+              <div className="salutation">
+                <h2>{i.blessing[l]}</h2>
+                {guest && (
+                  <p className="recipient">
+                    {en ? "Dear " + guest + "," : "ప్రియమైన " + guest + " గారికి,"}
+                  </p>
+                )}
+                <p className="label original-welcome">{i.first.welcome[l]}</p>
+              </div>
+              <FamilyPair l={l} />
             </div>
-            <FamilyPair l={l} />
-          </div>
-        </section>
-        {portraits}
-        {itinerary}
-        {ceremony}
-        {locationSection}
-        {show.gallery && !!i.gallery?.length && (
-          <Gallery photos={i.gallery} shapes={shapes} l={l} />
-        )}
-        {show.reply && i.reply && (
-          <Reply l={l} options={i.reply} demo={i.mode === "demo"} />
-        )}
-      </main>
-      <footer id="keepsake">
-        <div className="farewell">
-          <Picture l={l} photo={closing.photo} sizes="100vw" />
-          <div>
-            <ClosingStamp l={l} />
-            <h2>{i.first.closing[l]}</h2>
-            <p className="label">
-              {bride.name[l]} &amp; {groom.name[l]}
-            </p>
-            <p>{format(i.wedding, i.zone, l)}</p>
-            {closing.contact && (
-              <a href={closing.contact.href}>{closing.contact.label[l]}</a>
-            )}
-          </div>
+          </section>
         </div>
-        {enquiry && (
-          <div className="yours">
-            {sample}
-            <h2>
-              {t(
-                "Would you like an invitation like this?",
-                "మీ పెళ్లికి కూడా ఇలాంటి ఆహ్వానం కావాలా?",
-              )}
-            </h2>
-            <a className="btn" href={enquiry} target="_blank" rel="noreferrer">
-              <WhatsAppMark />
-              {t("Get yours on WhatsApp", "వాట్సాప్‌లో అడగండి")}
-            </a>
-          </div>
-        )}
-        <div className="colophon">
-          {!enquiry && sample}
-          {closing.credit && (
-            <a href={closing.credit} target="_blank" rel="noreferrer">
-              {t("Crafted by Luxelancer", "లక్సెలాన్సర్ రూపొందించినది")}
-            </a>
+        <div className={ahead}>
+          {portraits}
+          {itinerary}
+        </div>
+        <div className={ahead}>
+          {ceremony}
+          {locationSection}
+          {show.gallery && !!i.gallery?.length && (
+            <Gallery photos={i.gallery} shapes={shapes} l={l} />
           )}
-          <a href="#home">
-            {t("Back to top", "పైకి")}
-            <Arrow to="up" />
-          </a>
+          {show.reply && i.reply && (
+            <Reply l={l} options={i.reply} demo={i.mode === "demo"} />
+          )}
         </div>
-      </footer>
+      </main>
+      <div className={ahead}>
+        <footer id="keepsake">
+          <div className="farewell">
+            <Picture l={l} photo={closing.photo} sizes="100vw" />
+            <div>
+              <ClosingStamp l={l} />
+              <h2>{i.first.closing[l]}</h2>
+              <p className="label">
+                {bride.name[l]} &amp; {groom.name[l]}
+              </p>
+              <p>{format(i.wedding, i.zone, l)}</p>
+              {closing.contact && (
+                <a href={closing.contact.href}>{closing.contact.label[l]}</a>
+              )}
+            </div>
+          </div>
+          {enquiry && (
+            <div className="yours">
+              {sample}
+              <h2>
+                {t(
+                  "Would you like an invitation like this?",
+                  "మీ పెళ్లికి కూడా ఇలాంటి ఆహ్వానం కావాలా?",
+                )}
+              </h2>
+              <a
+                className="btn"
+                href={enquiry}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <WhatsAppMark />
+                {t("Get yours on WhatsApp", "వాట్సాప్‌లో అడగండి")}
+              </a>
+            </div>
+          )}
+          <div className="colophon">
+            {!enquiry && sample}
+            {closing.credit && (
+              <a href={closing.credit} target="_blank" rel="noreferrer">
+                {t("Crafted by Luxelancer", "లక్సెలాన్సర్ రూపొందించినది")}
+              </a>
+            )}
+            <a href="#home">
+              {t("Back to top", "పైకి")}
+              <Arrow to="up" />
+            </a>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

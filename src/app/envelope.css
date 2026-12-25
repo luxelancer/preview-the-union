@@ -60,10 +60,19 @@ html:lang(te) #home.sealed {
   padding-right: 0;
 }
 /* The invitation stays closed, and out of the menu, until the envelope opens. */
-.first-edition #home.sealed ~ *,
-.first-edition:has(#home.sealed) footer,
+.ahead.behind:not([data-laid]),
+.ahead.behind > :not([data-laid]),
 .first-edition:has(#home.sealed) .hamburger {
   display: none;
+}
+/* Laid out ahead of time by ahead.ts, but neither drawn nor within reach. */
+.ahead.behind {
+  content-visibility: hidden;
+}
+@supports not (content-visibility: hidden) {
+  .ahead.behind {
+    display: none;
+  }
 }
 .sealed .opening-photo {
   visibility: hidden;
