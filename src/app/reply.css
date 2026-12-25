@@ -144,11 +144,43 @@
 .first-edition #reply .hint {
   margin: 2px 0 20px;
 }
+/* A sample thanks its visitor, in the script of the headings. */
+.first-edition #response:has(strong) {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-block: 56px;
+  text-wrap: balance;
+  animation: thanks 0.7s var(--silk);
+}
+.first-edition #response strong {
+  display: block;
+  margin-bottom: 10px;
+  font:
+    400 clamp(38px, 11vw, 46px)/1.05 Italianno,
+    var(--serif);
+  color: var(--knot-dark);
+  overflow-wrap: anywhere;
+}
+@keyframes thanks {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-edition #response:has(strong) {
+    animation: none;
+  }
+}
 html:lang(te)
   .first-edition
   #reply
   :is(.reply > label, legend, #joining, #party) {
   font: 400 18px/1.5 var(--sans);
+}
+html:lang(te) .first-edition #response strong {
+  font: 400 26px/1.4 var(--display);
 }
 /* A phone has little room to give away: the card reaches nearly to the edges of
    the screen, with one fine line around it, and what it saves goes to the

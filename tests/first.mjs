@@ -2,7 +2,7 @@ import { chromium, devices } from "playwright-core";
 import { AxeBuilder } from "@axe-core/playwright";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { languages, telugu } from "./languages.mjs";
+import { demo, languages, telugu } from "./languages.mjs";
 const url = process.env.TEST_URL || "http://127.0.0.1:3000";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -375,8 +375,10 @@ try {
     await p.waitForFunction(
       () => document.querySelector("#response").textContent,
     );
-    const reply = new URL(await p.evaluate(() => window.sent));
-    assert.match(reply.searchParams.get("text"), /:\* 2$/);
+    const sent = await p.evaluate(() => window.sent);
+    // A sample thanks its visitor and sends nothing.
+    if (demo) assert.equal(sent, undefined);
+    else assert.match(new URL(sent).searchParams.get("text"), /:\* 2$/);
     console.log(l, "checked");
   }
   // The full reveal, with motion, on a phone and a laptop.

@@ -3,7 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import assert from "node:assert/strict";
-import { languages, telugu } from "./languages.mjs";
+import { demo, languages, telugu } from "./languages.mjs";
 const url = process.env.TEST_URL ?? "http://127.0.0.1:3000";
 const output = "docs/screens";
 await mkdir(output, { recursive: true });
@@ -240,10 +240,28 @@ try {
   await boxes.nth(0).check();
   await boxes.nth(3).check();
   assert.equal(await response.innerText(), "");
-  await send.click();
-  assert.match(await response.innerText(), /ready in WhatsApp/);
-  assert.match(
-    await sent(),
+  // A sample thanks its visitor and opens nothing. A real reply is written out
+  // in WhatsApp.
+  const reply = async (text, without) => {
+    await send.click();
+    if (demo) {
+      assert.match(await response.innerText(), /Thank you, Demo guest/);
+      assert.match(await response.innerText(), /nothing was sent/);
+      assert.equal(await p.evaluate(() => window.sent), undefined);
+      await p.waitForFunction(() => {
+        const { top, bottom } = document
+          .querySelector("#response")
+          .getBoundingClientRect();
+        return top >= 0 && bottom <= innerHeight;
+      });
+      return;
+    }
+    assert.match(await response.innerText(), /ready in WhatsApp/);
+    const written = await sent();
+    if (text) assert.match(written, text);
+    if (without) assert.doesNotMatch(written, without);
+  };
+  await reply(
     /Demo guest\n.*Yes.*\n\*Celebrations:\* Haldi, Wedding\n\*Guests:\* 3$/,
   );
   await more.click();
@@ -251,9 +269,7 @@ try {
   await p.locator("[value=false]").check();
   await party.waitFor({ state: "hidden" });
   assert.equal(await response.innerText(), "");
-  await send.click();
-  assert.match(await response.innerText(), /ready in WhatsApp/);
-  assert.doesNotMatch(await sent(), /Guests|Celebrations/);
+  await reply(/Demo guest/, /Guests|Celebrations/);
   // Another change of mind finds the same celebrations ticked.
   await p.locator("[value=true]").check();
   assert.ok(await boxes.nth(3).isChecked());

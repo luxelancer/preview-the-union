@@ -1,4 +1,10 @@
-import { useRef, useState, type CSSProperties, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import { invitation as i } from "@/config/demo";
 import type { Language, Invitation } from "@/config/types";
 import { choices } from "@/lib/celebrations";
@@ -31,12 +37,15 @@ export function Reply({
   >();
   const offered = choices(i);
   const token = useRef("");
-  const [preview, setPreview] = useState<{
-    name: string;
-    count: number;
-    joining: string[];
-  }>();
+  // Whom the sample thanks.
+  const [guest, setGuest] = useState("");
   const busy = result === "sending" || result === "saved";
+  // The thanks may open below the edge of the screen.
+  const thanks = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (result === "preview")
+      thanks.current?.scrollIntoView({ block: "nearest" });
+  }, [result]);
   // An edited reply is a new one.
   function edited() {
     token.current = "";
@@ -69,7 +78,13 @@ export function Reply({
     }
     if (error)
       form.querySelector<HTMLElement>('[name="' + error + '"]')?.focus();
-    if (options.whatsapp && !error) {
+    // A sample goes as far as a real invitation, but sends nothing.
+    if (error || demo) {
+      setGuest(name);
+      set(error ?? "preview");
+      return;
+    }
+    if (options.whatsapp) {
       const link = whatsappReply(i, options.whatsapp, l, {
         name,
         attending,
@@ -82,16 +97,6 @@ export function Reply({
       if (tab) tab.opener = null;
       else window.location.assign(link);
       set("ready");
-      return;
-    }
-    if (demo && !error)
-      setPreview({
-        name,
-        count: guests,
-        joining: joining.map((title) => title[l]),
-      });
-    if (error || demo) {
-      set(error ?? "preview");
       return;
     }
     if (busy) return;
@@ -257,22 +262,22 @@ export function Reply({
             </label>
           </div>
         </fieldset>
-        {options.whatsapp ? (
+        {demo ? (
           <p className="hint">
             {en
-              ? "WhatsApp will open with your reply written out. Just press send."
-              : "మీ సమాధానంతో వాట్సాప్ తెరుచుకుంటుంది. అక్కడ పంపండి నొక్కితే చాలు."}
+              ? "This is a sample, so your reply won’t be sent."
+              : "ఇది నమూనా మాత్రమే. మీ సమాధానాన్ని పంపము."}
           </p>
         ) : (
-          demo && (
+          options.whatsapp && (
             <p className="hint">
               {en
-                ? "Demo only. Your reply won’t be saved or sent."
-                : "ఇది నమూనా మాత్రమే. మీ సమాధానాన్ని భద్రపరచము లేదా పంపము."}
+                ? "WhatsApp will open with your reply written out. Just press send."
+                : "మీ సమాధానంతో వాట్సాప్ తెరుచుకుంటుంది. అక్కడ పంపండి నొక్కితే చాలు."}
             </p>
           )
         )}
-        <button className="btn" disabled={busy || result === "preview"}>
+        <button className="btn" disabled={busy}>
           {options.whatsapp && <WhatsAppMark />}
           {options.whatsapp
             ? en
@@ -290,21 +295,10 @@ export function Reply({
                   ? "Send my reply"
                   : "సమాధానం పంపండి"}
         </button>
-        <p role="status" id="response">
+        <p role="status" id="response" ref={thanks}>
           {result === "saved" && <OrbitMonogram l={l} />}
-          {result === "preview" && preview && (
-            <>
-              {preview.name} ·{" "}
-              {preview.count
-                ? en
-                  ? "Attending, party of " + preview.count
-                  : "వస్తున్నాం, మొత్తం " + preview.count + " మంది"
-                : en
-                  ? "Unable to attend"
-                  : "రాలేకపోతున్నాం"}
-              {preview.joining.length > 0 && " · " + preview.joining.join(", ")}
-              <br />
-            </>
+          {result === "preview" && (
+            <strong>{(en ? "Thank you, " : "ధన్యవాదాలు, ") + guest}</strong>
           )}
           {result &&
             {
@@ -326,8 +320,12 @@ export function Reply({
                 ? "Your reply is ready in WhatsApp. Press send there so that it reaches us."
                 : "మీ సమాధానం వాట్సాప్‌లో సిద్ధంగా ఉంది. మాకు చేరాలంటే అక్కడ పంపండి నొక్కండి.",
               preview: en
-                ? "Your reply is complete. Nothing was sent in this demo."
-                : "మీ సమాధానం పూర్తయింది. ఈ నమూనాలో ఏమీ పంపబడలేదు.",
+                ? options.whatsapp
+                  ? "This is a sample invitation, so nothing was sent. In a real one, your reply opens in WhatsApp, ready for the couple."
+                  : "This is a sample invitation, so nothing was sent. In a real one, your reply goes to the couple."
+                : options.whatsapp
+                  ? "ఇది నమూనా ఆహ్వానం, కాబట్టి ఏమీ పంపలేదు. అసలు ఆహ్వానంలో మీ సమాధానం వాట్సాప్‌లో సిద్ధంగా తెరుచుకుంటుంది."
+                  : "ఇది నమూనా ఆహ్వానం, కాబట్టి ఏమీ పంపలేదు. అసలు ఆహ్వానంలో మీ సమాధానం జంటకు చేరుతుంది.",
             }[result]}
         </p>
       </form>
