@@ -228,6 +228,51 @@ try {
   });
   await greeted.close();
 
+  // For the first letter of a new line, Safari also gives an empty box at the end
+  // of the line before. The moving copies still keep every word whole.
+  for (const size of [sizes[0], sizes[2]]) {
+    const page = await open(size);
+    await page.evaluate(() => {
+      const { getClientRects } = Range.prototype;
+      window.wrapped = 0;
+      Range.prototype.getClientRects = function () {
+        const boxes = [...getClientRects.call(this)];
+        const { startContainer: node, startOffset: at } = this;
+        if (node.nodeType !== Node.TEXT_NODE || !at || !boxes[0]) return boxes;
+        const before = document.createRange();
+        before.setStart(node, at - 1);
+        before.setEnd(node, at);
+        const last = getClientRects.call(before)[0];
+        if (!last || Math.abs(last.top - boxes[0].top) < 3) return boxes;
+        window.wrapped++;
+        return [new DOMRect(last.right, last.top, 0, last.height), ...boxes];
+      };
+    });
+    for (const [section, title] of [
+      ["#invitation", ".salutation"],
+      ["#keepsake", ".farewell"],
+    ]) {
+      await show(page, section);
+      const copies = page.locator(".title-copies");
+      await copies.waitFor({ state: "attached" });
+      const words = (text) => text.split(/\s+/).filter(Boolean);
+      const whole = words(await page.locator(title).innerText()).map((word) =>
+        word.toLowerCase(),
+      );
+      const moving = await copies.locator("span").allTextContents();
+      assert.deepEqual(
+        moving
+          .flatMap(words)
+          .filter((word) => !whole.includes(word.toLowerCase())),
+        [],
+        `${section} ${size.width} splits no word`,
+      );
+      await copies.waitFor({ state: "detached" });
+    }
+    assert.ok(await page.evaluate(() => wrapped), "a line has been wrapped");
+    await page.close();
+  }
+
   // Passing a title by, using a button and changing the theme all bring the
   // words to rest.
   const page = await open(sizes[0]);

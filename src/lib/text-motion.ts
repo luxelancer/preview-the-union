@@ -30,7 +30,10 @@ function lines(part: Element) {
     for (let j = 0; j < node.length; j++) {
       range.setStart(node, j);
       range.setEnd(node, j + 1);
-      const box = range.getClientRects()[0];
+      // For the first letter of a new line, Safari also gives an empty box at the
+      // end of the line before.
+      const boxes = [...range.getClientRects()];
+      const box = boxes.find(({ width }) => width) ?? boxes[0];
       if (!box) continue;
       if (!run || Math.abs(box.top - run.y) > 3) {
         run = {
