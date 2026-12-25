@@ -1,4 +1,4 @@
-import { expected, reached, type Arrival } from "./scenes";
+import { expected, reached, rewound, type Arrival } from "./scenes";
 
 // The album hangs as one wall of uncropped photographs. A view of the wall
 // moves in on one of them, across to the next and back again.
@@ -237,6 +237,26 @@ export class Album {
     this.size.observe(wall);
     this.correctShapes();
     this.followTouch();
+    const { signal } = this.listeners;
+    // A guest who reaches it with the keyboard needs the whole wall at once.
+    wall.addEventListener(
+      "focusin",
+      () => {
+        if (this.phase === "waiting") {
+          this.arrived();
+          this.rest();
+        }
+      },
+      { signal },
+    );
+    // For a guest who comes back to the whole wall, it plays once more.
+    wall.addEventListener(
+      rewound,
+      () => {
+        if (this.phase === "ready" && this.index === WHOLE) this.wait();
+      },
+      { signal },
+    );
   }
 
   destroy() {
@@ -494,17 +514,6 @@ export class Album {
         }
       },
       { signal, once: true },
-    );
-    // A guest who reaches it with the keyboard needs the whole wall at once.
-    this.wall.addEventListener(
-      "focusin",
-      () => {
-        if (this.phase === "waiting") {
-          this.arrived();
-          this.rest();
-        }
-      },
-      { signal },
     );
   }
   private async arrive(delay = 0) {

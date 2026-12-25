@@ -18,6 +18,10 @@ interface Title {
   room: () => DOMRect;
   most?: number;
   delay?: number;
+  // The second time, nothing but its place is free of words to read.
+  crowded?: boolean;
+  // It moves so little that one copy of it is enough.
+  one?: boolean;
 }
 type Share = [own: number, screen: number];
 interface Cue {
@@ -43,6 +47,9 @@ interface Cue {
   play?: (delay: number) => Animation[];
   // What else it sets on the page, also when it only fades in.
   mark?: () => void;
+  // It plays again on a fresh visit, with these changes. Words to read stay
+  // where they are, so nobody waits for them twice.
+  again?: true | Partial<Cue>;
 }
 // One title or cue on the move, and how fast it runs.
 interface Playing {
@@ -66,6 +73,8 @@ interface Scene {
   playing: Playing[];
   // Undoes what the scene has set on the page.
   rest?: () => void;
+  // Made ready for a second time.
+  again?: boolean;
 }
 
 // By now the title is close to its place, and words beside it can follow.
@@ -99,6 +108,8 @@ const sliver = 32;
 
 // Tells a photograph that runs its own movement that the guest has reached it.
 export const reached = "reached";
+// Tells it to go back to how a guest first finds it.
+export const rewound = "rewound";
 export interface Arrival {
   // The time it still has to wait.
   delay: number;
@@ -166,7 +177,12 @@ const unplayed = () => ({
   playing: [],
 });
 
-function plan(page: Element): Scene[] {
+// The sections that play again on a fresh visit. A guest comes back to the
+// others to look something up or to answer, and finds them as they were.
+const dear = ["invitation", "couple", "story", "events", "gallery", "keepsake"];
+
+// All sections as a guest first meets them, or one of them for a second time.
+function plan(page: Element, again?: string): Scene[] {
   const all = (selector: string, within: Element = page) => [
     ...within.querySelectorAll<HTMLElement>(selector),
   ];
@@ -178,9 +194,20 @@ function plan(page: Element): Scene[] {
       rest?: () => void;
     },
   ): Scene[] =>
-    all("#" + id).map((section) => {
+    all(again && again !== id ? ":not(*)" : "#" + id).map((section) => {
       const { title, cues, rest } = build(section);
       const shown = title?.parts.length ? title : undefined;
+      if (again && shown?.crowded) {
+        // It settles from a little above its place, clear of all that is there.
+        shown.most = 1.35;
+        shown.one = true;
+        shown.room = () => grown(shown.parts, 1.35, 1);
+      }
+      const wanted = again
+        ? cues.flatMap(({ again, ...cue }) =>
+            again ? { ...cue, ...(again === true ? {} : again) } : [],
+          )
+        : cues;
       return {
         section,
         rest,
@@ -188,7 +215,8 @@ function plan(page: Element): Scene[] {
         ...unplayed(),
         began: !shown,
         clock: shown ? 0 : over,
-        cues: cues.filter(({ parts, photo, play }) =>
+        again: Boolean(again),
+        cues: wanted.filter(({ parts, photo, play }) =>
           Boolean(parts.length || photo || play),
         ),
       };
@@ -209,11 +237,17 @@ function plan(page: Element): Scene[] {
       const parts = all(".salutation", section);
       const knot = section.querySelector<SVGSVGElement>(".gold-knot")!;
       return {
-        title: { parts, stage: section, room: () => inside(section, 0.8) },
+        title: {
+          parts,
+          stage: section,
+          room: () => inside(section, 0.8),
+          crowded: true,
+        },
         cues: all(".jasmine-pair", section).map((pair) => ({
           stage: pair,
           lead: 700,
           parts: all("h3, p, .gold-knot", pair),
+          again: { parts: [knot], play: (delay) => drawTogether(knot, delay) },
           // The names come out while the two lines of the "&" run together.
           play: (delay) => [
             ...drawTogether(knot, delay),
@@ -234,11 +268,18 @@ function plan(page: Element): Scene[] {
         parts: all("h2", section),
         stage: section,
         room: () => inside(section, 0.86),
+        crowded: true,
       },
       cues: all("figure", section).flatMap((figure) => {
         const photo = all(".portrait", figure)[0];
         const words = all("figcaption > *", figure);
-        const portrait: Cue = { stage: photo, lead: 500, photo, parts: [] };
+        const portrait: Cue = {
+          stage: photo,
+          lead: 500,
+          photo,
+          parts: [],
+          again: true,
+        };
         const column = words[0]?.parentElement;
         return [
           portrait,
@@ -266,6 +307,7 @@ function plan(page: Element): Scene[] {
           parts: all("h2", article),
           stage: article,
           room: () => inside(article, 1),
+          crowded: true,
         },
         cues: [
           {
@@ -275,6 +317,7 @@ function plan(page: Element): Scene[] {
             // so the guest does not look at an empty one.
             enough: [0.62, 0.5],
             middle: () => heartGrows,
+            again: true,
             parts: [picture],
             play: (delay) =>
               (drawing = drawHeart(
@@ -305,6 +348,7 @@ function plan(page: Element): Scene[] {
         parts: all("h2", section),
         stage: section,
         room: () => inside(section, 0.82),
+        crowded: true,
       },
       cues: [
         ...all(".celebration-venue", section).map((place) => ({
@@ -314,7 +358,7 @@ function plan(page: Element): Scene[] {
           play: (delay: number) =>
             slideOut([place], { behind: section.querySelector("h2"), delay }),
         })),
-        ...all("li", section).map((event) => {
+        ...all(".celebrations li", section).map((event) => {
           const words = all(".event-text > *", event);
           // The build may write a time in either unit.
           const time = (name: string) => {
@@ -327,6 +371,8 @@ function plan(page: Element): Scene[] {
             middle: () => time("--rest"),
             photo: event,
             parts: [],
+            // Its photograph opens in its place, clear of the words beside it.
+            again: { middle: undefined, mark: undefined, play: undefined },
             // The line reaches as far as the last event that has come.
             mark: () => {
               const list = event.parentElement!,
@@ -351,6 +397,7 @@ function plan(page: Element): Scene[] {
         ...fade(all(".celebration-actions", section)),
       ],
     })).map((scene) => {
+      if (scene.again) return scene;
       const list = scene.section.querySelector("ol");
       list?.style.setProperty("--drawn", "0");
       scene.rest = () => list?.style.removeProperty("--drawn");
@@ -431,6 +478,7 @@ function plan(page: Element): Scene[] {
       cues: all(".album", section).map((album) => ({
         stage: album,
         lead: 850,
+        again: true,
         parts: [album],
         play: (delay) => {
           tell(album, { delay });
@@ -471,6 +519,7 @@ function plan(page: Element): Scene[] {
           stage,
           room: () => grown(parts, 1.5, 0),
           most: 1.5,
+          crowded: true,
         },
         cues: [
           {
@@ -487,6 +536,8 @@ function plan(page: Element): Scene[] {
             // The date is coming to rest. The stamp signs under it all.
             lead: signing,
             least: 0.75,
+            // The lines under the title are in place already.
+            again: { lead: signing - 450 },
             parts: all(".stamp-motion", stamp),
             // It keeps its own time: a strike that is hurried has no weight.
             play: (delay) => {
@@ -598,7 +649,8 @@ function start(scene: Scene) {
   scene.from = { time: performance.now(), y: window.scrollY };
 }
 
-function playTitle(scene: Scene, { parts, stage, room, most, delay }: Title) {
+function playTitle(scene: Scene, title: Title) {
+  const { parts, stage, room, most, delay, one } = title;
   parts.forEach((part) => delete part.dataset.waiting);
   scene.began = true;
   // A guest who comes from below finds the title already in place.
@@ -618,6 +670,7 @@ function playTitle(scene: Scene, { parts, stage, room, most, delay }: Title) {
     words: drawBack(parts, new DOMRect(left, from, width, to - from), {
       most,
       delay,
+      one,
     }),
     photos: [],
     rate: 1,
@@ -682,20 +735,25 @@ function showCue(scene: Scene, cue: Cue, delay: number) {
   });
 }
 
-/* Plays each section once, as the guest reaches it. All of it is plain, visible
-   text until this runs, and again as soon as anything interrupts it. */
+// Hides what a scene is going to show.
+function prepare({ title, cues }: Scene) {
+  title?.parts.forEach((part) => (part.dataset.waiting = ""));
+  for (const { parts, photo } of cues) {
+    parts.forEach((part) => (part.dataset.waiting = ""));
+    photo?.classList.remove("entered");
+    photo?.classList.add("motion-ready");
+  }
+}
+
+/* Plays each section as the guest reaches it, and the most beautiful parts again
+   for a guest who has been back to the opening photograph. All of it is plain,
+   visible text until this runs, and again as soon as anything interrupts it. */
 export function playScenes(page: Element) {
   scenes = plan(page);
   const listeners = new AbortController(),
     { signal } = listeners;
 
-  for (const { title, cues } of scenes) {
-    title?.parts.forEach((part) => (part.dataset.waiting = ""));
-    for (const { parts, photo } of cues) {
-      parts.forEach((part) => (part.dataset.waiting = ""));
-      photo?.classList.add("motion-ready");
-    }
-  }
+  scenes.forEach(prepare);
 
   // Where the page has been in the last tenth of a second.
   let trail: { time: number; y: number }[] = [];
@@ -741,6 +799,7 @@ export function playScenes(page: Element) {
       joined.clear();
       last = -Infinity;
     }
+    refresh(glancing);
     for (const scene of scenes) {
       const { title } = scene;
       if (title && !scene.began) {
@@ -818,24 +877,68 @@ export function playScenes(page: Element) {
     frame ||= requestAnimationFrame(look);
   }
 
+  // The furthest that the guest has been since the last fresh visit.
+  let furthest = 0;
+  /* A fresh visit starts with a pause at the opening photograph. What the guest
+     has seen below it is made ready again, out of sight. */
+  function refresh(paused: boolean) {
+    const y = window.scrollY;
+    furthest = Math.max(furthest, y);
+    // What was passed quickly is in place for a guest who comes back up to it.
+    for (const scene of scenes)
+      if (scene.again && pending(scene) && box(scene.section).bottom < 0)
+        place(scene, true);
+    if (!paused || y > window.innerHeight * 0.1 || furthest <= y) return;
+    const end = document.documentElement.scrollHeight - window.innerHeight;
+    scenes = scenes.map((scene) => {
+      const { section } = scene;
+      if (!dear.includes(section.id) || pending(scene) || runs(scene))
+        return scene;
+      // A guest who only had a peep at it has not seen it yet. By then its top
+      // has come up into the first third of the screen.
+      const reach = box(section).top + y - window.innerHeight / 3;
+      if (furthest < Math.min(reach, end)) return scene;
+      const [next] = plan(page, section.id);
+      const parts = [...(next.title?.parts ?? []), ...next.cues.flatMap(hides)];
+      if (parts.some((part) => box(part).top < window.innerHeight))
+        return scene;
+      section.dataset.again = "";
+      prepare(next);
+      for (const { stage } of next.cues)
+        stage.dispatchEvent(new CustomEvent(rewound));
+      return next;
+    });
+    furthest = y;
+  }
+  // The menu takes a guest straight to something, which has to be there.
+  function jump({ target }: Event) {
+    const link = (target as Element).closest('a[href^="#"]');
+    if (!link || link.matches(".scroll")) return;
+    for (const scene of scenes)
+      if (scene.again && pending(scene)) place(scene, true);
+  }
+
+  const pending = ({ began, cues }: Scene) => !began || cues.length > 0;
+  // Shows all that still waits in a section, without a movement if `quietly`.
+  function place(scene: Scene, quietly = false) {
+    if (!scene.began) scene.clock = over;
+    scene.began = true;
+    scene.title?.parts.forEach((part) => delete part.dataset.waiting);
+    const { cues } = scene;
+    scene.cues = [];
+    for (const { stage, parts, photo } of cues) {
+      parts.forEach((part) => delete part.dataset.waiting);
+      photo?.classList.remove("motion-ready");
+      tell(stage, { delay: 0, still: quietly });
+    }
+    scene.rest?.();
+  }
   // Brings the moving words, and all that waits in the given sections, to rest.
   function settle(shown: Scene[] = []) {
     for (const { playing } of scenes)
       for (const { words } of playing)
         for (const movement of words) movement.finish();
-    for (const scene of shown) {
-      if (!scene.began) scene.clock = over;
-      scene.began = true;
-      scene.title?.parts.forEach((part) => delete part.dataset.waiting);
-      const { cues } = scene;
-      scene.cues = [];
-      for (const { stage, parts, photo } of cues) {
-        parts.forEach((part) => delete part.dataset.waiting);
-        photo?.classList.remove("motion-ready");
-        tell(stage);
-      }
-      scene.rest?.();
-    }
+    for (const scene of shown) place(scene);
   }
   // A guest who uses a link or a field needs all of its section at once.
   function use({ target }: Event) {
@@ -884,6 +987,7 @@ export function playScenes(page: Element) {
   window.addEventListener(openingShown, openHeadline, { signal });
   page.addEventListener("focusin", use, { signal });
   page.addEventListener("click", use, { signal });
+  page.addEventListener("click", jump, { signal });
   // The copies keep the colours and the words they were made with.
   const changes = new MutationObserver(() => settle());
   changes.observe(document.documentElement, {

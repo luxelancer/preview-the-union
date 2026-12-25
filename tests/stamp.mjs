@@ -183,13 +183,25 @@ try {
         );
         assert.ok(apart / now.length < 0.1, name + " the same picture");
 
-        // It strikes once.
-        await page.evaluate(() => scrollTo(0, 0));
-        await page.waitForTimeout(300);
+        // It strikes once on each visit. A guest who has only been further up
+        // the page finds it in its place.
+        await page.evaluate(() => scrollTo(0, innerHeight));
+        await page.waitForTimeout(900);
         await enter(page);
         await page.waitForTimeout(900);
         const again = await look(page);
         assert.deepEqual([again.striking, again.seen], [false, 1], name);
+        // After a pause at the opening photograph it comes down once more.
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(900);
+        assert.equal((await look(page)).seen, 0, name + " is ready again");
+        await enter(page);
+        await striking(page);
+        await struck(page);
+        await page.waitForTimeout(100);
+        const last = await look(page);
+        assert.deepEqual([last.layers, last.seen], [0, 1], name);
+        assert.equal(last.art, rest.art, name + " the same artwork again");
         await calm.close();
         await page.close();
       }),

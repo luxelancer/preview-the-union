@@ -134,12 +134,20 @@ try {
         assert.ok(apart(ending, drawn) < 0.5, name + " comes to rest unseen");
         await calm.close();
 
-        // It plays once.
-        await page.evaluate(() => scrollTo(0, 0));
-        await page.waitForTimeout(300);
+        // It plays once on each visit, also for a guest who has been further up.
+        await page.evaluate(() => scrollTo(0, innerHeight * 0.3));
+        await page.waitForTimeout(900);
         await enter(page);
         await page.waitForTimeout(900);
         assert.equal(await markup(page), original, name + " plays once");
+        // After a pause at the opening photograph it is drawn again.
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.waitForTimeout(900);
+        await enter(page);
+        await page.waitForTimeout(1600);
+        assert.notEqual(await markup(page), original, name + " plays again");
+        await page.waitForTimeout(4000);
+        assert.equal(await markup(page), original, name + " at rest again");
         await page.close();
       }),
     ),

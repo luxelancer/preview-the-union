@@ -147,13 +147,20 @@ try {
           !document.querySelector("#story .words").style.clipPath,
       );
 
-      // It plays once.
-      await page.evaluate(() => scrollTo(0, 0));
-      await page.waitForTimeout(300);
+      // It plays once on each visit, also for a guest who has been further up.
+      await page.evaluate(() => scrollTo(0, innerHeight * 0.5));
+      await page.waitForTimeout(900);
       await enter(page, 1);
       await page.waitForTimeout(900);
       assert.equal(await canvas(page).count(), 0, name + " plays once");
       assert.deepEqual(await picture(page), ["1", true]);
+      // After a pause at the opening photograph it plays again.
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(900);
+      await enter(page, 1);
+      await canvas(page).waitFor({ state: "attached" });
+      await canvas(page).waitFor({ state: "detached" });
+      assert.deepEqual(await picture(page), ["1", true], name + " at rest");
       await page.close();
     }),
   );

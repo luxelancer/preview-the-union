@@ -49,6 +49,8 @@ function knock(out: AudioContext, at: number) {
 // Returns a function that calls it off.
 export function thud(wait: number) {
   const due = performance.now() + wait;
+  // Asleep since the last time, if the stamp has struck before.
+  if (context?.state === "suspended") context.resume().catch(() => {});
   const timer = setTimeout(
     () => {
       const music = document.querySelector("audio");
@@ -59,7 +61,7 @@ export function thud(wait: number) {
       if (left < -0.05) return;
       const lag = context.outputLatency || 0;
       knock(context, context.currentTime + Math.max(0, left - lag));
-      // The stamp strikes once, so its sound can rest from here on.
+      // Its sound can rest until the stamp strikes again.
       setTimeout(() => void context?.suspend(), 1500);
     },
     Math.max(0, wait - 120),

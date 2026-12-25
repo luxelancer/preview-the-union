@@ -89,7 +89,8 @@ export function afterwards(
 export function drawBack(
   parts: HTMLElement[],
   room: DOMRect,
-  { most = 9, delay = 0 } = {},
+  // A small movement needs only `one` copy, which stays sharp.
+  { most = 9, delay = 0, one = false } = {},
 ) {
   const runs = parts.flatMap(lines);
   if (!runs.length) return [];
@@ -120,7 +121,7 @@ export function drawBack(
       dy = run.y - y;
     // One copy is set at the large size and one at the final size. They share
     // one path and change over on the way, so the letters are always sharp.
-    for (const own of large > 1 ? [large, 1] : [1]) {
+    for (const own of large > 1 && !one ? [large, 1] : [1]) {
       const copy = document.createElement("span");
       const { style } = run;
       copy.textContent = run.text;
@@ -143,7 +144,7 @@ export function drawBack(
           { ...timing, easing: draw },
         ),
         copy.animate(
-          large === 1
+          large === 1 || one
             ? { opacity: [0, 1, 1], offset: [0, 0.3, 1] }
             : own === 1
               ? { opacity: [0, 0, 1, 1], offset: [0, 0.5, 0.56, 1] }

@@ -379,6 +379,19 @@ html:lang(te) .calendar-panel b {
   .celebrations ol:not(:has(.entered)):has(.motion-ready)::before {
     opacity: 0;
   }
+  /* The second time, the words, the dots and the line are there already, and
+     each photograph opens where it is. */
+  #events[data-again] .motion-ready > :not(.event-image),
+  #events[data-again] .motion-ready::before,
+  #events[data-again] ol::before {
+    opacity: 1;
+  }
+  #events[data-again] .entered .event-image {
+    animation: part-open 1.2s var(--settle) var(--start) backwards;
+  }
+  #events[data-again] .entered::before {
+    animation: none;
+  }
   .celebrations .entered .event-image {
     animation:
       part-open 1s var(--settle) var(--start) backwards,
