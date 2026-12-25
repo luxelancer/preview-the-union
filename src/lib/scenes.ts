@@ -44,6 +44,13 @@ interface Cue {
   // What else it sets on the page, also when it only fades in.
   mark?: () => void;
 }
+// One title or cue on the move, and how fast it runs.
+interface Playing {
+  stage: Element;
+  words: Animation[];
+  photos: Animation[];
+  rate: number;
+}
 interface Scene {
   section: HTMLElement;
   title?: Title;
@@ -56,7 +63,7 @@ interface Scene {
   mark: number;
   from: { time: number; y: number };
   cues: Cue[];
-  playing: { stage: Element; words: Animation[]; photos: Animation[] }[];
+  playing: Playing[];
   // Undoes what the scene has set on the page.
   rest?: () => void;
 }
@@ -74,6 +81,13 @@ const signing = 2150;
 const over = 1e6;
 // A guest who has not moved for this long has stopped.
 const stop = 650;
+// A title that is wholly in view need not wait for that. This is still longer
+// than the rest between two swipes of a guest who is only passing.
+const glance = 350;
+// Once still for this long, a guest is looking.
+const pause = 300;
+// The fastest that anything is played.
+const quick = 2.2;
 // Two sections that a guest has stopped between start this far apart, so that a
 // weak phone does not have to begin everything at once.
 const apart = 500;
@@ -559,20 +573,24 @@ const barely = (cue: Cue) =>
   !shown(hidden(cue), quarter) &&
   !cue.parts.some(whole);
 
+const moving = ({ words, photos }: Playing) =>
+  [...words, ...photos].filter(({ playState }) => playState === "running");
+function hurry(piece: Playing, rate: number) {
+  if (rate === piece.rate) return;
+  piece.rate = rate;
+  for (const movement of moving(piece)) movement.updatePlaybackRate(rate);
+}
 // Runs all that a scene plays at another speed, so that it stays in step.
 function pace(scene: Scene, rate: number) {
-  if (rate === scene.rate) return;
   scene.clock = time(scene);
   scene.mark = performance.now();
   scene.rate = rate;
-  for (const { words, photos } of scene.playing)
-    for (const movement of [...words, ...photos])
-      if (movement.playState === "running") movement.updatePlaybackRate(rate);
+  // A piece on its way off the screen keeps its lead.
+  for (const piece of scene.playing)
+    hurry(piece, rate === 1 ? 1 : Math.max(piece.rate, rate));
 }
 const runs = ({ playing }: Scene) =>
-  playing.some(({ words, photos }) =>
-    [...words, ...photos].some(({ playState }) => playState === "running"),
-  );
+  playing.some((piece) => moving(piece).length);
 function start(scene: Scene) {
   if (runs(scene)) return;
   scene.playing = [];
@@ -602,6 +620,7 @@ function playTitle(scene: Scene, { parts, stage, room, most, delay }: Title) {
       delay,
     }),
     photos: [],
+    rate: 1,
   });
 }
 
@@ -642,7 +661,7 @@ function playCue(scene: Scene, cue: Cue, stopped = false) {
   }
   for (const movement of [...words, ...photos])
     if (scene.rate !== 1) movement.updatePlaybackRate(scene.rate);
-  scene.playing.push({ stage, words, photos });
+  scene.playing.push({ stage, words, photos, rate: scene.rate });
 }
 
 // Fades in what a guest has stopped at the edge of. A large movement would be
@@ -659,6 +678,7 @@ function showCue(scene: Scene, cue: Cue, delay: number) {
     stage,
     words: [],
     photos: hides(cue).map((part) => fadeIn(part, delay)),
+    rate: 1,
   });
 }
 
@@ -714,9 +734,10 @@ export function playScenes(page: Element) {
     // While the page flies past, nothing starts. It waits for where the guest
     // lands.
     const flying = speed(now) > 1.3,
+      glancing = now - moved > glance,
       stopped = now - moved > stop;
     let waits = !stopped;
-    if (!stopped) {
+    if (!glancing) {
       joined.clear();
       last = -Infinity;
     }
@@ -728,13 +749,14 @@ export function playScenes(page: Element) {
         else if (
           !flying &&
           (arrived(title.stage, stopped) ||
-            (stopped && title.parts.some(missed)))
+            (stopped && title.parts.some(missed)) ||
+            (glancing && title.parts.every(whole)))
         ) {
           // Where two sections share the screen, their titles take turns.
           if (scenes.some(opening) || held(scene, now)) waits = true;
           else {
             playTitle(scene, title);
-            if (stopped) join(scene, now);
+            if (glancing) join(scene, now);
           }
         }
       }
@@ -770,19 +792,27 @@ export function playScenes(page: Element) {
       waits = !stopped;
     if (waits) ask();
   }
-  // A guest who keeps moving, or has almost left, gets the rest more quickly.
+  // A guest who keeps moving gets the rest more quickly, and one who pauses to
+  // look gets it at its own pace again. What is on its way off the screen
+  // hurries alone: the next piece, just coming in, is not rushed with it.
   function keepUp(scene: Scene, now: number) {
     if (!runs(scene)) return;
     const { from, playing } = scene;
+    if (now - moved > pause) {
+      if (playing.some(({ rate }) => rate !== 1) || scene.rate !== 1)
+        pace(scene, 1);
+      scene.from = { time: now, y: window.scrollY };
+      return;
+    }
     const past = Math.max(600, now - from.time) / 1000;
     const away = Math.abs(window.scrollY - from.y) / window.innerHeight / past;
-    const leaving = playing.some(
-      ({ stage, words, photos }) =>
-        box(stage).bottom < window.innerHeight * 0.45 &&
-        [...words, ...photos].some(({ playState }) => playState === "running"),
-    );
-    const rate = leaving ? 2.2 : Math.min(2.2, 1 + (away - 0.3) * 1.5);
+    const rate = Math.min(quick, 1 + (away - 0.3) * 1.5);
     if (rate > scene.rate + 0.05) pace(scene, rate);
+    for (const piece of playing) {
+      const { bottom, height } = box(piece.stage);
+      if (bottom < Math.min(window.innerHeight * 0.45, height * 0.8))
+        hurry(piece, quick);
+    }
   }
   function ask() {
     frame ||= requestAnimationFrame(look);

@@ -141,6 +141,77 @@ try {
     }),
   );
 
+  // A guest who has paused to look sees everything at its own pace, also where a
+  // short photograph rests in the upper half of a phone's screen.
+  for (const viewport of [sizes[2], { width: 360, height: 740 }, sizes[0]]) {
+    const page = await open(viewport);
+    await page.waitForSelector("[data-waiting]", { state: "attached" });
+    await page.evaluate(() => {
+      window.rushed = new Set();
+      let y = scrollY,
+        since = performance.now();
+      const watch = (now) => {
+        if (scrollY !== y) [y, since] = [scrollY, now];
+        if (now - since > 400)
+          for (const {
+            playState,
+            playbackRate,
+            effect,
+          } of document.getAnimations()) {
+            const box = effect?.target?.getBoundingClientRect();
+            if (
+              playState === "running" &&
+              playbackRate !== 1 &&
+              box.bottom > 0 &&
+              box.top < innerHeight
+            )
+              rushed.add(
+                (effect.target.closest("section")?.id ?? "title") +
+                  " " +
+                  effect.target.className,
+              );
+          }
+        requestAnimationFrame(watch);
+      };
+      requestAnimationFrame(watch);
+    });
+    for (let part = 0, ended = false; !ended; part += 0.5) {
+      ({ ended } = await stopAt(page, part));
+      await page.waitForTimeout(700);
+    }
+    assert.deepEqual(
+      await page.evaluate(() => [...rushed]),
+      [],
+      `${viewport.width} rushes what a guest is looking at`,
+    );
+    await page.close();
+  }
+
+  // A title in full view does not wait until the guest has stopped for good, but
+  // one that is only partly in view does.
+  for (const [showing, soon] of [
+    [1.6, true],
+    [0.95, false],
+  ]) {
+    const page = await open(sizes[2]);
+    await page.waitForSelector("[data-waiting]", { state: "attached" });
+    const wait = await page.evaluate(async (showing) => {
+      const title = document.querySelector("#couple h2");
+      const { top, height } = title.getBoundingClientRect();
+      scrollTo(0, top + scrollY + height * showing - innerHeight);
+      await new Promise(requestAnimationFrame);
+      const from = performance.now();
+      while ("waiting" in title.dataset && performance.now() - from < 3000)
+        await new Promise(requestAnimationFrame);
+      return performance.now() - from;
+    }, showing);
+    assert.ok(
+      soon ? wait > 250 && wait < 600 : wait >= 600 && wait < 2000,
+      `the title waits ${Math.round(wait)} ms`,
+    );
+    await page.close();
+  }
+
   console.log(
     `Stopping checks passed: ${stops} stops, all begun within ${(longest / 1000).toFixed(1)} s`,
   );
