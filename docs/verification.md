@@ -14,7 +14,7 @@ Checked on 22 December 2026 with installed Chrome through Playwright, against a 
 | Touch and keyboard                      | Links, buttons and photographs show no tap highlight. Keyboard focus keeps its outline.                                                                                                                                                     |
 | Media                                   | No page errors, console errors or HTTP failures. No audio is requested before a tap.                                                                                                                                                        |
 
-The wedding time is 08:45 in Hyderabad on 16 February 2027. The calendar encodes 03:15 UTC through 05:15 UTC. The fictional booking uses a two-hour calendar slot. Guests are asked to be seated at 08:15 local time on the Main Lawns. The configurable seating time is included in the event description.
+The wedding time is 08:45 in Hyderabad on 16 February 2027. The calendar encodes 03:15 UTC through 05:15 UTC. The fictional booking uses a two-hour calendar slot. Guests are asked to be seated at 08:15 local time on the Jasmine Lawns. The configurable seating time is included in the event description.
 
 ## Telugu switched off
 

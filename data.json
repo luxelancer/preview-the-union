@@ -45,14 +45,14 @@
   "durationMinutes": 120,
   "zone": "Asia/Kolkata",
   "venue": {
-    "name": { "en": "Taj Falaknuma Palace", "te": "తాజ్ ఫలక్‌నుమా ప్యాలెస్" },
-    "space": { "en": "Main Lawns", "te": "ప్రధాన ప్రాంగణం" },
+    "name": { "en": "Vennela Mahal", "te": "వెన్నెల మహల్" },
+    "space": { "en": "Jasmine Lawns", "te": "మల్లెల ప్రాంగణం" },
     "address": {
-      "en": "Engine Bowli, Falaknuma, Hyderabad, Telangana 500053",
-      "te": "ఇంజిన్ బౌలి, ఫలక్‌నుమా, హైదరాబాద్, తెలంగాణ 500053"
+      "en": "Lake Road, Hyderabad, Telangana",
+      "te": "లేక్ రోడ్, హైదరాబాద్, తెలంగాణ"
     },
     "city": { "en": "Hyderabad", "te": "హైదరాబాద్" },
-    "map": "https://www.google.com/maps/search/?api=1&query=Taj+Falaknuma+Palace+Hyderabad+Telangana+500053",
+    "map": "https://www.google.com/maps/search/?api=1&query=Hyderabad+Telangana",
     "photo": {
       "src": "/images/venue.webp",
       "alt": {
@@ -66,7 +66,7 @@
       "title": { "en": "Haldi", "te": "పసుపు వేడుక" },
       "start": "2027-02-14T10:00:00+05:30",
       "venue": {
-        "name": { "en": "Poolside Lawn", "te": "పూల్‌సైడ్ లాన్" }
+        "name": { "en": "Marigold Courtyard", "te": "బంతిపూల ప్రాంగణం" }
       },
       "photo": {
         "src": "/images/haldi.webp",
@@ -77,7 +77,7 @@
       "title": { "en": "Mehendi", "te": "గోరింటాకు" },
       "start": "2027-02-14T16:00:00+05:30",
       "venue": {
-        "name": { "en": "Rajasthani Gardens", "te": "రాజస్థానీ గార్డెన్స్" }
+        "name": { "en": "Mango Garden", "te": "మామిడి తోట" }
       },
       "photo": {
         "src": "/images/mehendi.webp",
@@ -92,7 +92,7 @@
       "start": "2027-02-15T19:00:00+05:30",
       "minutes": 180,
       "venue": {
-        "name": { "en": "Durbar Hall", "te": "దర్బార్ హాల్" }
+        "name": { "en": "Lantern Hall", "te": "దీపాల మందిరం" }
       },
       "photo": {
         "src": "/images/sangeet.webp",
@@ -103,7 +103,7 @@
       "title": { "en": "Wedding", "te": "వివాహం" },
       "ceremony": true,
       "venue": {
-        "name": { "en": "Main Lawns", "te": "ప్రధాన ప్రాంగణం" }
+        "name": { "en": "Jasmine Lawns", "te": "మల్లెల ప్రాంగణం" }
       },
       "photo": {
         "src": "/images/wedding.webp",
@@ -116,14 +116,13 @@
   ],
   "travel": {
     "arrival": {
-      "en": "Please ask your driver for Taj Falaknuma Palace, Engine Bowli. Once you arrive, join us on the Main Lawns.",
-      "te": "తాజ్ ఫలక్‌నుమా ప్యాలెస్, ఇంజిన్ బౌలి వద్ద దిగి ప్రధాన ప్రాంగణానికి రండి."
+      "en": "Please ask your driver for Vennela Mahal, Lake Road. Once you arrive, join us on the Jasmine Lawns.",
+      "te": "లేక్ రోడ్‌లోని వెన్నెల మహల్ వద్ద దిగి మల్లెల ప్రాంగణానికి రండి."
     },
     "stay": {
-      "en": "If you’re travelling to Hyderabad, we suggest arriving the evening before. For a stay at the palace, please check availability directly with the hotel.",
-      "te": "హైదరాబాద్‌కు దూరం నుంచి వస్తుంటే ముందు రోజు సాయంత్రమే చేరుకోండి. ప్యాలెస్‌లో బస చేయాలనుకుంటే గదుల వివరాలకు హోటల్‌ను సంప్రదించండి."
-    },
-    "hotel": "https://www.tajhotels.com/en-in/hotels/taj-falaknuma-palace-hyderabad"
+      "en": "If you’re travelling to Hyderabad, we suggest arriving the evening before. For help with a room nearby, please call either family.",
+      "te": "హైదరాబాద్‌కు దూరం నుంచి వస్తుంటే ముందు రోజు సాయంత్రమే చేరుకోండి. దగ్గరలో బస కోసం సహాయం కావాలంటే మా కుటుంబ సభ్యులకు ఫోన్ చేయండి."
+    }
   },
   "families": [
     {
@@ -297,8 +296,8 @@
       "te": "అనన్య & రిషి · ది యూనియన్"
     },
     "description": {
-      "en": "Join us for our wedding on 16 February 2027 at Taj Falaknuma Palace, Hyderabad.",
-      "te": "ఫిబ్రవరి 16, 2027న హైదరాబాద్ తాజ్ ఫలక్‌నుమా ప్యాలెస్‌లో మా వివాహానికి విచ్చేయండి."
+      "en": "Join us for our wedding on 16 February 2027 at Vennela Mahal, Hyderabad.",
+      "te": "ఫిబ్రవరి 16, 2027న హైదరాబాద్ వెన్నెల మహల్‌లో మా వివాహానికి విచ్చేయండి."
     }
   },
   "theme": "olive",

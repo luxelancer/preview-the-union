@@ -116,14 +116,17 @@ try {
     "20270216T031500Z/20270216T051500Z",
   );
   assert.equal(date.searchParams.get("text"), "Ananya & Rishi · Wedding");
-  assert.match(date.searchParams.get("location"), /^Main Lawns, .+Hyderabad/);
+  assert.match(
+    date.searchParams.get("location"),
+    /^Jasmine Lawns, .+Hyderabad/,
+  );
   assert.match(date.searchParams.get("details"), /seated by 8:15 AM/);
   const maps = p.locator('a[target=_blank][href*="google.com/maps"]');
   assert.ok((await maps.count()) > 0);
   for (const link of await maps.all())
     assert.match(
       await link.getAttribute("href"),
-      /google.com\/maps.+Falaknuma/,
+      /google.com\/maps.+Hyderabad/,
     );
 
   // The arrow after a link reaches forward as a guest comes to it, each time,

@@ -58,7 +58,7 @@ test("both full and minimal configurations are valid", () => {
     validate({ ...details, arrival: "2027-02-16T09:00:00+05:30" }),
   );
   assert.match(calendar(i, "en"), /Please be seated by 8:15 AM/);
-  assert.match(calendar(i, "en"), /Main Lawns/);
+  assert.match(calendar(i, "en"), /Jasmine Lawns/);
   assert.throws(() =>
     validate({
       ...details,
@@ -113,7 +113,7 @@ test("events take what they leave out from the wedding", () => {
   assert.equal(ceremony.start, i.wedding);
   assert.deepEqual(haldi.venue.address, i.venue.address);
   assert.equal(haldi.venue.map, i.venue.map);
-  assert.equal(haldi.venue.name.en, "Poolside Lawn");
+  assert.equal(haldi.venue.name.en, "Marigold Courtyard");
 });
 test("writes the reply for WhatsApp", () => {
   const reply = {
