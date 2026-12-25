@@ -297,7 +297,7 @@
         "shareDescription": { "$ref": "#/definitions/words" },
         "shareImage": {
           "type": "string",
-          "description": "Optional. A picture of 1200 × 630 to replace the one made from the opening photograph."
+          "description": "Optional. A picture of 1200 × 630, below 600 KB, to replace the envelope that a chat shows with the link."
         },
         "canonical": { "$ref": "#/definitions/web" },
         "index": {

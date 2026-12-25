@@ -5,10 +5,6 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     // The page measures the album photographs.
     "/": ["./public/images/*"],
-    "/share": [
-      "./public/images/*",
-      "./node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff",
-    ],
   },
   poweredByHeader: false,
   images: {

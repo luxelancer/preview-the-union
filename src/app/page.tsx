@@ -8,12 +8,14 @@ validate(details);
 export async function generateMetadata(): Promise<Metadata> {
   const l = await language(),
     s = i.seo;
+  // The address that guests use. Others may not open the one that Vercel gives
+  // to a single deployment, and then a chat has no picture to show.
+  const { SITE_URL, VERCEL_PROJECT_PRODUCTION_URL, VERCEL_URL } = process.env;
+  const host = VERCEL_PROJECT_PRODUCTION_URL || VERCEL_URL;
   const url =
     s.canonical ||
-    process.env.SITE_URL ||
-    (process.env.VERCEL_URL
-      ? "https://" + process.env.VERCEL_URL
-      : "http://localhost:3000");
+    SITE_URL ||
+    (host ? "https://" + host : "http://localhost:3000");
   return {
     metadataBase: new URL(url),
     title: s.title[l],
@@ -23,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: (s.shareTitle ?? s.title)[l],
       description: (s.shareDescription ?? s.description)[l],
-      images: [s.shareImage ?? "/share"],
+      images: [s.shareImage ?? { url: "/share", width: 1200, height: 630 }],
       locale: l === "te" ? "te_IN" : "en_IN",
       url,
     },

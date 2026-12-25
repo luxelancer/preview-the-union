@@ -1,6 +1,7 @@
 import { chromium } from "playwright-core";
 import { AxeBuilder } from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
+import sharp from "sharp";
 import assert from "node:assert/strict";
 import { languages, telugu } from "./languages.mjs";
 const url = process.env.TEST_URL ?? "http://127.0.0.1:3000";
@@ -394,7 +395,30 @@ try {
 
   const og = await context.request.get(url + "/share");
   assert.equal(og.status(), 200);
-  await writeFile(output + "/share.png", await og.body());
+  await writeFile(output + "/share.jpg", await og.body());
+  // WhatsApp leaves out a preview of 600 KB or more.
+  const preview = await sharp(await og.body()).metadata();
+  assert.deepEqual(
+    [preview.format, preview.width, preview.height],
+    ["jpeg", 1200, 630],
+  );
+  assert.ok((await og.body()).length < 300_000);
+  // The tab and an iPhone's home screen show the seal at the sizes they name.
+  const home = await context.request.get(url + "/?cover=0");
+  const icons = [
+    ...(await home.text()).matchAll(
+      /<link rel="(?:apple-touch-)?icon" href="([^"]+)" type="image\/png" sizes="(\d+)x/g,
+    ),
+  ];
+  assert.deepEqual(
+    icons.map(([, , size]) => size),
+    ["32", "96", "180"],
+  );
+  for (const [, href, size] of icons) {
+    const icon = await context.request.get(url + href);
+    const { format, width } = await sharp(await icon.body()).metadata();
+    assert.deepEqual([format, width], ["png", Number(size)]);
+  }
   console.log("Interaction checks complete", JSON.stringify(issues));
   assert.deepEqual(issues, []);
 } finally {
