@@ -92,11 +92,19 @@
 }
 .celebrations time {
   display: block;
-  font-size: clamp(12px, 3.4vw, 13px);
-  line-height: 1.45;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin: 7px 0 5px;
+  font-size: clamp(14.5px, 4.2vw, 17px);
+  line-height: 1.35;
+  margin: 6px 0 4px;
+}
+/* The hour stands on its own line, where it is quickly found. */
+.celebrations time b {
+  display: block;
+  font-size: 1.1em;
+  font-weight: 500;
+  color: var(--accent);
+}
+html:lang(te) .celebrations time b {
+  font-weight: 400;
 }
 .first-edition .event-text p {
   font-size: 16px;
@@ -326,8 +334,7 @@ html:lang(te) .calendar-panel b {
       font-size: clamp(29px, 14cqw, 60px);
     }
     .celebrations time {
-      font-size: clamp(12.5px, 4.8cqw, 18px);
-      letter-spacing: 0.06em;
+      font-size: clamp(15px, 5.7cqw, 22px);
     }
     .first-edition .event-text p {
       font-size: clamp(16px, 5.8cqw, 22px);

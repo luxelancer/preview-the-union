@@ -287,6 +287,12 @@ export function Controls({
             // The name turns to gold, and then the menu closes.
             flushSync(() => setHere(id));
             await turned();
+            // The page goes there under the menu, which then opens onto it.
+            document
+              .getElementById(id)
+              ?.scrollIntoView({ behavior: "instant", block: "start" });
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
             await closeMenu(nav.current, button.current!, link);
             if (!nav.current?.open) link.click();
           }}

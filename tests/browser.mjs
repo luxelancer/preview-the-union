@@ -214,12 +214,12 @@ try {
   await send.click();
   assert.match(await response.innerText(), /name/);
   await p.locator("[name=name]").fill("Demo guest");
-  // The field in use has a soft halo instead of a heavy outline.
+  // The line that a guest writes on is thicker and darker in use.
   await p.waitForFunction(() => {
     const { outlineColor, boxShadow } = getComputedStyle(
       document.querySelector("[name=name]"),
     );
-    return outlineColor === "rgba(0, 0, 0, 0)" && boxShadow.includes("4px");
+    return outlineColor === "rgba(0, 0, 0, 0)" && boxShadow.includes("0px 1px");
   });
   // The counter stops at one guest and at the limit.
   await fewer.click({ force: true });
@@ -329,6 +329,65 @@ try {
     assert.doesNotMatch(await calendar.text(), /[\u0c00-\u0c7f]/);
     await earlier.close();
   }
+
+  // The reply card keeps its room on every phone: nothing is cut or pushed out.
+  for (const width of [320, 360, 390, 430]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 } });
+    await page.goto(url + "/?cover=0");
+    await page.locator("#reply [value=true]").check();
+    const card = await page.evaluate(() => {
+      const width = (selector) =>
+        document.querySelector(selector).getBoundingClientRect().width;
+      return {
+        wider: document.documentElement.scrollWidth - innerWidth,
+        room: width("#reply textarea") / innerWidth,
+        cut: [
+          ...document.querySelectorAll(
+            "#reply form, #reply form :is(div, label, button, legend)",
+          ),
+        ]
+          .filter((el) => el.scrollWidth > el.clientWidth + 1)
+          .map((el) => el.textContent),
+      };
+    });
+    assert.equal(card.wider, 0);
+    assert.ok(card.room > 0.8, `room to write at ${width}: ${card.room}`);
+    assert.deepEqual(card.cut, []);
+    await page.close();
+  }
+
+  // The menu opens onto the chosen section, which starts once it has gone.
+  const visitor = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+  });
+  await visitor.goto(url + "/?cover=0", { waitUntil: "networkidle" });
+  await visitor.click(".hamburger");
+  await visitor.waitForTimeout(1200);
+  await visitor.evaluate(() => {
+    window.seen = [];
+    const title = document.querySelector("#events h2");
+    const look = () => {
+      const open = !!document.querySelector(".drawer[open]");
+      const top = document.querySelector("#events").getBoundingClientRect().top;
+      window.seen.push({
+        open,
+        there: Math.abs(top) < 2,
+        waiting: "waiting" in title.dataset,
+      });
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await visitor.click('.drawer a[href="#events"]');
+  await visitor.waitForFunction(() => {
+    const { open, waiting } = window.seen.at(-1);
+    return !open && !waiting;
+  });
+  const seen = await visitor.evaluate(() => window.seen);
+  assert.ok(seen.some(({ open, there }) => open && there));
+  assert.ok(seen.every(({ open, there }) => open || there));
+  assert.ok(seen.every(({ open, waiting }) => !open || waiting));
+  await visitor.close();
 
   const og = await context.request.get(url + "/share");
   assert.equal(og.status(), 200);

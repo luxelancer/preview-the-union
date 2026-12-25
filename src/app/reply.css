@@ -1,0 +1,200 @@
+/* The reply is a card of its own, like the one that comes folded into a printed
+   invitation: a gold line inside its edge, and ruled lines to write on. */
+.first-edition #reply form {
+  --line: 34px;
+  position: relative;
+  max-width: 600px;
+  margin-top: clamp(26px, 4svh, 40px);
+  padding: clamp(33px, 8vw, 56px) clamp(27px, 7.4vw, 62px)
+    clamp(32px, 8vw, 52px);
+  background: var(--field);
+  box-shadow:
+    0 1px 2px #2b1d0c1f,
+    0 18px 44px -14px #2b1d0c3d;
+}
+.first-edition #reply form::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border: 1px solid var(--rule);
+  outline: 1px solid var(--rule);
+  outline-offset: -5px;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.first-edition #reply form > * {
+  position: relative;
+}
+/* The questions, in the hand of the invitation. */
+.first-edition #reply :is(.reply > label, legend, #joining, #party) {
+  font: italic 500 21px/1.35 var(--serif);
+  color: var(--ink);
+}
+.first-edition #reply .reply > label {
+  margin-bottom: 21px;
+}
+.first-edition #reply legend {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+}
+/* A guest writes on a line, not in a box. */
+.first-edition
+  #reply
+  :is(input:not([type="radio"], [type="checkbox"]), textarea) {
+  min-height: 0;
+  margin-top: 2px;
+  padding: 0;
+  font: 500 24px / var(--line) var(--serif);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.first-edition #reply input:not([type="radio"], [type="checkbox"]) {
+  height: calc(var(--line) + 6px);
+  border-bottom: 1px solid var(--field-line);
+}
+.first-edition #reply .reply textarea {
+  min-height: calc(2 * var(--line));
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--line) - 1px),
+      var(--field-line) calc(var(--line) - 1px) var(--line)
+    )
+    local;
+}
+.first-edition
+  #reply
+  :is(input:not([type="radio"], [type="checkbox"]), textarea):focus {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+.first-edition #reply input:not([type="radio"], [type="checkbox"]):focus {
+  box-shadow: 0 1px 0 var(--accent);
+}
+.first-edition #reply .reply textarea:focus {
+  --field-line: var(--accent);
+}
+/* The two answers lie side by side, and the chosen one is lit in gold. */
+.first-edition #reply fieldset fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+  margin-bottom: 21px;
+}
+.first-edition #reply fieldset fieldset label {
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 54px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.first-edition #reply fieldset fieldset label:has(:checked) {
+  background: var(--halo);
+  border-color: var(--accent);
+}
+.first-edition #reply input[type="radio"] {
+  flex: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--field-line);
+  border-radius: 50%;
+}
+.first-edition #reply input[type="radio"]::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  scale: 0;
+  transition: scale 0.35s var(--silk);
+}
+.first-edition #reply input[type="radio"]:checked {
+  border-color: var(--accent);
+}
+.first-edition #reply input[type="radio"]:checked::before {
+  scale: 1;
+}
+.first-edition #reply .joining label {
+  gap: 9px;
+  padding: 8px 9px;
+  background: none;
+  border-color: var(--rule);
+}
+/* The number of guests is a line of the card, not another box. */
+.first-edition #reply .counter {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.first-edition #reply #party {
+  font-size: clamp(17.5px, 4.9vw, 21px);
+}
+.first-edition #reply .joining label:has(:checked) {
+  background: var(--halo);
+  border-color: var(--accent);
+}
+.first-edition #reply .hint {
+  margin: 2px 0 20px;
+}
+html:lang(te)
+  .first-edition
+  #reply
+  :is(.reply > label, legend, #joining, #party) {
+  font: 400 18px/1.5 var(--sans);
+}
+/* A phone has little room to give away: the card reaches nearly to the edges of
+   the screen, with one fine line around it, and what it saves goes to the
+   words. */
+@media (max-width: 599px) {
+  .first-edition #reply form {
+    margin-inline: -14px;
+    padding: 34px 21px 32px;
+  }
+  .first-edition #reply form::before {
+    inset: 8px;
+    outline: 0;
+  }
+  .first-edition #reply .reply > label,
+  .first-edition #reply fieldset fieldset > div {
+    margin-bottom: 26px;
+  }
+  .first-edition #reply .counter {
+    margin-bottom: 22px;
+  }
+  .first-edition #reply .hint {
+    padding-inline: 20px;
+  }
+}
+/* Where the two answers stand one under the other, so do the celebrations, each
+   with its day at the end of the row. */
+@media (max-width: 471px) {
+  .first-edition #reply .joining {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .first-edition #reply .joining label {
+    gap: 12px;
+    min-height: 54px;
+    padding: 8px 14px;
+  }
+  .first-edition #reply .joining label > span {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .first-edition #reply input[type="radio"]:checked {
+    background: CanvasText;
+  }
+}

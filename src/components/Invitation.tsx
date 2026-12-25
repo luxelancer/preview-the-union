@@ -283,8 +283,7 @@ export function Invitation({
                     month: "short",
                     year: "numeric",
                   })}
-                  <br />
-                  {time(e.start, i.zone, l)}
+                  <b>{time(e.start, i.zone, l)}</b>
                 </time>
                 {e.note && <p>{e.note[l]}</p>}
                 {!sharedVenue && e.venue.map ? (

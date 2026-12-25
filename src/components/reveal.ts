@@ -17,8 +17,10 @@ const beat = [0, 330],
   arrive = 420,
   // How long after its start the name of the current section turns to gold.
   gild = [260, 860];
-// Closing is a little quicker.
-const back = 1.6;
+// A guest wants to get somewhere: it opens at this pace, and closes more
+// quickly still.
+const out = 1.5,
+  back = 2.4;
 
 const between = (low: number, value: number, high: number) =>
   Math.max(low, Math.min(high, value));
@@ -227,7 +229,7 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const turned = () =>
   still()
     ? Promise.resolve()
-    : new Promise<void>((done) => setTimeout(done, 340));
+    : new Promise<void>((done) => setTimeout(done, 200));
 
 // The close button takes the place of the menu button.
 function align(dialog: HTMLDialogElement, button: HTMLElement) {
@@ -241,7 +243,7 @@ export async function openMenu(dialog: HTMLDialogElement, button: HTMLElement) {
   dialog.showModal();
   if (still()) return;
   const run = { film: film(dialog, button), time: 0, frame: 0 };
-  if (await play(dialog, run, 1)) clear(dialog);
+  if (await play(dialog, run, out)) clear(dialog);
 }
 export async function closeMenu(
   dialog: HTMLDialogElement,

@@ -794,6 +794,8 @@ export function playScenes(page: Element) {
     const flying = speed(now) > 1.3,
       glancing = now - moved > glance,
       stopped = now - moved > stop;
+    // Nothing starts behind the menu. It is asked again as that closes.
+    if (page.querySelector(".drawer[open]")) return;
     let waits = !stopped;
     if (!glancing) {
       joined.clear();
@@ -985,6 +987,7 @@ export function playScenes(page: Element) {
   window.addEventListener("load", ask, { signal });
   window.addEventListener("beforeprint", () => settle(scenes), { signal });
   window.addEventListener(openingShown, openHeadline, { signal });
+  page.addEventListener("close", ask, { capture: true, signal });
   page.addEventListener("focusin", use, { signal });
   page.addEventListener("click", use, { signal });
   page.addEventListener("click", jump, { signal });
